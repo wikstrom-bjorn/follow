@@ -1,0 +1,5 @@
+# Förhandskriterier
+Två helt fiktiva produktfall, tre scenarier per metod och fall. Samma modell, produktunderlag, svarsfält och final tokenbudget. Nous-armen får två extra modellanrop och ett litet handskrivet analogibibliotek; eventuell skillnad kan inte tillskrivas bara algoritmen. Ingen molntrafik eller skrivning till Nous.
+Bedöm per scenario: (1) rimlig, specifik orsakskedja utan nytt faktapåstående, (2) konkret motprov med jämförelse och mått, (3) ett utfall som faktiskt kan ändra beslutet, (4) distinkt mekanism snarare än en omskrivning. Redovisa också vilka starka fynd som saknas i övriga metoders utkast på samma fall. Redovisa osäkerhet, brus och extra kostnad; två fall och en körning räcker inte för generell slutsats.
+
+Körlogg: första försöket avbröts när exakt ordmatchning gav noll träffar i den lilla provsamlingen. Inga poäng eller resultatrader från den körningen används. Samtliga tre varianter kördes om efter att sökningen kompletterats med delordsjämförelse och en deklarerad reservväg. Tredje varianten testar därmed den anpassade lösaren tillsammans med testbiblioteket, inte Nous ordinarie graf eller en isolerad effekt av bisociation.

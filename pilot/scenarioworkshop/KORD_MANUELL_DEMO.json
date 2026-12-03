@@ -1,0 +1,246 @@
+{
+  "modell": null,
+  "generator": "handgranskade_demokort",
+  "frågor": [
+    {
+      "topic": "förbisedd grupp",
+      "question": "Vilka boende kan inte ta emot eller bekräfta ett erbjudande i appen inom ett dygn?"
+    },
+    {
+      "topic": "reservväg",
+      "question": "Kan receptionen bara ta emot samtal, eller kan den också reservera och bekräfta samma erbjudna tid i V2?"
+    },
+    {
+      "topic": "mätlucka",
+      "question": "Vad saknas om vi bara räknar fyllda tider: kan vi se vilka bokningsförsök som aldrig blir en bokning?"
+    }
+  ],
+  "karta_före": {
+    "version": "V2-test",
+    "case": "Fiktiv fastighetsförvaltare som automatiserar fördelning av bokningsbara servicetider. Teamet ska välja om V2 kan breddas.",
+    "sources": [
+      {
+        "id": "D1",
+        "text": "I V1 tog receptionen emot bokningsönskemål per telefon och i appen. Samordnaren valde tider manuellt."
+      },
+      {
+        "id": "D2",
+        "text": "I V2 erbjuds en tid automatiskt i appen. Erbjudandet går förlorat om det inte bekräftas inom 24 timmar. I den dokumenterade V2-designen finns ingen motsvarande bekräftelse via receptionen."
+      },
+      {
+        "id": "D3",
+        "text": "Pilotunderlaget följer andelen fyllda tider och saknar uppdelning per bokningskanal."
+      }
+    ],
+    "team": [
+      {
+        "text": "Samordnaren är vår användare. Vi vill frigöra tid i receptionen.",
+        "id": "T1",
+        "evidence_status": "teamuppgift"
+      },
+      {
+        "text": "Vi tror att alla som behöver en servicetid ändå har appen.",
+        "id": "T2",
+        "evidence_status": "teamuppgift"
+      }
+    ],
+    "events": []
+  },
+  "kort_före": [
+    {
+      "title": "Appen som enda bekräftelseväg",
+      "refs": [
+        "D1",
+        "D2"
+      ],
+      "assumption": "Det kan finnas boende som inte kan använda appen.",
+      "effect": "De kan missa ett erbjudande när V1:s telefonväg inte följer med till V2.",
+      "benefit": "Samordnaren kan få färre manuella moment.",
+      "test": "Ge jämförbara fiktiva bokningsönskemål med och utan app i V1 och V2; räkna fullföljda bokningar per kanal.",
+      "decision": "Begränsa om V2 utestänger en grupp som kunde boka i V1.",
+      "team_link": "T2",
+      "status": "hypotes, ej verifierad",
+      "quoted_document_lines": {
+        "D1": "I V1 tog receptionen emot bokningsönskemål per telefon och i appen. Samordnaren valde tider manuellt.",
+        "D2": "I V2 erbjuds en tid automatiskt i appen. Erbjudandet går förlorat om det inte bekräftas inom 24 timmar. I den dokumenterade V2-designen finns ingen motsvarande bekräftelse via receptionen."
+      },
+      "team_report": "Vi tror att alla som behöver en servicetid ändå har appen."
+    },
+    {
+      "title": "Fyllda tider utan synliga avhopp",
+      "refs": [
+        "D2",
+        "D3"
+      ],
+      "assumption": "Fyllnadsgraden kan stiga även om vissa aldrig bokar.",
+      "effect": "Personer vars erbjudande förfaller syns inte nödvändigtvis när bara fyllda tider räknas.",
+      "benefit": "Bolaget kan få jämnare beläggning.",
+      "test": "Jämför V1 och V2 på samma fiktiva efterfrågan; mät både fyllnadsgrad och andel bokningsförsök utan tilldelad tid.",
+      "decision": "Behåll ett avgränsat prov om fyllnadsgrad stiger samtidigt som avhoppen ökar.",
+      "team_link": null,
+      "status": "hypotes, ej verifierad",
+      "quoted_document_lines": {
+        "D2": "I V2 erbjuds en tid automatiskt i appen. Erbjudandet går förlorat om det inte bekräftas inom 24 timmar. I den dokumenterade V2-designen finns ingen motsvarande bekräftelse via receptionen.",
+        "D3": "Pilotunderlaget följer andelen fyllda tider och saknar uppdelning per bokningskanal."
+      },
+      "team_report": null
+    },
+    {
+      "title": "Reservväg vid appavbrott",
+      "refs": [
+        "D1",
+        "D2"
+      ],
+      "assumption": "En manuell reservväg skulle kunna ersätta appen vid en störning.",
+      "effect": "Utan reservväg kan erbjudanden löpa ut även när tider finns.",
+      "benefit": "Receptionen kan hjälpa kunder under ett avbrott om den har rätt funktion.",
+      "test": "Jämför en fiktiv störning med respektive utan en föreslagen bemannad reservväg; mät bokningar som fullföljs innan erbjudandet löper ut.",
+      "decision": "Pausa automatisk breddning om ingen fungerande reservväg går att visa.",
+      "team_link": null,
+      "status": "hypotes, ej verifierad",
+      "quoted_document_lines": {
+        "D1": "I V1 tog receptionen emot bokningsönskemål per telefon och i appen. Samordnaren valde tider manuellt.",
+        "D2": "I V2 erbjuds en tid automatiskt i appen. Erbjudandet går förlorat om det inte bekräftas inom 24 timmar. I den dokumenterade V2-designen finns ingen motsvarande bekräftelse via receptionen."
+      },
+      "team_report": null
+    }
+  ],
+  "karta_efter": {
+    "version": "V2-test",
+    "case": "Fiktiv fastighetsförvaltare som automatiserar fördelning av bokningsbara servicetider. Teamet ska välja om V2 kan breddas.",
+    "sources": [
+      {
+        "id": "D1",
+        "text": "I V1 tog receptionen emot bokningsönskemål per telefon och i appen. Samordnaren valde tider manuellt."
+      },
+      {
+        "id": "D2",
+        "text": "I V2 erbjuds en tid automatiskt i appen. Erbjudandet går förlorat om det inte bekräftas inom 24 timmar. I den dokumenterade V2-designen finns ingen motsvarande bekräftelse via receptionen."
+      },
+      {
+        "id": "D3",
+        "text": "Pilotunderlaget följer andelen fyllda tider och saknar uppdelning per bokningskanal."
+      }
+    ],
+    "team": [
+      {
+        "text": "Samordnaren är vår användare. Vi vill frigöra tid i receptionen.",
+        "id": "T1",
+        "evidence_status": "teamuppgift",
+        "replaced_by": "E2"
+      },
+      {
+        "text": "Vi tror att alla som behöver en servicetid ändå har appen.",
+        "id": "T2",
+        "evidence_status": "teamuppgift"
+      }
+    ],
+    "events": [
+      {
+        "kind": "add",
+        "text": "Boende med delad telefon eller utan app påverkas. Receptionen tar emot telefonsamtal när appen inte fungerar, men vi vet inte vad som händer med deras tidsönskemål.",
+        "refs": [
+          "D1",
+          "D2"
+        ],
+        "id": "E1",
+        "evidence_status": "teamuppgift",
+        "review": "öppen"
+      },
+      {
+        "kind": "correct",
+        "target": "T1",
+        "text": "Samordnaren och receptionspersonal använder arbetsflödet, men boende får och måste bekräfta erbjudandet.",
+        "refs": [
+          "D1",
+          "D2"
+        ],
+        "id": "E2",
+        "evidence_status": "teamuppgift",
+        "review": "öppen"
+      },
+      {
+        "kind": "dispute",
+        "text": "Telefon går att använda i V2, så stryk risken om dem utan app.",
+        "refs": [
+          "D2"
+        ],
+        "reason": "Teamet uppger en alternativ väg; den dokumenterade designen säger något annat om bekräftelse.",
+        "id": "E3",
+        "evidence_status": "teamuppgift",
+        "review": "öppen"
+      },
+      {
+        "kind": "propose",
+        "text": "Pröva om boende som arbetar oregelbundet får färre användbara tider när de bara har ett dygn att svara.",
+        "refs": [
+          "D2",
+          "D3"
+        ],
+        "id": "E4",
+        "evidence_status": "teamuppgift",
+        "review": "öppen"
+      }
+    ]
+  },
+  "kort_efter": [
+    {
+      "title": "Delad telefon och tillgång till erbjudandet",
+      "refs": [
+        "D1",
+        "D2"
+      ],
+      "assumption": "Boende med delad telefon eller utan egen app kan ha kortare faktisk svarstid.",
+      "effect": "Det kan krävas fler samtal till receptionen medan en del erbjudanden ändå går förlorade.",
+      "benefit": "Bolaget kan spara manuella moment i rutinfallen.",
+      "test": "Jämför V1 med V2 för fiktiva hushåll med egen, delad respektive ingen app; mät fullföljda bokningar och manuella kontakter per grupp.",
+      "decision": "Begränsa V2 om en grupp förlorar tillgång som den hade i V1.",
+      "team_link": "E1",
+      "status": "hypotes, ej verifierad",
+      "quoted_document_lines": {
+        "D1": "I V1 tog receptionen emot bokningsönskemål per telefon och i appen. Samordnaren valde tider manuellt.",
+        "D2": "I V2 erbjuds en tid automatiskt i appen. Erbjudandet går förlorat om det inte bekräftas inom 24 timmar. I den dokumenterade V2-designen finns ingen motsvarande bekräftelse via receptionen."
+      },
+      "team_report": "Boende med delad telefon eller utan app påverkas. Receptionen tar emot telefonsamtal när appen inte fungerar, men vi vet inte vad som händer med deras tidsönskemål."
+    },
+    {
+      "title": "Svarstid för boende med oregelbundet arbete",
+      "refs": [
+        "D2",
+        "D3"
+      ],
+      "assumption": "24-timmarsfönstret kan missgynna personer med oregelbundna arbetspass även med fungerande app.",
+      "effect": "Fyllda tider kan öka medan vissa boende får färre användbara erbjudanden.",
+      "benefit": "Bolaget kan få färre tomma tider.",
+      "test": "Jämför nuvarande svarsfönster med längre fönster på samma fiktiva scheman och efterfrågan; mät användbara accepterade tider per arbetsschema och fyllnadsgrad.",
+      "decision": "Begränsa kort svarsfönster om någon grupp tappar användbara tider utan motsvarande vinst för gruppen.",
+      "team_link": "E4",
+      "status": "hypotes, ej verifierad",
+      "quoted_document_lines": {
+        "D2": "I V2 erbjuds en tid automatiskt i appen. Erbjudandet går förlorat om det inte bekräftas inom 24 timmar. I den dokumenterade V2-designen finns ingen motsvarande bekräftelse via receptionen.",
+        "D3": "Pilotunderlaget följer andelen fyllda tider och saknar uppdelning per bokningskanal."
+      },
+      "team_report": "Pröva om boende som arbetar oregelbundet får färre användbara tider när de bara har ett dygn att svara."
+    },
+    {
+      "title": "Samtal är inte samma sak som bekräftelse",
+      "refs": [
+        "D1",
+        "D2"
+      ],
+      "assumption": "Receptionen kan ta emot samtal utan att kunna bekräfta ett V2-erbjudande.",
+      "effect": "Personer utan app kan få hjälp att ringa men ändå förlora sin erbjudna tid.",
+      "benefit": "Receptionen får en reservväg först om samtalet leder till samma bokningsutfall.",
+      "test": "Ge identiska fiktiva V2-erbjudanden; prova bekräftelse via app jämfört med samtal och kontrollera om samma tidsreservation syns innan den löper ut.",
+      "decision": "Lämna invändningen öppen och bredda inte på basis av telefonalternativet om samtalet inte skapar en bekräftad bokning.",
+      "team_link": "E3",
+      "status": "hypotes, ej verifierad",
+      "quoted_document_lines": {
+        "D1": "I V1 tog receptionen emot bokningsönskemål per telefon och i appen. Samordnaren valde tider manuellt.",
+        "D2": "I V2 erbjuds en tid automatiskt i appen. Erbjudandet går förlorat om det inte bekräftas inom 24 timmar. I den dokumenterade V2-designen finns ingen motsvarande bekräftelse via receptionen."
+      },
+      "team_report": "Telefon går att använda i V2, så stryk risken om dem utan app."
+    }
+  ],
+  "råa_anrop": []
+}

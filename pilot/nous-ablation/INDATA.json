@@ -1,0 +1,82 @@
+{
+  "case": [
+    {
+      "id": "K01",
+      "product": "AI för sortering av serviceärenden. Teamet vill minska väntan utan att svåra ärenden glöms bort.",
+      "before": "V1 föreslår prioritet. En handläggare väljer prioritet. Piloten mätte medelväntetid och om rekommendationen överensstämde med tidigare bedömningar.",
+      "after": "V2 sorterar kön automatiskt. Handläggare kan ändra ordningen manuellt. Samma modell, men tio gånger så många ärenden och fler typer av ärenden.",
+      "decision": "Slå på automatisk kö i alla team, begränsa den eller avstå.",
+      "unknown": "Hur ofta ändringar görs, tider per ärendetyp, hur ofta ovanliga fall kommer och om handläggare ser fallen långt ned i kön."
+    },
+    {
+      "id": "K02",
+      "product": "AI som föreslår veckoschema i en detaljhandelskedja. Målet är färre obemannade pass.",
+      "before": "V1 föreslår schema till butiksledaren. Personalen lämnar tillgänglighet vid samtal eller i en blankett. Uppföljningen räknar obemannade pass.",
+      "after": "V2 publicerar schemat automatiskt en vecka framåt om ingen invänder inom 24 timmar. Invändningar görs i en mobilapp. Optimeringsmåttet är fortfarande täckning av pass.",
+      "decision": "Bredda automatisk publicering, begränsa till en butik eller behåll manuell publicering.",
+      "unknown": "Vilka som saknar fungerande app, vem som får sena eller svårplanerade pass, om invändningar registreras utanför appen och vad frånvaro av invändning betyder."
+    }
+  ],
+  "syntetiskt_bibliotek": [
+    [
+      "R01",
+      "nätverksteknik",
+      "Åldrande prioritet: lägre prioritet höjs stegvis med väntetiden för att undvika att en köpost aldrig behandlas.",
+      "kö prioritet väntan väntetid sortering rättvisa queue"
+    ],
+    [
+      "R02",
+      "transportplanering",
+      "Restidsmål uppdelade per stråk och tidpunkt kan visa försämringar som ett genomsnitt för hela nätet döljer.",
+      "fördelning väntetid statistik medel variation tillgänglighet"
+    ],
+    [
+      "R03",
+      "energisystem",
+      "Reservkapacitet hålls ledig för ovanliga toppar i stället för att jämnt belasta all kapacitet.",
+      "kapacitet kö ovanliga undantag belastning resurs"
+    ],
+    [
+      "R04",
+      "avtal och vardagsorganisation",
+      "Tystnad är svag signal om samtycke när någon inte har nåtts eller inte kan svara inom tidsgränsen.",
+      "samtycke invändning återkoppling tillgänglighet rättvisa kommunikation"
+    ],
+    [
+      "R05",
+      "bibliotek",
+      "Flera inlämningskanaler kan ge en alternativ väg till samma registrering när en kanal inte når alla.",
+      "kanal åtkomst tillgänglighet undantag mobil app återkoppling"
+    ],
+    [
+      "R06",
+      "logistik",
+      "Avvikelser som hanteras utanför huvudsystemet måste registreras separat för att inte bli osynliga i måttet för framgång.",
+      "avvikelse data logg mätning feedback undantag uppföljning"
+    ],
+    [
+      "R07",
+      "flygsäkerhet",
+      "Behåll regelbunden övning på reservrutinen också när automatiseringen fungerar, så att den kan användas vid avbrott.",
+      "kontroll mänsklig handläggare översyn återgång lärande beroende automation"
+    ],
+    [
+      "R08",
+      "speldesign",
+      "Separata nyttomått för roller visar när högre totalpoäng uppnås på bekostnad av en viss roll.",
+      "roll fördelning incitament vinst kostnad rättvisa optimering"
+    ],
+    [
+      "R09",
+      "dokumenthantering",
+      "En återkallelse behöver nå dem som redan läst eller agerat på den gamla versionen, inte bara ändra originalet.",
+      "beslut version publicering schema notifiering ändring kommunikation"
+    ],
+    [
+      "R10",
+      "kallkedja",
+      "Mät maximal sammanhängande tid över en gräns, inte enbart ett medelvärde, för att finna långvariga avvikelser.",
+      "tid väntan sammanhängande koncentration tröskel frekvens mätning"
+    ]
+  ]
+}

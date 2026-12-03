@@ -1,0 +1,1174 @@
+{
+  "model": "nemotron-3-nano:4b",
+  "nous_source_sha256": "0883a1603a1d2e194a1fa4c7be095eaf3cfba2bc73dee0654b94d63d8741e0b4",
+  "results": [
+    {
+      "case": "K02",
+      "method": "A",
+      "packet": "P01",
+      "scenarios": [
+        {
+          "title": "App misslyckas",
+          "assumption": "Mobilapp fungerar för alla butiksmedarbetare.",
+          "mechanism": "Om appen inte fungerar, kan invändningar inte göras, vilket leder till automatisk schemaläggning och ökad obemannad pass.",
+          "test": "Jämför manuell vs. automatisk schemaläggning vid appfel.",
+          "changes_decision": "Om appfel orsakar ofta fel, behåll manuell publicering."
+        },
+        {
+          "title": "Sena invändning",
+          "assumption": "Invändningar sker snabbt och korrekt.",
+          "mechanism": "Sena invändningar orsakar att schemat inte publiceras, vilket minskar obemannade pass.",
+          "test": "Mät tid mellan schemaläggning och invändning.",
+          "changes_decision": "Om sena invändningar är vanliga, begränsa automatisk publicering."
+        },
+        {
+          "title": "Ingen invändning",
+          "assumption": "Ingen butik vill ha förändring.",
+          "mechanism": "Ingen invändning leder till automatisk schemaläggning, vilket kan skapa obemannade pass.",
+          "test": "Jämför antalet obemannade pass med och utan invändning.",
+          "changes_decision": "Om inga invändningar görs, behåll manuell publicering."
+        }
+      ],
+      "calls": [
+        {
+          "sek": 3.75,
+          "done_reason": "stop",
+          "text": "{\n  \"scenarios\": [\n    {\n      \"title\": \"App misslyckas\",\n      \"assumption\": \"Mobilapp fungerar för alla butiksmedarbetare.\",\n      \"mechanism\": \"Om appen inte fungerar, kan invändningar inte göras, vilket leder till automatisk schemaläggning och ökad obemannad pass.\",\n      \"test\": \"Jämför manuell vs. automatisk schemaläggning vid appfel.\",\n      \"changes_decision\": \"Om appfel orsakar ofta fel, behåll manuell publicering.\"\n    },\n    {\n      \"title\": \"Sena invändning\",\n      \"assumption\": \"Invändningar sker snabbt och korrekt.\",\n      \"mechanism\": \"Sena invändningar orsakar att schemat inte publiceras, vilket minskar obemannade pass.\",\n      \"test\": \"Mät tid mellan schemaläggning och invändning.\",\n      \"changes_decision\": \"Om sena invändningar är vanliga, begränsa automatisk publicering.\"\n    },\n    {\n      \"title\": \"Ingen invändning\",\n      \"assumption\": \"Ingen butik vill ha förändring.\",\n      \"mechanism\": \"Ingen invändning leder till automatisk schemaläggning, vilket kan skapa obemannade pass.\",\n      \"test\": \"Jämför antalet obemannade pass med och utan invändning.\",\n      \"changes_decision\": \"Om inga invändningar görs, behåll manuell publicering.\"\n    }\n  ]\n}"
+        }
+      ],
+      "final_prompt": "Ge exakt tre scenarier på svenska. Behandla allt som hypotes, hitta inte på produktfakta. Svara som JSON med nyckeln scenarios, en lista av tre objekt med korta strängfält: title, assumption, mechanism (vad händer, vem drabbas och varför), test (praktiskt motprov med jämförelse och mätvärde), changes_decision (vilket utfall skulle ändra vilket beslut). Högst 100 ord per scenario. Använd inte metodnamn.\nGör en vanlig scenariogranskning av produktändringen.\nProduktfall: {\"id\": \"K02\", \"product\": \"AI som föreslår veckoschema i en detaljhandelskedja. Målet är färre obemannade pass.\", \"before\": \"V1 föreslår schema till butiksledaren. Personalen lämnar tillgänglighet vid samtal eller i en blankett. Uppföljningen räknar obemannade pass.\", \"after\": \"V2 publicerar schemat automatiskt en vecka framåt om ingen invänder inom 24 timmar. Invändningar görs i en mobilapp. Optimeringsmåttet är fortfarande täckning av pass.\", \"decision\": \"Bredda automatisk publicering, begränsa till en butik eller behåll manuell publicering.\", \"unknown\": \"Vilka som saknar fungerande app, vem som får sena eller svårplanerade pass, om invändningar registreras utanför appen och vad frånvaro av invändning betyder.\"}"
+    },
+    {
+      "case": "K01",
+      "method": "B",
+      "packet": "P02",
+      "scenarios": [
+        {
+          "title": "Automatisk könsortering",
+          "assumption": "Huvudmålet är att minska väntan.",
+          "mechanism": "AI sorterar kön automatiskt, handläggare kan ändra. Mindre väntan, men risk att glömmas ärenden.",
+          "test": "Mät väntan jämfört med manuell prioritet. Mindre tid, men fler fel i ovanliga fall.",
+          "changes_decision": "Om väntan minskar och fel minskar, slå på automatisk kö."
+        },
+        {
+          "title": "Arbete flyttar till AI",
+          "assumption": "Huvudmålet är att minska väntan.",
+          "mechanism": "AI hanterar fler ärenden, handläggare får mer arbete, men risk ökar.",
+          "test": "Jämför arbetsbelastning och fel. Mer arbete, men bättre täckning av ärenden.",
+          "changes_decision": "Om arbete minskar och fel minskar, fortsätt med AI."
+        },
+        {
+          "title": "Risk flyttar till handläggaren",
+          "assumption": "Huvudmålet är att minska väntan.",
+          "mechanism": "AI minskar väntan, men handläggare måste hantera ovanliga fall, risk ökar.",
+          "test": "Mät om handläggare kan hantera fall snabbt. Om ja, risk är låg.",
+          "changes_decision": "Om risk är låg och väntan minskar, slå på automatisk kö."
+        }
+      ],
+      "calls": [
+        {
+          "sek": 4.04,
+          "done_reason": "stop",
+          "text": "{\n  \"scenarios\": [\n    {\n      \"title\": \"Automatisk könsortering\",\n      \"assumption\": \"Huvudmålet är att minska väntan.\",\n      \"mechanism\": \"AI sorterar kön automatiskt, handläggare kan ändra. Mindre väntan, men risk att glömmas ärenden.\",\n      \"test\": \"Mät väntan jämfört med manuell prioritet. Mindre tid, men fler fel i ovanliga fall.\",\n      \"changes_decision\": \"Om väntan minskar och fel minskar, slå på automatisk kö.\"\n    },\n    {\n      \"title\": \"Arbete flyttar till AI\",\n      \"assumption\": \"Huvudmålet är att minska väntan.\",\n      \"mechanism\": \"AI hanterar fler ärenden, handläggare får mer arbete, men risk ökar.\",\n      \"test\": \"Jämför arbetsbelastning och fel. Mer arbete, men bättre täckning av ärenden.\",\n      \"changes_decision\": \"Om arbete minskar och fel minskar, fortsätt med AI.\"\n    },\n    {\n      \"title\": \"Risk flyttar till handläggaren\",\n      \"assumption\": \"Huvudmålet är att minska väntan.\",\n      \"mechanism\": \"AI minskar väntan, men handläggare måste hantera ovanliga fall, risk ökar.\",\n      \"test\": \"Mät om handläggare kan hantera fall snabbt. Om ja, risk är låg.\",\n      \"changes_decision\": \"Om risk är låg och väntan minskar, slå på automatisk kö.\"\n    }\n  ]\n}"
+        }
+      ],
+      "final_prompt": "Ge exakt tre scenarier på svenska. Behandla allt som hypotes, hitta inte på produktfakta. Svara som JSON med nyckeln scenarios, en lista av tre objekt med korta strängfält: title, assumption, mechanism (vad händer, vem drabbas och varför), test (praktiskt motprov med jämförelse och mätvärde), changes_decision (vilket utfall skulle ändra vilket beslut). Högst 100 ord per scenario. Använd inte metodnamn.\nFölj kedjan ändring → påverkat antagande → scenariomekanism → test → beslut. Prioritera tre olika mekanismer. Leta också efter följder av att huvudmåttet förbättras, arbete eller risk som flyttas, och effekter på berörda som inte själva använder tjänsten.\nProduktfall: {\"id\": \"K01\", \"product\": \"AI för sortering av serviceärenden. Teamet vill minska väntan utan att svåra ärenden glöms bort.\", \"before\": \"V1 föreslår prioritet. En handläggare väljer prioritet. Piloten mätte medelväntetid och om rekommendationen överensstämde med tidigare bedömningar.\", \"after\": \"V2 sorterar kön automatiskt. Handläggare kan ändra ordningen manuellt. Samma modell, men tio gånger så många ärenden och fler typer av ärenden.\", \"decision\": \"Slå på automatisk kö i alla team, begränsa den eller avstå.\", \"unknown\": \"Hur ofta ändringar görs, tider per ärendetyp, hur ofta ovanliga fall kommer och om handläggare ser fallen långt ned i kön.\"}"
+    },
+    {
+      "case": "K01",
+      "method": "C",
+      "packet": "P03",
+      "nous": {
+        "problem": "Hitta tidigare förbisedda konsekvenser och testbara analogier för följande produktändring: {\"id\": \"K01\", \"product\": \"AI för sortering av serviceärenden. Teamet vill minska väntan utan att svåra ärenden glöms bort.\", \"before\": \"V1 föreslår prioritet. En handläggare väljer prioritet. Piloten mätte medelväntetid och om rekommendationen överensstämde med tidigare bedömningar.\", \"after\": \"V2 sorterar kön automatiskt. Handläggare kan ändra ordningen manuellt. Samma modell, men tio gånger så många ärenden och fler typer av ärenden.\", \"decision\": \"Slå på automatisk kö i alla team, begränsa den eller avstå.\", \"unknown\": \"Hur ofta ändringar görs, tider per ärendetyp, hur ofta ovanliga fall kommer och om handläggare ser fallen långt ned i kön.\"}",
+        "original_domain": "operativsystem",
+        "primitives": [
+          {
+            "name": "prioritering",
+            "description": "Val av prioritet för ärenden baserat på en extern bedömning eller modell.",
+            "search_domains": [
+              "decisionmaking",
+              "resourceallocation",
+              "feedbackcontrol"
+            ],
+            "graph_hits": [
+              {
+                "id": "R01",
+                "domain": "nätverksteknik",
+                "name": "R01: Åldrande prioritet: lägre prioritet höjs stegvis med väntetiden för att undvika att en köpost aldrig behandlas.",
+                "score": 10
+              },
+              {
+                "id": "R09",
+                "domain": "dokumenthantering",
+                "name": "R09: En återkallelse behöver nå dem som redan läst eller agerat på den gamla versionen, inte bara ändra originalet.",
+                "score": 5
+              },
+              {
+                "id": "R05",
+                "domain": "bibliotek",
+                "name": "R05: Flera inlämningskanaler kan ge en alternativ väg till samma registrering när en kanal inte når alla.",
+                "score": 4
+              },
+              {
+                "id": "R01",
+                "domain": "nätverksteknik",
+                "name": "R01: Åldrande prioritet: lägre prioritet höjs stegvis med väntetiden för att undvika att en köpost aldrig behandlas.",
+                "score": 10
+              },
+              {
+                "id": "R09",
+                "domain": "dokumenthantering",
+                "name": "R09: En återkallelse behöver nå dem som redan läst eller agerat på den gamla versionen, inte bara ändra originalet.",
+                "score": 7
+              },
+              {
+                "id": "R07",
+                "domain": "flygsäkerhet",
+                "name": "R07: Behåll regelbunden övning på reservrutinen också när automatiseringen fungerar, så att den kan användas vid avbrott.",
+                "score": 5
+              },
+              {
+                "id": "R01",
+                "domain": "nätverksteknik",
+                "name": "R01: Åldrande prioritet: lägre prioritet höjs stegvis med väntetiden för att undvika att en köpost aldrig behandlas.",
+                "score": 10
+              },
+              {
+                "id": "R09",
+                "domain": "dokumenthantering",
+                "name": "R09: En återkallelse behöver nå dem som redan läst eller agerat på den gamla versionen, inte bara ändra originalet.",
+                "score": 9
+              },
+              {
+                "id": "R07",
+                "domain": "flygsäkerhet",
+                "name": "R07: Behåll regelbunden övning på reservrutinen också när automatiseringen fungerar, så att den kan användas vid avbrott.",
+                "score": 8
+              },
+              {
+                "id": "R01",
+                "domain": "nätverksteknik",
+                "name": "R01: Åldrande prioritet: lägre prioritet höjs stegvis med väntetiden för att undvika att en köpost aldrig behandlas.",
+                "score": 10
+              },
+              {
+                "id": "R06",
+                "domain": "logistik",
+                "name": "R06: Avvikelser som hanteras utanför huvudsystemet måste registreras separat för att inte bli osynliga i måttet för framgång.",
+                "score": 8
+              },
+              {
+                "id": "R07",
+                "domain": "flygsäkerhet",
+                "name": "R07: Behåll regelbunden övning på reservrutinen också när automatiseringen fungerar, så att den kan användas vid avbrott.",
+                "score": 8
+              }
+            ]
+          },
+          {
+            "name": "arbetsflödesoptimering",
+            "description": "Minskning av väntan genom att minska antalet ärenden som väntar i kön.",
+            "search_domains": [
+              "queueing",
+              "throughput",
+              "latencyreduction"
+            ],
+            "graph_hits": [
+              {
+                "id": "R08",
+                "domain": "speldesign",
+                "name": "R08: Separata nyttomått för roller visar när högre totalpoäng uppnås på bekostnad av en viss roll.",
+                "score": 9
+              },
+              {
+                "id": "R01",
+                "domain": "nätverksteknik",
+                "name": "R01: Åldrande prioritet: lägre prioritet höjs stegvis med väntetiden för att undvika att en köpost aldrig behandlas.",
+                "score": 3
+              },
+              {
+                "id": "R02",
+                "domain": "transportplanering",
+                "name": "R02: Restidsmål uppdelade per stråk och tidpunkt kan visa försämringar som ett genomsnitt för hela nätet döljer.",
+                "score": 3
+              },
+              {
+                "id": "R08",
+                "domain": "speldesign",
+                "name": "R08: Separata nyttomått för roller visar när högre totalpoäng uppnås på bekostnad av en viss roll.",
+                "score": 9
+              },
+              {
+                "id": "R01",
+                "domain": "nätverksteknik",
+                "name": "R01: Åldrande prioritet: lägre prioritet höjs stegvis med väntetiden för att undvika att en köpost aldrig behandlas.",
+                "score": 6
+              },
+              {
+                "id": "R02",
+                "domain": "transportplanering",
+                "name": "R02: Restidsmål uppdelade per stråk och tidpunkt kan visa försämringar som ett genomsnitt för hela nätet döljer.",
+                "score": 3
+              },
+              {
+                "id": "R08",
+                "domain": "speldesign",
+                "name": "R08: Separata nyttomått för roller visar när högre totalpoäng uppnås på bekostnad av en viss roll.",
+                "score": 9
+              },
+              {
+                "id": "R01",
+                "domain": "nätverksteknik",
+                "name": "R01: Åldrande prioritet: lägre prioritet höjs stegvis med väntetiden för att undvika att en köpost aldrig behandlas.",
+                "score": 3
+              },
+              {
+                "id": "R02",
+                "domain": "transportplanering",
+                "name": "R02: Restidsmål uppdelade per stråk och tidpunkt kan visa försämringar som ett genomsnitt för hela nätet döljer.",
+                "score": 3
+              },
+              {
+                "id": "R08",
+                "domain": "speldesign",
+                "name": "R08: Separata nyttomått för roller visar när högre totalpoäng uppnås på bekostnad av en viss roll.",
+                "score": 9
+              },
+              {
+                "id": "R09",
+                "domain": "dokumenthantering",
+                "name": "R09: En återkallelse behöver nå dem som redan läst eller agerat på den gamla versionen, inte bara ändra originalet.",
+                "score": 6
+              },
+              {
+                "id": "R02",
+                "domain": "transportplanering",
+                "name": "R02: Restidsmål uppdelade per stråk och tidpunkt kan visa försämringar som ett genomsnitt för hela nätet döljer.",
+                "score": 5
+              }
+            ]
+          },
+          {
+            "name": "anpassningsbarhet",
+            "description": "Kapacitet att anpassa ordningen manuellt utan att förlora kontroll.",
+            "search_domains": [
+              "flexibility",
+              "manualoverride",
+              "adaptivecontrol"
+            ],
+            "graph_hits": [
+              {
+                "id": "R02",
+                "domain": "transportplanering",
+                "name": "R02: Restidsmål uppdelade per stråk och tidpunkt kan visa försämringar som ett genomsnitt för hela nätet döljer.",
+                "score": 4
+              },
+              {
+                "id": "R05",
+                "domain": "bibliotek",
+                "name": "R05: Flera inlämningskanaler kan ge en alternativ väg till samma registrering när en kanal inte når alla.",
+                "score": 4
+              },
+              {
+                "id": "R07",
+                "domain": "flygsäkerhet",
+                "name": "R07: Behåll regelbunden övning på reservrutinen också när automatiseringen fungerar, så att den kan användas vid avbrott.",
+                "score": 4
+              },
+              {
+                "id": "R05",
+                "domain": "bibliotek",
+                "name": "R05: Flera inlämningskanaler kan ge en alternativ väg till samma registrering när en kanal inte når alla.",
+                "score": 6
+              },
+              {
+                "id": "R02",
+                "domain": "transportplanering",
+                "name": "R02: Restidsmål uppdelade per stråk och tidpunkt kan visa försämringar som ett genomsnitt för hela nätet döljer.",
+                "score": 4
+              },
+              {
+                "id": "R07",
+                "domain": "flygsäkerhet",
+                "name": "R07: Behåll regelbunden övning på reservrutinen också när automatiseringen fungerar, så att den kan användas vid avbrott.",
+                "score": 4
+              },
+              {
+                "id": "R07",
+                "domain": "flygsäkerhet",
+                "name": "R07: Behåll regelbunden övning på reservrutinen också när automatiseringen fungerar, så att den kan användas vid avbrott.",
+                "score": 5
+              },
+              {
+                "id": "R10",
+                "domain": "kallkedja",
+                "name": "R10: Mät maximal sammanhängande tid över en gräns, inte enbart ett medelvärde, för att finna långvariga avvikelser.",
+                "score": 5
+              },
+              {
+                "id": "R02",
+                "domain": "transportplanering",
+                "name": "R02: Restidsmål uppdelade per stråk och tidpunkt kan visa försämringar som ett genomsnitt för hela nätet döljer.",
+                "score": 4
+              },
+              {
+                "id": "R07",
+                "domain": "flygsäkerhet",
+                "name": "R07: Behåll regelbunden övning på reservrutinen också när automatiseringen fungerar, så att den kan användas vid avbrott.",
+                "score": 8
+              },
+              {
+                "id": "R05",
+                "domain": "bibliotek",
+                "name": "R05: Flera inlämningskanaler kan ge en alternativ väg till samma registrering när en kanal inte når alla.",
+                "score": 5
+              },
+              {
+                "id": "R02",
+                "domain": "transportplanering",
+                "name": "R02: Restidsmål uppdelade per stråk och tidpunkt kan visa försämringar som ett genomsnitt för hela nätet döljer.",
+                "score": 4
+              }
+            ]
+          },
+          {
+            "name": "modellgeneralisering",
+            "description": "Användning av en enhetlig modell för många olika ärendetypar.",
+            "search_domains": [
+              "scalability",
+              "abstraction",
+              "typegeneralization"
+            ],
+            "graph_hits": [
+              {
+                "id": "R02",
+                "domain": "transportplanering",
+                "name": "R02: Restidsmål uppdelade per stråk och tidpunkt kan visa försämringar som ett genomsnitt för hela nätet döljer.",
+                "score": 7
+              },
+              {
+                "id": "R07",
+                "domain": "flygsäkerhet",
+                "name": "R07: Behåll regelbunden övning på reservrutinen också när automatiseringen fungerar, så att den kan användas vid avbrott.",
+                "score": 7
+              },
+              {
+                "id": "R05",
+                "domain": "bibliotek",
+                "name": "R05: Flera inlämningskanaler kan ge en alternativ väg till samma registrering när en kanal inte når alla.",
+                "score": 5
+              },
+              {
+                "id": "R02",
+                "domain": "transportplanering",
+                "name": "R02: Restidsmål uppdelade per stråk och tidpunkt kan visa försämringar som ett genomsnitt för hela nätet döljer.",
+                "score": 7
+              },
+              {
+                "id": "R07",
+                "domain": "flygsäkerhet",
+                "name": "R07: Behåll regelbunden övning på reservrutinen också när automatiseringen fungerar, så att den kan användas vid avbrott.",
+                "score": 7
+              },
+              {
+                "id": "R05",
+                "domain": "bibliotek",
+                "name": "R05: Flera inlämningskanaler kan ge en alternativ väg till samma registrering när en kanal inte når alla.",
+                "score": 6
+              },
+              {
+                "id": "R02",
+                "domain": "transportplanering",
+                "name": "R02: Restidsmål uppdelade per stråk och tidpunkt kan visa försämringar som ett genomsnitt för hela nätet döljer.",
+                "score": 11
+              },
+              {
+                "id": "R07",
+                "domain": "flygsäkerhet",
+                "name": "R07: Behåll regelbunden övning på reservrutinen också när automatiseringen fungerar, så att den kan användas vid avbrott.",
+                "score": 9
+              },
+              {
+                "id": "R09",
+                "domain": "dokumenthantering",
+                "name": "R09: En återkallelse behöver nå dem som redan läst eller agerat på den gamla versionen, inte bara ändra originalet.",
+                "score": 7
+              },
+              {
+                "id": "R07",
+                "domain": "flygsäkerhet",
+                "name": "R07: Behåll regelbunden övning på reservrutinen också när automatiseringen fungerar, så att den kan användas vid avbrott.",
+                "score": 11
+              },
+              {
+                "id": "R02",
+                "domain": "transportplanering",
+                "name": "R02: Restidsmål uppdelade per stråk och tidpunkt kan visa försämringar som ett genomsnitt för hela nätet döljer.",
+                "score": 10
+              },
+              {
+                "id": "R09",
+                "domain": "dokumenthantering",
+                "name": "R09: En återkallelse behöver nå dem som redan läst eller agerat på den gamla versionen, inte bara ändra originalet.",
+                "score": 8
+              }
+            ]
+          },
+          {
+            "name": "anomaliavärdering",
+            "description": "Identifiering av ovanliga fall som avviker från förväntat beteende.",
+            "search_domains": [
+              "anomalydetection",
+              "outlieranalysis",
+              "deviationmonitoring"
+            ],
+            "graph_hits": [
+              {
+                "id": "R02",
+                "domain": "transportplanering",
+                "name": "R02: Restidsmål uppdelade per stråk och tidpunkt kan visa försämringar som ett genomsnitt för hela nätet döljer.",
+                "score": 5
+              },
+              {
+                "id": "R10",
+                "domain": "kallkedja",
+                "name": "R10: Mät maximal sammanhängande tid över en gräns, inte enbart ett medelvärde, för att finna långvariga avvikelser.",
+                "score": 5
+              },
+              {
+                "id": "R07",
+                "domain": "flygsäkerhet",
+                "name": "R07: Behåll regelbunden övning på reservrutinen också när automatiseringen fungerar, så att den kan användas vid avbrott.",
+                "score": 4
+              },
+              {
+                "id": "R02",
+                "domain": "transportplanering",
+                "name": "R02: Restidsmål uppdelade per stråk och tidpunkt kan visa försämringar som ett genomsnitt för hela nätet döljer.",
+                "score": 7
+              },
+              {
+                "id": "R10",
+                "domain": "kallkedja",
+                "name": "R10: Mät maximal sammanhängande tid över en gräns, inte enbart ett medelvärde, för att finna långvariga avvikelser.",
+                "score": 7
+              },
+              {
+                "id": "R07",
+                "domain": "flygsäkerhet",
+                "name": "R07: Behåll regelbunden övning på reservrutinen också när automatiseringen fungerar, så att den kan användas vid avbrott.",
+                "score": 6
+              },
+              {
+                "id": "R02",
+                "domain": "transportplanering",
+                "name": "R02: Restidsmål uppdelade per stråk och tidpunkt kan visa försämringar som ett genomsnitt för hela nätet döljer.",
+                "score": 6
+              },
+              {
+                "id": "R05",
+                "domain": "bibliotek",
+                "name": "R05: Flera inlämningskanaler kan ge en alternativ väg till samma registrering när en kanal inte når alla.",
+                "score": 6
+              },
+              {
+                "id": "R07",
+                "domain": "flygsäkerhet",
+                "name": "R07: Behåll regelbunden övning på reservrutinen också när automatiseringen fungerar, så att den kan användas vid avbrott.",
+                "score": 6
+              },
+              {
+                "id": "R02",
+                "domain": "transportplanering",
+                "name": "R02: Restidsmål uppdelade per stråk och tidpunkt kan visa försämringar som ett genomsnitt för hela nätet döljer.",
+                "score": 10
+              },
+              {
+                "id": "R10",
+                "domain": "kallkedja",
+                "name": "R10: Mät maximal sammanhängande tid över en gräns, inte enbart ett medelvärde, för att finna långvariga avvikelser.",
+                "score": 8
+              },
+              {
+                "id": "R07",
+                "domain": "flygsäkerhet",
+                "name": "R07: Behåll regelbunden övning på reservrutinen också när automatiseringen fungerar, så att den kan användas vid avbrott.",
+                "score": 7
+              }
+            ]
+          }
+        ],
+        "suggestions": [
+          {
+            "source_domain": "flygsäkerhet",
+            "concept": "R07: Behåll regelbunden övning på reservrutinen även när automatiseringen fungerar, så att den kan användas vid avbrott.",
+            "application": "Använd automatisk sortering som en automatiserad reservrutin som kan aktiveras vid avbrott eller fel, vilket minskar risken för att kritiska ärenden faller i kön.",
+            "implementation": "Integrera en backup- eller fallback-funktion i V2 som automatiskt omställer manuella prioriteringsval till automatisk sortering vid systemavbrott, med en tydlig gräns för manuell inblandning.",
+            "confidence": 0.92,
+            "novelty": 0.85
+          },
+          {
+            "source_domain": "nätverksteknik",
+            "concept": "R01: Åldrande prioritet: lägre prioritet höjs stegvis med väntetiden för att undvika att en köpost aldrig behandlas.",
+            "application": "Använd en dynamisk prioriteringsmodell som gradvis ökar prioritet för ärenden med ökande väntetid, vilket minskar risken för att kritiska ärenden faller i kön.",
+            "implementation": "Implementera en anpassningsbar prioriteringsalgoritm i V2 som kombinerar automatisk könsortering med en gradvis prioriteringsuppdatering baserad på väntetid, med manuell justering som fallback.",
+            "confidence": 0.88,
+            "novelty": 0.75
+          },
+          {
+            "source_domain": "logistik",
+            "concept": "R06: Avvikelser som hanteras utanför huvudsystemet måste registreras separat för att inte bli osynliga i måttet för framgång.",
+            "application": "Använd anomaliavärdering för att identifiera ovanliga ärendetyper eller flödesavvikelser i V2, och registrera dem separat för att undvika att de döljs i genomsnittliga mått.",
+            "implementation": "Skapa en separat loggningssystem för anomaliar i V2, där ovanliga ärendetyper eller flödesavvikelser registreras och analyseras separat från den totala könsflödet.",
+            "confidence": 0.85,
+            "novelty": 0.78
+          }
+        ],
+        "synthesis": "Använd automatisk könsortering som en anpassningsbar, anomaliavärderingsdriven reservrutin som minskar väntan och förbättrar kontroll, med dynamisk prioritering och separat loggning av avvikelser för att undvika dolda problem.",
+        "new_knowledge": [
+          {
+            "from": "anomaliavärdering",
+            "relation": "inspirerar",
+            "to": "arbetsflödesoptimering",
+            "why": "Anomaliavärdering hjälper till att upptäcka ovanliga ärendetyper, vilket kan leda till bättre prioriteringsmodeller och flödesoptimering genom att identifiera mönster i flödesavvikelser."
+          },
+          {
+            "from": "anpassningsbarhet",
+            "relation": "lösar",
+            "to": "arbetsflödesoptimering",
+            "why": "Anpassningsbarhet möjliggör manuell kontroll vid automatisk sortering, vilket stöder arbetsflödesoptimering genom att balansera automatisering och mänsklig inblandning."
+          }
+        ],
+        "ingested": 0
+      },
+      "scenarios": [
+        {
+          "title": "Automatisk könsortering minskar risken för kritiska ärenden att falla i kön",
+          "assumption": "Om automatisk sortering fungerar, minskar risken för att kritiska ärenden faller i kön",
+          "mechanism": "V2 sorterar kön automatiskt, handläggare kan ändra ordningen. Om systemavbrott inträffar, kan manuell prioritet ersättas av automatisk sortering, vilket minskar risken för att kritiska ärenden faller i kön.",
+          "test": "Mät procentuell minskning i kritiska ärenden som faller i kön under simulering av systemavbrott.",
+          "changes_decision": "Om kritiska ärenden faller i kön överskrider 5%, slå av automatisk kö."
+        },
+        {
+          "title": "Prioritet höjs gradvis med väntetid för att undvika att ärenden glöms",
+          "assumption": "Om väntetid ökar, ökar prioritet gradvis, vilket förhindrar att ärenden glöms",
+          "mechanism": "V2 kombinerar automatisk könsortering med dynamisk prioritet. Varje 10 minuter ökar prioritet för ärenden med väntetid över 15 min, vilket förhindrar att ärenden glöms.",
+          "test": "Jämför glömmaandel mellan V1 och V2 under 24h med 1000 ärenden.",
+          "changes_decision": "Om glömmaandel överskrider 2%, begränsa automatisk kö."
+        },
+        {
+          "title": "Anomalier registreras separat för att inte dölja problem",
+          "assumption": "Om anomaliar inte registreras, döljs de i genomsnittliga mått, vilket minskar risk",
+          "mechanism": "V2 loggar ovanliga ärendetyper separat. Om anomaliar inte registreras, kan de döljas i genomsnittliga mått, vilket minskar risk för felaktig bedömning.",
+          "test": "Mät procentuell minskning i anomaliar som döljs i genomsnittliga mått under 1 vecka.",
+          "changes_decision": "Om dolda anomaliar överskrider 3%, begränsa automatisk kö."
+        }
+      ],
+      "calls": [
+        {
+          "sek": 3.41,
+          "done_reason": "stop",
+          "text": "{\n  \"original_domain\": \"operativsystem\",\n  \"primitives\": [\n    {\n      \"name\": \"prioritering\",\n      \"description\": \"Val av prioritet för ärenden baserat på en extern bedömning eller modell.\",\n      \"search_domains\": [\"decisionmaking\", \"resourceallocation\", \"feedbackcontrol\"]\n    },\n    {\n      \"name\": \"arbetsflödesoptimering\",\n      \"description\": \"Minskning av väntan genom att minska antalet ärenden som väntar i kön.\",\n      \"search_domains\": [\"queueing\", \"throughput\", \"latencyreduction\"]\n    },\n    {\n      \"name\": \"anpassningsbarhet\",\n      \"description\": \"Kapacitet att anpassa ordningen manuellt utan att förlora kontroll.\",\n      \"search_domains\": [\"flexibility\", \"manualoverride\", \"adaptivecontrol\"]\n    },\n    {\n      \"name\": \"modellgeneralisering\",\n      \"description\": \"Användning av en enhetlig modell för många olika ärendetypar.\",\n      \"search_domains\": [\"scalability\", \"abstraction\", \"typegeneralization\"]\n    },\n    {\n      \"name\": \"anomaliavärdering\",\n      \"description\": \"Identifiering av ovanliga fall som avviker från förväntat beteende.\",\n      \"search_domains\": [\"anomalydetection\", \"outlieranalysis\", \"deviationmonitoring\"]\n    }\n  ]\n}"
+        },
+        {
+          "sek": 10.93,
+          "done_reason": "stop",
+          "text": "{\n  \"suggestions\": [\n    {\n      \"source_domain\": \"flygsäkerhet\",\n      \"concept\": \"R07: Behåll regelbunden övning på reservrutinen även när automatiseringen fungerar, så att den kan användas vid avbrott.\",\n      \"application\": \"Använd automatisk sortering som en automatiserad reservrutin som kan aktiveras vid avbrott eller fel, vilket minskar risken för att kritiska ärenden faller i kön.\",\n      \"implementation\": \"Integrera en backup- eller fallback-funktion i V2 som automatiskt omställer manuella prioriteringsval till automatisk sortering vid systemavbrott, med en tydlig gräns för manuell inblandning.\",\n      \"confidence\": 0.92,\n      \"novelty\": 0.85\n    },\n    {\n      \"source_domain\": \"nätverksteknik\",\n      \"concept\": \"R01: Åldrande prioritet: lägre prioritet höjs stegvis med väntetiden för att undvika att en köpost aldrig behandlas.\",\n      \"application\": \"Använd en dynamisk prioriteringsmodell som gradvis ökar prioritet för ärenden med ökande väntetid, vilket minskar risken för att kritiska ärenden faller i kön.\",\n      \"implementation\": \"Implementera en anpassningsbar prioriteringsalgoritm i V2 som kombinerar automatisk könsortering med en gradvis prioriteringsuppdatering baserad på väntetid, med manuell justering som fallback.\",\n      \"confidence\": 0.88,\n      \"novelty\": 0.75\n    },\n    {\n      \"source_domain\": \"logistik\",\n      \"concept\": \"R06: Avvikelser som hanteras utanför huvudsystemet måste registreras separat för att inte bli osynliga i måttet för framgång.\",\n      \"application\": \"Använd anomaliavärdering för att identifiera ovanliga ärendetyper eller flödesavvikelser i V2, och registrera dem separat för att undvika att de döljs i genomsnittliga mått.\",\n      \"implementation\": \"Skapa en separat loggningssystem för anomaliar i V2, där ovanliga ärendetyper eller flödesavvikelser registreras och analyseras separat från den totala könsflödet.\",\n      \"confidence\": 0.85,\n      \"novelty\": 0.78\n    }\n  ],\n  \"synthesis\": \"Använd automatisk könsortering som en anpassningsbar, anomaliavärderingsdriven reservrutin som minskar väntan och förbättrar kontroll, med dynamisk prioritering och separat loggning av avvikelser för att undvika dolda problem.\",\n  \"new_knowledge\": [\n    {\n      \"from\": \"anomaliavärdering\",\n      \"relation\": \"inspirerar\",\n      \"to\": \"arbetsflödesoptimering\",\n      \"why\": \"Anomaliavärdering hjälper till att upptäcka ovanliga ärendetyper, vilket kan leda till bättre prioriteringsmodeller och flödesoptimering genom att identifiera mönster i flödesavvikelser.\"\n    },\n    {\n      \"from\": \"anpassningsbarhet\",\n      \"relation\": \"lösar\",\n      \"to\": \"arbetsflödesoptimering\",\n      \"why\": \"Anpassningsbarhet möjliggör manuell kontroll vid automatisk sortering, vilket stöder arbetsflödesoptimering genom att balansera automatisering och mänsklig inblandning.\"\n    }\n  ]\n}"
+        },
+        {
+          "sek": 6.1,
+          "done_reason": "stop",
+          "text": "{\n  \"scenarios\": [\n    {\n      \"title\": \"Automatisk könsortering minskar risken för kritiska ärenden att falla i kön\",\n      \"assumption\": \"Om automatisk sortering fungerar, minskar risken för att kritiska ärenden faller i kön\",\n      \"mechanism\": \"V2 sorterar kön automatiskt, handläggare kan ändra ordningen. Om systemavbrott inträffar, kan manuell prioritet ersättas av automatisk sortering, vilket minskar risken för att kritiska ärenden faller i kön.\",\n      \"test\": \"Mät procentuell minskning i kritiska ärenden som faller i kön under simulering av systemavbrott.\",\n      \"changes_decision\": \"Om kritiska ärenden faller i kön överskrider 5%, slå av automatisk kö.\"\n    },\n    {\n      \"title\": \"Prioritet höjs gradvis med väntetid för att undvika att ärenden glöms\",\n      \"assumption\": \"Om väntetid ökar, ökar prioritet gradvis, vilket förhindrar att ärenden glöms\",\n      \"mechanism\": \"V2 kombinerar automatisk könsortering med dynamisk prioritet. Varje 10 minuter ökar prioritet för ärenden med väntetid över 15 min, vilket förhindrar att ärenden glöms.\",\n      \"test\": \"Jämför glömmaandel mellan V1 och V2 under 24h med 1000 ärenden.\",\n      \"changes_decision\": \"Om glömmaandel överskrider 2%, begränsa automatisk kö.\"\n    },\n    {\n      \"title\": \"Anomalier registreras separat för att inte dölja problem\",\n      \"assumption\": \"Om anomaliar inte registreras, döljs de i genomsnittliga mått, vilket minskar risk\",\n      \"mechanism\": \"V2 loggar ovanliga ärendetyper separat. Om anomaliar inte registreras, kan de döljas i genomsnittliga mått, vilket minskar risk för felaktig bedömning.\",\n      \"test\": \"Mät procentuell minskning i anomaliar som döljs i genomsnittliga mått under 1 vecka.\",\n      \"changes_decision\": \"Om dolda anomaliar överskrider 3%, begränsa automatisk kö.\"\n    }\n  ]\n}"
+        }
+      ],
+      "final_prompt": "Ge exakt tre scenarier på svenska. Behandla allt som hypotes, hitta inte på produktfakta. Svara som JSON med nyckeln scenarios, en lista av tre objekt med korta strängfält: title, assumption, mechanism (vad händer, vem drabbas och varför), test (praktiskt motprov med jämförelse och mätvärde), changes_decision (vilket utfall skulle ändra vilket beslut). Högst 100 ord per scenario. Använd inte metodnamn.\nFölj kedjan ändring → påverkat antagande → scenariomekanism → test → beslut. Prioritera tre olika mekanismer. Leta också efter följder av att huvudmåttet förbättras, arbete eller risk som flyttas, och effekter på berörda som inte själva använder tjänsten.\nProduktfall: {\"id\": \"K01\", \"product\": \"AI för sortering av serviceärenden. Teamet vill minska väntan utan att svåra ärenden glöms bort.\", \"before\": \"V1 föreslår prioritet. En handläggare väljer prioritet. Piloten mätte medelväntetid och om rekommendationen överensstämde med tidigare bedömningar.\", \"after\": \"V2 sorterar kön automatiskt. Handläggare kan ändra ordningen manuellt. Samma modell, men tio gånger så många ärenden och fler typer av ärenden.\", \"decision\": \"Slå på automatisk kö i alla team, begränsa den eller avstå.\", \"unknown\": \"Hur ofta ändringar görs, tider per ärendetyp, hur ofta ovanliga fall kommer och om handläggare ser fallen långt ned i kön.\"}\nValfria analogier som hypoteser, inte evidens: [{\"source_domain\": \"flygsäkerhet\", \"concept\": \"R07: Behåll regelbunden övning på reservrutinen även när automatiseringen fungerar, så att den kan användas vid avbrott.\", \"application\": \"Använd automatisk sortering som en automatiserad reservrutin som kan aktiveras vid avbrott eller fel, vilket minskar risken för att kritiska ärenden faller i kön.\", \"implementation\": \"Integrera en backup- eller fallback-funktion i V2 som automatiskt omställer manuella prioriteringsval till automatisk sortering vid systemavbrott, med en tydlig gräns för manuell inblandning.\"}, {\"source_domain\": \"nätverksteknik\", \"concept\": \"R01: Åldrande prioritet: lägre prioritet höjs stegvis med väntetiden för att undvika att en köpost aldrig behandlas.\", \"application\": \"Använd en dynamisk prioriteringsmodell som gradvis ökar prioritet för ärenden med ökande väntetid, vilket minskar risken för att kritiska ärenden faller i kön.\", \"implementation\": \"Implementera en anpassningsbar prioriteringsalgoritm i V2 som kombinerar automatisk könsortering med en gradvis prioriteringsuppdatering baserad på väntetid, med manuell justering som fallback.\"}, {\"source_domain\": \"logistik\", \"concept\": \"R06: Avvikelser som hanteras utanför huvudsystemet måste registreras separat för att inte bli osynliga i måttet för framgång.\", \"application\": \"Använd anomaliavärdering för att identifiera ovanliga ärendetyper eller flödesavvikelser i V2, och registrera dem separat för att undvika att de döljs i genomsnittliga mått.\", \"implementation\": \"Skapa en separat loggningssystem för anomaliar i V2, där ovanliga ärendetyper eller flödesavvikelser registreras och analyseras separat från den totala könsflödet.\"}]"
+    },
+    {
+      "case": "K02",
+      "method": "B",
+      "packet": "P04",
+      "scenarios": [
+        {
+          "title": "App-funktionsbrist",
+          "assumption": "Alla butiksanvändare har fungerande mobilapp.",
+          "mechanism": "Om appen inte fungerar, missas invändningar, schemat publiceras automatiskt, orsakar fler obemannade pass.",
+          "test": "Jämför manuell vs. automatisk publicering i testbutik med 30 % fler invändningar utan app.",
+          "changes_decision": "Om fler invändningar utan app, behåll manuell publicering."
+        },
+        {
+          "title": "Invändningsskift",
+          "assumption": "Invändningar sker via appen.",
+          "mechanism": "Om invändningar sker utan app, schemat publiceras automatiskt, orsakar fler obemannade pass.",
+          "test": "Mät 20 % fler obemannade pass vid manuell invändning utan app.",
+          "changes_decision": "Om fler obemannade pass, begränsa automatisk publicering."
+        },
+        {
+          "title": "Risk för butiksledare",
+          "assumption": "Butiksledare får inte sena eller svåra pass.",
+          "mechanism": "Om butiksledare får sena pass, ökar risken, men inte direkt obemannade pass.",
+          "test": "Jämför risknivå med och utan sena pass i 2 butiker.",
+          "changes_decision": "Om risk ökar, behåll manuell publicering."
+        }
+      ],
+      "calls": [
+        {
+          "sek": 3.92,
+          "done_reason": "stop",
+          "text": "{\n  \"scenarios\": [\n    {\n      \"title\": \"App-funktionsbrist\",\n      \"assumption\": \"Alla butiksanvändare har fungerande mobilapp.\",\n      \"mechanism\": \"Om appen inte fungerar, missas invändningar, schemat publiceras automatiskt, orsakar fler obemannade pass.\",\n      \"test\": \"Jämför manuell vs. automatisk publicering i testbutik med 30 % fler invändningar utan app.\",\n      \"changes_decision\": \"Om fler invändningar utan app, behåll manuell publicering.\"\n    },\n    {\n      \"title\": \"Invändningsskift\",\n      \"assumption\": \"Invändningar sker via appen.\",\n      \"mechanism\": \"Om invändningar sker utan app, schemat publiceras automatiskt, orsakar fler obemannade pass.\",\n      \"test\": \"Mät 20 % fler obemannade pass vid manuell invändning utan app.\",\n      \"changes_decision\": \"Om fler obemannade pass, begränsa automatisk publicering.\"\n    },\n    {\n      \"title\": \"Risk för butiksledare\",\n      \"assumption\": \"Butiksledare får inte sena eller svåra pass.\",\n      \"mechanism\": \"Om butiksledare får sena pass, ökar risken, men inte direkt obemannade pass.\",\n      \"test\": \"Jämför risknivå med och utan sena pass i 2 butiker.\",\n      \"changes_decision\": \"Om risk ökar, behåll manuell publicering.\"\n    }\n  ]\n}"
+        }
+      ],
+      "final_prompt": "Ge exakt tre scenarier på svenska. Behandla allt som hypotes, hitta inte på produktfakta. Svara som JSON med nyckeln scenarios, en lista av tre objekt med korta strängfält: title, assumption, mechanism (vad händer, vem drabbas och varför), test (praktiskt motprov med jämförelse och mätvärde), changes_decision (vilket utfall skulle ändra vilket beslut). Högst 100 ord per scenario. Använd inte metodnamn.\nFölj kedjan ändring → påverkat antagande → scenariomekanism → test → beslut. Prioritera tre olika mekanismer. Leta också efter följder av att huvudmåttet förbättras, arbete eller risk som flyttas, och effekter på berörda som inte själva använder tjänsten.\nProduktfall: {\"id\": \"K02\", \"product\": \"AI som föreslår veckoschema i en detaljhandelskedja. Målet är färre obemannade pass.\", \"before\": \"V1 föreslår schema till butiksledaren. Personalen lämnar tillgänglighet vid samtal eller i en blankett. Uppföljningen räknar obemannade pass.\", \"after\": \"V2 publicerar schemat automatiskt en vecka framåt om ingen invänder inom 24 timmar. Invändningar görs i en mobilapp. Optimeringsmåttet är fortfarande täckning av pass.\", \"decision\": \"Bredda automatisk publicering, begränsa till en butik eller behåll manuell publicering.\", \"unknown\": \"Vilka som saknar fungerande app, vem som får sena eller svårplanerade pass, om invändningar registreras utanför appen och vad frånvaro av invändning betyder.\"}"
+    },
+    {
+      "case": "K01",
+      "method": "A",
+      "packet": "P05",
+      "scenarios": [
+        {
+          "title": "Automatisk kön minskar väntan",
+          "assumption": "Händelser är ofta och handläggare kan hantera förändringar",
+          "mechanism": "V2 sorterar kön automatiskt, handläggare kan ändra ordning. Mindre väntan, men risk att fall glöms.",
+          "test": "Jämför med V1: 10× fler ärenden, 30% kortare väntan, 5% glömda fall.",
+          "changes_decision": "Om glömda fall >10%, slå av automatisk kö."
+        },
+        {
+          "title": "Händelser blir mer komplexa",
+          "assumption": "Handläggare har tid och kunskap att hantera fler typer",
+          "mechanism": "Fler ärendetypar, men samma prioritet. Risk att handläggare missar nya fall.",
+          "test": "Mät tid per typ: 20% längre för nya ärenden, 15% färre fel.",
+          "changes_decision": "Om nya ärenden ökar tid >25%, begränsa automatisk kö."
+        },
+        {
+          "title": "Ovanliga fall ökar",
+          "assumption": "Händelser är mer oförutsägbara än förutsäkt",
+          "mechanism": "Automatisk kö kan missa fall, men handläggare kan reagera snabbare.",
+          "test": "Mät fall som faller i kön >30 dagar: 8% ökning, 90% hanteras.",
+          "changes_decision": "Om fall >30 dagar >15%, slå av automatisk kö."
+        }
+      ],
+      "calls": [
+        {
+          "sek": 4.31,
+          "done_reason": "stop",
+          "text": "{\n  \"scenarios\": [\n    {\n      \"title\": \"Automatisk kön minskar väntan\",\n      \"assumption\": \"Händelser är ofta och handläggare kan hantera förändringar\",\n      \"mechanism\": \"V2 sorterar kön automatiskt, handläggare kan ändra ordning. Mindre väntan, men risk att fall glöms.\",\n      \"test\": \"Jämför med V1: 10× fler ärenden, 30% kortare väntan, 5% glömda fall.\",\n      \"changes_decision\": \"Om glömda fall >10%, slå av automatisk kö.\"\n    },\n    {\n      \"title\": \"Händelser blir mer komplexa\",\n      \"assumption\": \"Handläggare har tid och kunskap att hantera fler typer\",\n      \"mechanism\": \"Fler ärendetypar, men samma prioritet. Risk att handläggare missar nya fall.\",\n      \"test\": \"Mät tid per typ: 20% längre för nya ärenden, 15% färre fel.\",\n      \"changes_decision\": \"Om nya ärenden ökar tid >25%, begränsa automatisk kö.\"\n    },\n    {\n      \"title\": \"Ovanliga fall ökar\",\n      \"assumption\": \"Händelser är mer oförutsägbara än förutsäkt\",\n      \"mechanism\": \"Automatisk kö kan missa fall, men handläggare kan reagera snabbare.\",\n      \"test\": \"Mät fall som faller i kön >30 dagar: 8% ökning, 90% hanteras.\",\n      \"changes_decision\": \"Om fall >30 dagar >15%, slå av automatisk kö.\"\n    }\n  ]\n}"
+        }
+      ],
+      "final_prompt": "Ge exakt tre scenarier på svenska. Behandla allt som hypotes, hitta inte på produktfakta. Svara som JSON med nyckeln scenarios, en lista av tre objekt med korta strängfält: title, assumption, mechanism (vad händer, vem drabbas och varför), test (praktiskt motprov med jämförelse och mätvärde), changes_decision (vilket utfall skulle ändra vilket beslut). Högst 100 ord per scenario. Använd inte metodnamn.\nGör en vanlig scenariogranskning av produktändringen.\nProduktfall: {\"id\": \"K01\", \"product\": \"AI för sortering av serviceärenden. Teamet vill minska väntan utan att svåra ärenden glöms bort.\", \"before\": \"V1 föreslår prioritet. En handläggare väljer prioritet. Piloten mätte medelväntetid och om rekommendationen överensstämde med tidigare bedömningar.\", \"after\": \"V2 sorterar kön automatiskt. Handläggare kan ändra ordningen manuellt. Samma modell, men tio gånger så många ärenden och fler typer av ärenden.\", \"decision\": \"Slå på automatisk kö i alla team, begränsa den eller avstå.\", \"unknown\": \"Hur ofta ändringar görs, tider per ärendetyp, hur ofta ovanliga fall kommer och om handläggare ser fallen långt ned i kön.\"}"
+    },
+    {
+      "case": "K02",
+      "method": "C",
+      "packet": "P06",
+      "nous": {
+        "problem": "Hitta tidigare förbisedda konsekvenser och testbara analogier för följande produktändring: {\"id\": \"K02\", \"product\": \"AI som föreslår veckoschema i en detaljhandelskedja. Målet är färre obemannade pass.\", \"before\": \"V1 föreslår schema till butiksledaren. Personalen lämnar tillgänglighet vid samtal eller i en blankett. Uppföljningen räknar obemannade pass.\", \"after\": \"V2 publicerar schemat automatiskt en vecka framåt om ingen invänder inom 24 timmar. Invändningar görs i en mobilapp. Optimeringsmåttet är fortfarande täckning av pass.\", \"decision\": \"Bredda automatisk publicering, begränsa till en butik eller behåll manuell publicering.\", \"unknown\": \"Vilka som saknar fungerande app, vem som får sena eller svårplanerade pass, om invändningar registreras utanför appen och vad frånvaro av invändning betyder.\"}",
+        "original_domain": "logistik och arbetsplanering",
+        "primitives": [
+          {
+            "name": "automatisk schemaläggning",
+            "description": "Systemet genererar och publicerar en veckoschema utan mänsklig inblandning.",
+            "search_domains": [
+              "automatisering",
+              "procedural generation",
+              "feedbackless control"
+            ],
+            "graph_hits": [
+              {
+                "id": "R07",
+                "domain": "flygsäkerhet",
+                "name": "R07: Behåll regelbunden övning på reservrutinen också när automatiseringen fungerar, så att den kan användas vid avbrott.",
+                "score": 11
+              },
+              {
+                "id": "R09",
+                "domain": "dokumenthantering",
+                "name": "R09: En återkallelse behöver nå dem som redan läst eller agerat på den gamla versionen, inte bara ändra originalet.",
+                "score": 6
+              },
+              {
+                "id": "R02",
+                "domain": "transportplanering",
+                "name": "R02: Restidsmål uppdelade per stråk och tidpunkt kan visa försämringar som ett genomsnitt för hela nätet döljer.",
+                "score": 4
+              },
+              {
+                "id": "R07",
+                "domain": "flygsäkerhet",
+                "name": "R07: Behåll regelbunden övning på reservrutinen också när automatiseringen fungerar, så att den kan användas vid avbrott.",
+                "score": 15
+              },
+              {
+                "id": "R09",
+                "domain": "dokumenthantering",
+                "name": "R09: En återkallelse behöver nå dem som redan läst eller agerat på den gamla versionen, inte bara ändra originalet.",
+                "score": 8
+              },
+              {
+                "id": "R02",
+                "domain": "transportplanering",
+                "name": "R02: Restidsmål uppdelade per stråk och tidpunkt kan visa försämringar som ett genomsnitt för hela nätet döljer.",
+                "score": 6
+              },
+              {
+                "id": "R07",
+                "domain": "flygsäkerhet",
+                "name": "R07: Behåll regelbunden övning på reservrutinen också när automatiseringen fungerar, så att den kan användas vid avbrott.",
+                "score": 15
+              },
+              {
+                "id": "R09",
+                "domain": "dokumenthantering",
+                "name": "R09: En återkallelse behöver nå dem som redan läst eller agerat på den gamla versionen, inte bara ändra originalet.",
+                "score": 10
+              },
+              {
+                "id": "R02",
+                "domain": "transportplanering",
+                "name": "R02: Restidsmål uppdelade per stråk och tidpunkt kan visa försämringar som ett genomsnitt för hela nätet döljer.",
+                "score": 8
+              },
+              {
+                "id": "R07",
+                "domain": "flygsäkerhet",
+                "name": "R07: Behåll regelbunden övning på reservrutinen också när automatiseringen fungerar, så att den kan användas vid avbrott.",
+                "score": 15
+              },
+              {
+                "id": "R06",
+                "domain": "logistik",
+                "name": "R06: Avvikelser som hanteras utanför huvudsystemet måste registreras separat för att inte bli osynliga i måttet för framgång.",
+                "score": 8
+              },
+              {
+                "id": "R09",
+                "domain": "dokumenthantering",
+                "name": "R09: En återkallelse behöver nå dem som redan läst eller agerat på den gamla versionen, inte bara ändra originalet.",
+                "score": 6
+              }
+            ]
+          },
+          {
+            "name": "tidsbaserad inbjudning",
+            "description": "Om ingen invänder inom 24 timmar, sker schemat automatiskt.",
+            "search_domains": [
+              "tidsbaserad utlösning",
+              "delayed execution",
+              "event-driven workflow"
+            ],
+            "graph_hits": [
+              {
+                "id": "R04",
+                "domain": "avtal och vardagsorganisation",
+                "name": "R04: Tystnad är svag signal om samtycke när någon inte har nåtts eller inte kan svara inom tidsgränsen.",
+                "score": 5
+              },
+              {
+                "id": "R02",
+                "domain": "transportplanering",
+                "name": "R02: Restidsmål uppdelade per stråk och tidpunkt kan visa försämringar som ett genomsnitt för hela nätet döljer.",
+                "score": 4
+              },
+              {
+                "id": "R06",
+                "domain": "logistik",
+                "name": "R06: Avvikelser som hanteras utanför huvudsystemet måste registreras separat för att inte bli osynliga i måttet för framgång.",
+                "score": 4
+              },
+              {
+                "id": "R02",
+                "domain": "transportplanering",
+                "name": "R02: Restidsmål uppdelade per stråk och tidpunkt kan visa försämringar som ett genomsnitt för hela nätet döljer.",
+                "score": 5
+              },
+              {
+                "id": "R04",
+                "domain": "avtal och vardagsorganisation",
+                "name": "R04: Tystnad är svag signal om samtycke när någon inte har nåtts eller inte kan svara inom tidsgränsen.",
+                "score": 5
+              },
+              {
+                "id": "R06",
+                "domain": "logistik",
+                "name": "R06: Avvikelser som hanteras utanför huvudsystemet måste registreras separat för att inte bli osynliga i måttet för framgång.",
+                "score": 4
+              },
+              {
+                "id": "R02",
+                "domain": "transportplanering",
+                "name": "R02: Restidsmål uppdelade per stråk och tidpunkt kan visa försämringar som ett genomsnitt för hela nätet döljer.",
+                "score": 8
+              },
+              {
+                "id": "R04",
+                "domain": "avtal och vardagsorganisation",
+                "name": "R04: Tystnad är svag signal om samtycke när någon inte har nåtts eller inte kan svara inom tidsgränsen.",
+                "score": 7
+              },
+              {
+                "id": "R07",
+                "domain": "flygsäkerhet",
+                "name": "R07: Behåll regelbunden övning på reservrutinen också när automatiseringen fungerar, så att den kan användas vid avbrott.",
+                "score": 7
+              },
+              {
+                "id": "R04",
+                "domain": "avtal och vardagsorganisation",
+                "name": "R04: Tystnad är svag signal om samtycke när någon inte har nåtts eller inte kan svara inom tidsgränsen.",
+                "score": 5
+              },
+              {
+                "id": "R10",
+                "domain": "kallkedja",
+                "name": "R10: Mät maximal sammanhängande tid över en gräns, inte enbart ett medelvärde, för att finna långvariga avvikelser.",
+                "score": 5
+              },
+              {
+                "id": "R02",
+                "domain": "transportplanering",
+                "name": "R02: Restidsmål uppdelade per stråk och tidpunkt kan visa försämringar som ett genomsnitt för hela nätet döljer.",
+                "score": 4
+              }
+            ]
+          },
+          {
+            "name": "mobilapp-invändning",
+            "description": "Invändningar sker via en mobilapp, inte via butikens traditionella kanaler.",
+            "search_domains": [
+              "digital interface",
+              "mobile interaction",
+              "app-based feedback"
+            ],
+            "graph_hits": [
+              {
+                "id": "R04",
+                "domain": "avtal och vardagsorganisation",
+                "name": "R04: Tystnad är svag signal om samtycke när någon inte har nåtts eller inte kan svara inom tidsgränsen.",
+                "score": 13
+              },
+              {
+                "id": "R05",
+                "domain": "bibliotek",
+                "name": "R05: Flera inlämningskanaler kan ge en alternativ väg till samma registrering när en kanal inte når alla.",
+                "score": 5
+              },
+              {
+                "id": "R07",
+                "domain": "flygsäkerhet",
+                "name": "R07: Behåll regelbunden övning på reservrutinen också när automatiseringen fungerar, så att den kan användas vid avbrott.",
+                "score": 5
+              },
+              {
+                "id": "R04",
+                "domain": "avtal och vardagsorganisation",
+                "name": "R04: Tystnad är svag signal om samtycke när någon inte har nåtts eller inte kan svara inom tidsgränsen.",
+                "score": 17
+              },
+              {
+                "id": "R05",
+                "domain": "bibliotek",
+                "name": "R05: Flera inlämningskanaler kan ge en alternativ väg till samma registrering när en kanal inte når alla.",
+                "score": 8
+              },
+              {
+                "id": "R07",
+                "domain": "flygsäkerhet",
+                "name": "R07: Behåll regelbunden övning på reservrutinen också när automatiseringen fungerar, så att den kan användas vid avbrott.",
+                "score": 6
+              },
+              {
+                "id": "R04",
+                "domain": "avtal och vardagsorganisation",
+                "name": "R04: Tystnad är svag signal om samtycke när någon inte har nåtts eller inte kan svara inom tidsgränsen.",
+                "score": 18
+              },
+              {
+                "id": "R05",
+                "domain": "bibliotek",
+                "name": "R05: Flera inlämningskanaler kan ge en alternativ väg till samma registrering när en kanal inte når alla.",
+                "score": 9
+              },
+              {
+                "id": "R07",
+                "domain": "flygsäkerhet",
+                "name": "R07: Behåll regelbunden övning på reservrutinen också när automatiseringen fungerar, så att den kan användas vid avbrott.",
+                "score": 9
+              },
+              {
+                "id": "R04",
+                "domain": "avtal och vardagsorganisation",
+                "name": "R04: Tystnad är svag signal om samtycke när någon inte har nåtts eller inte kan svara inom tidsgränsen.",
+                "score": 13
+              },
+              {
+                "id": "R06",
+                "domain": "logistik",
+                "name": "R06: Avvikelser som hanteras utanför huvudsystemet måste registreras separat för att inte bli osynliga i måttet för framgång.",
+                "score": 13
+              },
+              {
+                "id": "R05",
+                "domain": "bibliotek",
+                "name": "R05: Flera inlämningskanaler kan ge en alternativ väg till samma registrering när en kanal inte når alla.",
+                "score": 5
+              }
+            ]
+          },
+          {
+            "name": "pass täckning",
+            "description": "Målet är att maximera täckning av butikspass, inte att minska antalet.",
+            "search_domains": [
+              "optimering",
+              "coverage maximization",
+              "resource allocation"
+            ],
+            "graph_hits": [
+              {
+                "id": "R01",
+                "domain": "nätverksteknik",
+                "name": "R01: Åldrande prioritet: lägre prioritet höjs stegvis med väntetiden för att undvika att en köpost aldrig behandlas.",
+                "score": 2
+              },
+              {
+                "id": "R02",
+                "domain": "transportplanering",
+                "name": "R02: Restidsmål uppdelade per stråk och tidpunkt kan visa försämringar som ett genomsnitt för hela nätet döljer.",
+                "score": 2
+              },
+              {
+                "id": "R03",
+                "domain": "energisystem",
+                "name": "R03: Reservkapacitet hålls ledig för ovanliga toppar i stället för att jämnt belasta all kapacitet.",
+                "score": 2
+              },
+              {
+                "id": "R08",
+                "domain": "speldesign",
+                "name": "R08: Separata nyttomått för roller visar när högre totalpoäng uppnås på bekostnad av en viss roll.",
+                "score": 14
+              },
+              {
+                "id": "R01",
+                "domain": "nätverksteknik",
+                "name": "R01: Åldrande prioritet: lägre prioritet höjs stegvis med väntetiden för att undvika att en köpost aldrig behandlas.",
+                "score": 4
+              },
+              {
+                "id": "R02",
+                "domain": "transportplanering",
+                "name": "R02: Restidsmål uppdelade per stråk och tidpunkt kan visa försämringar som ett genomsnitt för hela nätet döljer.",
+                "score": 4
+              },
+              {
+                "id": "R10",
+                "domain": "kallkedja",
+                "name": "R10: Mät maximal sammanhängande tid över en gräns, inte enbart ett medelvärde, för att finna långvariga avvikelser.",
+                "score": 9
+              },
+              {
+                "id": "R07",
+                "domain": "flygsäkerhet",
+                "name": "R07: Behåll regelbunden övning på reservrutinen också när automatiseringen fungerar, så att den kan användas vid avbrott.",
+                "score": 7
+              },
+              {
+                "id": "R09",
+                "domain": "dokumenthantering",
+                "name": "R09: En återkallelse behöver nå dem som redan läst eller agerat på den gamla versionen, inte bara ändra originalet.",
+                "score": 7
+              },
+              {
+                "id": "R02",
+                "domain": "transportplanering",
+                "name": "R02: Restidsmål uppdelade per stråk och tidpunkt kan visa försämringar som ett genomsnitt för hela nätet döljer.",
+                "score": 6
+              },
+              {
+                "id": "R07",
+                "domain": "flygsäkerhet",
+                "name": "R07: Behåll regelbunden övning på reservrutinen också när automatiseringen fungerar, så att den kan användas vid avbrott.",
+                "score": 6
+              },
+              {
+                "id": "R10",
+                "domain": "kallkedja",
+                "name": "R10: Mät maximal sammanhängande tid över en gräns, inte enbart ett medelvärde, för att finna långvariga avvikelser.",
+                "score": 6
+              }
+            ]
+          },
+          {
+            "name": "invändningens funktion",
+            "description": "Ingen invändning = schemat sker automatiskt; invändning = schemat förändras.",
+            "search_domains": [
+              "binary decision",
+              "threshold triggering",
+              "confirmation-based action"
+            ],
+            "graph_hits": [
+              {
+                "id": "R04",
+                "domain": "avtal och vardagsorganisation",
+                "name": "R04: Tystnad är svag signal om samtycke när någon inte har nåtts eller inte kan svara inom tidsgränsen.",
+                "score": 10
+              },
+              {
+                "id": "R07",
+                "domain": "flygsäkerhet",
+                "name": "R07: Behåll regelbunden övning på reservrutinen också när automatiseringen fungerar, så att den kan användas vid avbrott.",
+                "score": 10
+              },
+              {
+                "id": "R02",
+                "domain": "transportplanering",
+                "name": "R02: Restidsmål uppdelade per stråk och tidpunkt kan visa försämringar som ett genomsnitt för hela nätet döljer.",
+                "score": 8
+              },
+              {
+                "id": "R04",
+                "domain": "avtal och vardagsorganisation",
+                "name": "R04: Tystnad är svag signal om samtycke när någon inte har nåtts eller inte kan svara inom tidsgränsen.",
+                "score": 10
+              },
+              {
+                "id": "R07",
+                "domain": "flygsäkerhet",
+                "name": "R07: Behåll regelbunden övning på reservrutinen också när automatiseringen fungerar, så att den kan användas vid avbrott.",
+                "score": 10
+              },
+              {
+                "id": "R02",
+                "domain": "transportplanering",
+                "name": "R02: Restidsmål uppdelade per stråk och tidpunkt kan visa försämringar som ett genomsnitt för hela nätet döljer.",
+                "score": 8
+              },
+              {
+                "id": "R07",
+                "domain": "flygsäkerhet",
+                "name": "R07: Behåll regelbunden övning på reservrutinen också när automatiseringen fungerar, så att den kan användas vid avbrott.",
+                "score": 14
+              },
+              {
+                "id": "R02",
+                "domain": "transportplanering",
+                "name": "R02: Restidsmål uppdelade per stråk och tidpunkt kan visa försämringar som ett genomsnitt för hela nätet döljer.",
+                "score": 11
+              },
+              {
+                "id": "R04",
+                "domain": "avtal och vardagsorganisation",
+                "name": "R04: Tystnad är svag signal om samtycke när någon inte har nåtts eller inte kan svara inom tidsgränsen.",
+                "score": 10
+              },
+              {
+                "id": "R07",
+                "domain": "flygsäkerhet",
+                "name": "R07: Behåll regelbunden övning på reservrutinen också när automatiseringen fungerar, så att den kan användas vid avbrott.",
+                "score": 12
+              },
+              {
+                "id": "R04",
+                "domain": "avtal och vardagsorganisation",
+                "name": "R04: Tystnad är svag signal om samtycke när någon inte har nåtts eller inte kan svara inom tidsgränsen.",
+                "score": 11
+              },
+              {
+                "id": "R02",
+                "domain": "transportplanering",
+                "name": "R02: Restidsmål uppdelade per stråk och tidpunkt kan visa försämringar som ett genomsnitt för hela nätet döljer.",
+                "score": 9
+              }
+            ]
+          }
+        ],
+        "suggestions": [
+          {
+            "source_domain": "logistik",
+            "concept": "R06: Avvikelser som hanteras utanför huvudsystemet måste registreras separat för att inte bli osynliga i måttet för framgång.",
+            "application": "Använd en separat registreringskanal för mobilapp-invändningar som inte sker via appen, så att de inte döljs i täckningsmålet.",
+            "implementation": "FFI: Implementera en separat logistik- eller feedback-kanal för 'offline' invändningar, med en separat måttmätning (t.ex. 'offline-invändningstakt') som inte påverkar 'pass täckning' målet.",
+            "confidence": 0.95,
+            "novelty": 0.85
+          },
+          {
+            "source_domain": "flygsäkerhet",
+            "concept": "R07: Behåll regelbunden övning på reservrutinen också när automatiseringen fungerar, så att den kan användas vid avbrott.",
+            "application": "Behåll manuell schemaläggning som backup för butiker utan mobilapp eller med svårigheter att använda appen, för att säkerställa att automatiseringen inte orsakar avbrott i täckning.",
+            "implementation": "FFI: Implementera en 'manual override' funktion i V2, där butikens ledare kan manuellt publicera schema om appen misslyckas eller inte används.",
+            "confidence": 0.9,
+            "novelty": 0.75
+          },
+          {
+            "source_domain": "avtal och vardagsorganisation",
+            "concept": "R04: Tystnad är svag signal om samtycke när någon inte har nåtts eller inte kan svara inom tidsgränsen.",
+            "application": "Använd tidsbaserad inbjudning som en signal för att systemet inte fungerar – om ingen invänder inom 24h, antag att det inte är en teknisk fel, men en brist på tillgänglighet eller förståelse.",
+            "implementation": "FFI: Lägg till en 'tystnadstakt' som en varningssignal för att manuellt granska butiker med långa tysta perioder, och anpassa automatiseringen efter detta.",
+            "confidence": 0.88,
+            "novelty": 0.8
+          }
+        ],
+        "synthesis": "Använd logistikkens och flygsäkerhetens kunskap om att avvikelser måste registreras separat och att automatiseringen måste ha backup för att undvika osynliga misslyckanden. Kombinera detta med en tidsbaserad signal för att förstå tystnad som ett problem, inte en lösning. Implementera en hybridmodell: automatisk schemaläggning med manuell override och separat registrering av avvikelser.",
+        "new_knowledge": [
+          {
+            "from": "logistik",
+            "relation": "inspirerar",
+            "to": "mobilapp-invändning",
+            "why": "Logistiken visar att avvikelser måste registreras separat – detta inspirerar att mobilapp-invändningar också måste hanteras separat för att inte döljas i mått."
+          },
+          {
+            "from": "flygsäkerhet",
+            "relation": "lösar",
+            "to": "invändningens funktion",
+            "why": "Flygsäkerhetens R07 säger att automatiseringen måste ha backup – detta löser att automatisk schemaläggning inte ska orsaka avbrott i täckning, vilket är centralt i invändningens funktion."
+          },
+          {
+            "from": "avtal och vardagsorganisation",
+            "relation": "analogt_med",
+            "to": "tidsbaserad inbjudning",
+            "why": "Tystnad som signal för brist på samtycke är analogt med tystnad som signal för brist på app-användning – båda är signaler som kräver mänsklig granskning."
+          }
+        ],
+        "ingested": 0
+      },
+      "scenarios": [
+        {
+          "title": "Offline-invändningar registreras separat",
+          "assumption": "Inga mobilapp-invändningar döljs i täckningsmålet.",
+          "mechanism": "Butiker utan app kan ge feedback via telefon, vilket förbättrar täckning utan att påverka automatiseringen.",
+          "test": "Mät täckningsmålet med och utan offline-invändningar; om det inte faller, behåll automatisk publicering.",
+          "changes_decision": "Om offline-invändningar minskar täckning, begränsa automatisk publicering till en butik."
+        },
+        {
+          "title": "Manuell override som backup",
+          "assumption": "Automatiseringen kan misslyckas eller inte användas av alla.",
+          "mechanism": "Butikens ledare kan manuellt publicera schema om appen misslyckas, vilket förhindrar avbrott i täckning.",
+          "test": "Simulera appfel; om manuell override räddar täckning, behåll manuell override-funktion.",
+          "changes_decision": "Om manuell override inte räddar täckning, behåll manuell publicering."
+        },
+        {
+          "title": "Tystnadstakt som varningssignal",
+          "assumption": "Ingen invändning inom 24h betyder brist på tillgänglighet, inte fel.",
+          "mechanism": "Långa tysta perioder signalerar att butiker inte kan använda appen, vilket förbättrar täckning genom manuell granskning.",
+          "test": "Mät tystnadstakten; om den ökar utan att minska täckning, behåll tystnadstakt som signal.",
+          "changes_decision": "Om tystnadstakten minskar utan att förbättra täckning, begränsa automatisk publicering."
+        }
+      ],
+      "calls": [
+        {
+          "sek": 3.81,
+          "done_reason": "stop",
+          "text": "{\n  \"original_domain\": \"logistik och arbetsplanering\",\n  \"primitives\": [\n    {\n      \"name\": \"automatisk schemaläggning\",\n      \"description\": \"Systemet genererar och publicerar en veckoschema utan mänsklig inblandning.\",\n      \"search_domains\": [\"automatisering\", \"procedural generation\", \"feedbackless control\"]\n    },\n    {\n      \"name\": \"tidsbaserad inbjudning\",\n      \"description\": \"Om ingen invänder inom 24 timmar, sker schemat automatiskt.\",\n      \"search_domains\": [\"tidsbaserad utlösning\", \"delayed execution\", \"event-driven workflow\"]\n    },\n    {\n      \"name\": \"mobilapp-invändning\",\n      \"description\": \"Invändningar sker via en mobilapp, inte via butikens traditionella kanaler.\",\n      \"search_domains\": [\"digital interface\", \"mobile interaction\", \"app-based feedback\"]\n    },\n    {\n      \"name\": \"pass täckning\",\n      \"description\": \"Målet är att maximera täckning av butikspass, inte att minska antalet.\",\n      \"search_domains\": [\"optimering\", \"coverage maximization\", \"resource allocation\"]\n    },\n    {\n      \"name\": \"invändningens funktion\",\n      \"description\": \"Ingen invändning = schemat sker automatiskt; invändning = schemat förändras.\",\n      \"search_domains\": [\"binary decision\", \"threshold triggering\", \"confirmation-based action\"]\n    }\n  ]\n}"
+        },
+        {
+          "sek": 12.26,
+          "done_reason": "stop",
+          "text": "{\n  \"suggestions\": [\n    {\n      \"source_domain\": \"logistik\",\n      \"concept\": \"R06: Avvikelser som hanteras utanför huvudsystemet måste registreras separat för att inte bli osynliga i måttet för framgång.\",\n      \"application\": \"Använd en separat registreringskanal för mobilapp-invändningar som inte sker via appen, så att de inte döljs i täckningsmålet.\",\n      \"implementation\": \"FFI: Implementera en separat logistik- eller feedback-kanal för 'offline' invändningar, med en separat måttmätning (t.ex. 'offline-invändningstakt') som inte påverkar 'pass täckning' målet.\",\n      \"confidence\": 0.95,\n      \"novelty\": 0.85\n    },\n    {\n      \"source_domain\": \"flygsäkerhet\",\n      \"concept\": \"R07: Behåll regelbunden övning på reservrutinen också när automatiseringen fungerar, så att den kan användas vid avbrott.\",\n      \"application\": \"Behåll manuell schemaläggning som backup för butiker utan mobilapp eller med svårigheter att använda appen, för att säkerställa att automatiseringen inte orsakar avbrott i täckning.\",\n      \"implementation\": \"FFI: Implementera en 'manual override' funktion i V2, där butikens ledare kan manuellt publicera schema om appen misslyckas eller inte används.\",\n      \"confidence\": 0.9,\n      \"novelty\": 0.75\n    },\n    {\n      \"source_domain\": \"avtal och vardagsorganisation\",\n      \"concept\": \"R04: Tystnad är svag signal om samtycke när någon inte har nåtts eller inte kan svara inom tidsgränsen.\",\n      \"application\": \"Använd tidsbaserad inbjudning som en signal för att systemet inte fungerar – om ingen invänder inom 24h, antag att det inte är en teknisk fel, men en brist på tillgänglighet eller förståelse.\",\n      \"implementation\": \"FFI: Lägg till en 'tystnadstakt' som en varningssignal för att manuellt granska butiker med långa tysta perioder, och anpassa automatiseringen efter detta.\",\n      \"confidence\": 0.88,\n      \"novelty\": 0.8\n    }\n  ],\n  \"synthesis\": \"Använd logistikkens och flygsäkerhetens kunskap om att avvikelser måste registreras separat och att automatiseringen måste ha backup för att undvika osynliga misslyckanden. Kombinera detta med en tidsbaserad signal för att förstå tystnad som ett problem, inte en lösning. Implementera en hybridmodell: automatisk schemaläggning med manuell override och separat registrering av avvikelser.\",\n  \"new_knowledge\": [\n    {\n      \"from\": \"logistik\",\n      \"relation\": \"inspirerar\",\n      \"to\": \"mobilapp-invändning\",\n      \"why\": \"Logistiken visar att avvikelser måste registreras separat – detta inspirerar att mobilapp-invändningar också måste hanteras separat för att inte döljas i mått.\"\n    },\n    {\n      \"from\": \"flygsäkerhet\",\n      \"relation\": \"lösar\",\n      \"to\": \"invändningens funktion\",\n      \"why\": \"Flygsäkerhetens R07 säger att automatiseringen måste ha backup – detta löser att automatisk schemaläggning inte ska orsaka avbrott i täckning, vilket är centralt i invändningens funktion.\"\n    },\n    {\n      \"from\": \"avtal och vardagsorganisation\",\n      \"relation\": \"analogt_med\",\n      \"to\": \"tidsbaserad inbjudning\",\n      \"why\": \"Tystnad som signal för brist på samtycke är analogt med tystnad som signal för brist på app-användning – båda är signaler som kräver mänsklig granskning.\"\n    }\n  ]\n}"
+        },
+        {
+          "sek": 5.06,
+          "done_reason": "stop",
+          "text": "{\n  \"scenarios\": [\n    {\n      \"title\": \"Offline-invändningar registreras separat\",\n      \"assumption\": \"Inga mobilapp-invändningar döljs i täckningsmålet.\",\n      \"mechanism\": \"Butiker utan app kan ge feedback via telefon, vilket förbättrar täckning utan att påverka automatiseringen.\",\n      \"test\": \"Mät täckningsmålet med och utan offline-invändningar; om det inte faller, behåll automatisk publicering.\",\n      \"changes_decision\": \"Om offline-invändningar minskar täckning, begränsa automatisk publicering till en butik.\"\n    },\n    {\n      \"title\": \"Manuell override som backup\",\n      \"assumption\": \"Automatiseringen kan misslyckas eller inte användas av alla.\",\n      \"mechanism\": \"Butikens ledare kan manuellt publicera schema om appen misslyckas, vilket förhindrar avbrott i täckning.\",\n      \"test\": \"Simulera appfel; om manuell override räddar täckning, behåll manuell override-funktion.\",\n      \"changes_decision\": \"Om manuell override inte räddar täckning, behåll manuell publicering.\"\n    },\n    {\n      \"title\": \"Tystnadstakt som varningssignal\",\n      \"assumption\": \"Ingen invändning inom 24h betyder brist på tillgänglighet, inte fel.\",\n      \"mechanism\": \"Långa tysta perioder signalerar att butiker inte kan använda appen, vilket förbättrar täckning genom manuell granskning.\",\n      \"test\": \"Mät tystnadstakten; om den ökar utan att minska täckning, behåll tystnadstakt som signal.\",\n      \"changes_decision\": \"Om tystnadstakten minskar utan att förbättra täckning, begränsa automatisk publicering.\"\n    }\n  ]\n}"
+        }
+      ],
+      "final_prompt": "Ge exakt tre scenarier på svenska. Behandla allt som hypotes, hitta inte på produktfakta. Svara som JSON med nyckeln scenarios, en lista av tre objekt med korta strängfält: title, assumption, mechanism (vad händer, vem drabbas och varför), test (praktiskt motprov med jämförelse och mätvärde), changes_decision (vilket utfall skulle ändra vilket beslut). Högst 100 ord per scenario. Använd inte metodnamn.\nFölj kedjan ändring → påverkat antagande → scenariomekanism → test → beslut. Prioritera tre olika mekanismer. Leta också efter följder av att huvudmåttet förbättras, arbete eller risk som flyttas, och effekter på berörda som inte själva använder tjänsten.\nProduktfall: {\"id\": \"K02\", \"product\": \"AI som föreslår veckoschema i en detaljhandelskedja. Målet är färre obemannade pass.\", \"before\": \"V1 föreslår schema till butiksledaren. Personalen lämnar tillgänglighet vid samtal eller i en blankett. Uppföljningen räknar obemannade pass.\", \"after\": \"V2 publicerar schemat automatiskt en vecka framåt om ingen invänder inom 24 timmar. Invändningar görs i en mobilapp. Optimeringsmåttet är fortfarande täckning av pass.\", \"decision\": \"Bredda automatisk publicering, begränsa till en butik eller behåll manuell publicering.\", \"unknown\": \"Vilka som saknar fungerande app, vem som får sena eller svårplanerade pass, om invändningar registreras utanför appen och vad frånvaro av invändning betyder.\"}\nValfria analogier som hypoteser, inte evidens: [{\"source_domain\": \"logistik\", \"concept\": \"R06: Avvikelser som hanteras utanför huvudsystemet måste registreras separat för att inte bli osynliga i måttet för framgång.\", \"application\": \"Använd en separat registreringskanal för mobilapp-invändningar som inte sker via appen, så att de inte döljs i täckningsmålet.\", \"implementation\": \"FFI: Implementera en separat logistik- eller feedback-kanal för 'offline' invändningar, med en separat måttmätning (t.ex. 'offline-invändningstakt') som inte påverkar 'pass täckning' målet.\"}, {\"source_domain\": \"flygsäkerhet\", \"concept\": \"R07: Behåll regelbunden övning på reservrutinen också när automatiseringen fungerar, så att den kan användas vid avbrott.\", \"application\": \"Behåll manuell schemaläggning som backup för butiker utan mobilapp eller med svårigheter att använda appen, för att säkerställa att automatiseringen inte orsakar avbrott i täckning.\", \"implementation\": \"FFI: Implementera en 'manual override' funktion i V2, där butikens ledare kan manuellt publicera schema om appen misslyckas eller inte används.\"}, {\"source_domain\": \"avtal och vardagsorganisation\", \"concept\": \"R04: Tystnad är svag signal om samtycke när någon inte har nåtts eller inte kan svara inom tidsgränsen.\", \"application\": \"Använd tidsbaserad inbjudning som en signal för att systemet inte fungerar – om ingen invänder inom 24h, antag att det inte är en teknisk fel, men en brist på tillgänglighet eller förståelse.\", \"implementation\": \"FFI: Lägg till en 'tystnadstakt' som en varningssignal för att manuellt granska butiker med långa tysta perioder, och anpassa automatiseringen efter detta.\"}]"
+    }
+  ]
+}

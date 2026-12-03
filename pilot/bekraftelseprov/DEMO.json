@@ -1,0 +1,254 @@
+{
+  "F01": {
+    "granskare": "dot_demonstration",
+    "fält": {
+      "beslut": {
+        "status": "styrkt",
+        "text": "Informationsbladet skickas på torsdag.",
+        "rader": [
+          1,
+          3
+        ]
+      },
+      "villkor": {
+        "status": "ej_angivet",
+        "text": "",
+        "rader": "hela_utdraget"
+      },
+      "ansvar": {
+        "status": "styrkt",
+        "text": "B uppdaterar kontaktuppgifter före onsdag kl. 16.",
+        "rader": [
+          2
+        ]
+      },
+      "öppet": {
+        "status": "styrkt",
+        "text": "Det framgår inte vem som skickar bladet.",
+        "rader": "hela_utdraget"
+      }
+    }
+  },
+  "F02": {
+    "granskare": "dot_demonstration",
+    "fält": {
+      "beslut": {
+        "status": "styrkt",
+        "text": "Supportgruppen får prova formuläret på måndag om båda villkoren är uppfyllda.",
+        "rader": [
+          1
+        ]
+      },
+      "villkor": {
+        "status": "styrkt",
+        "text": "Testmiljön ska vara klar och enbart innehålla fiktiva uppgifter. Annars väntar gruppen.",
+        "rader": [
+          1,
+          3
+        ]
+      },
+      "ansvar": {
+        "status": "styrkt",
+        "text": "B kontrollerar villkoren på fredag.",
+        "rader": [
+          2
+        ]
+      },
+      "öppet": {
+        "status": "styrkt",
+        "text": "Ingen breddning till andra grupper är beslutad.",
+        "rader": [
+          3
+        ]
+      }
+    }
+  },
+  "F03": {
+    "granskare": "dot_demonstration",
+    "fält": {
+      "beslut": {
+        "status": "styrkt",
+        "text": "Ingen ändring av telefonservicens tid är beslutad.",
+        "rader": [
+          1,
+          3
+        ]
+      },
+      "villkor": {
+        "status": "ej_angivet",
+        "text": "",
+        "rader": "hela_utdraget"
+      },
+      "ansvar": {
+        "status": "ej_angivet",
+        "text": "",
+        "rader": "hela_utdraget"
+      },
+      "öppet": {
+        "status": "styrkt",
+        "text": "Ta upp frågan nästa möte. Det behöver klarläggas vem som inte kan använda chatten.",
+        "rader": [
+          2,
+          3
+        ]
+      }
+    }
+  },
+  "F04": {
+    "granskare": "dot_demonstration",
+    "fält": {
+      "beslut": {
+        "status": "styrkt",
+        "text": "Testet fortsätter bara i testgruppen tills mer är känt.",
+        "rader": [
+          3
+        ]
+      },
+      "villkor": {
+        "status": "ej_angivet",
+        "text": "",
+        "rader": "hela_utdraget"
+      },
+      "ansvar": {
+        "status": "ej_angivet",
+        "text": "",
+        "rader": "hela_utdraget"
+      },
+      "öppet": {
+        "status": "styrkt",
+        "text": "Snabbare utkast uppges. B behöver fortfarande kontrollera uppgifterna. Kontrolltiden har inte mätts; nettotiden är okänd.",
+        "rader": [
+          1,
+          2,
+          3
+        ]
+      }
+    }
+  },
+  "F05": {
+    "granskare": "dot_demonstration",
+    "fält": {
+      "beslut": {
+        "status": "styrkt",
+        "text": "Testa bekräftelse av beslut, villkor och ansvar var för sig i fiktiva fall först.",
+        "rader": [
+          2,
+          3
+        ]
+      },
+      "villkor": {
+        "status": "ej_angivet",
+        "text": "",
+        "rader": "hela_utdraget"
+      },
+      "ansvar": {
+        "status": "styrkt",
+        "text": "B tar fram de fiktiva fallen.",
+        "rader": [
+          4
+        ]
+      },
+      "öppet": {
+        "status": "styrkt",
+        "text": "Inget beslut om drift; förslaget gäller endast test.",
+        "rader": [
+          3
+        ]
+      }
+    }
+  },
+  "F06": {
+    "granskare": "dot_demonstration",
+    "fält": {
+      "beslut": {
+        "status": "styrkt",
+        "text": "Inget testbeslut.",
+        "rader": [
+          3
+        ]
+      },
+      "villkor": {
+        "status": "ej_angivet",
+        "text": "",
+        "rader": "hela_utdraget"
+      },
+      "ansvar": {
+        "status": "ej_angivet",
+        "text": "",
+        "rader": "hela_utdraget"
+      },
+      "öppet": {
+        "status": "styrkt",
+        "text": "Godkänd översättning nämns som del av ett förslag. B har inte lovat att hjälpa till.",
+        "rader": [
+          1,
+          2
+        ]
+      }
+    }
+  },
+  "F07": {
+    "granskare": "dot_demonstration",
+    "fält": {
+      "beslut": {
+        "status": "styrkt",
+        "text": "Inget test på tisdag. Endast team Nord får testa när åtkomsten är kontrollerad.",
+        "rader": [
+          1,
+          3
+        ]
+      },
+      "villkor": {
+        "status": "styrkt",
+        "text": "Åtkomsten måste kontrolleras före test.",
+        "rader": [
+          2,
+          3
+        ]
+      },
+      "ansvar": {
+        "status": "styrkt",
+        "text": "B meddelar de två teamen i dag.",
+        "rader": [
+          4
+        ]
+      },
+      "öppet": {
+        "status": "styrkt",
+        "text": "Ansvarig för åtkomstkontrollen och nytt testdatum är inte angivna.",
+        "rader": "hela_utdraget"
+      }
+    }
+  },
+  "F08": {
+    "granskare": "dot_demonstration",
+    "fält": {
+      "beslut": {
+        "status": "styrkt",
+        "text": "Inget beslut om test.",
+        "rader": [
+          4
+        ]
+      },
+      "villkor": {
+        "status": "ej_angivet",
+        "text": "",
+        "rader": "hela_utdraget"
+      },
+      "ansvar": {
+        "status": "ej_angivet",
+        "text": "",
+        "rader": "hela_utdraget"
+      },
+      "öppet": {
+        "status": "styrkt",
+        "text": "Ta upp det nästa möte. Antalet manuella rättningar behöver klarläggas; C har inte lovat att ta fram det.",
+        "rader": [
+          2,
+          3,
+          4
+        ]
+      }
+    }
+  }
+}

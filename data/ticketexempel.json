@@ -1,0 +1,65 @@
+{
+  "syntetiskt": true,
+  "ticket_id": "FLW-001",
+  "title": "Personer som inte kan använda tjänsten saknar likvärdig reservväg",
+  "historia": [
+    {
+      "version": "v1",
+      "context": "Frivillig pilot",
+      "findings": "Known issue",
+      "decision": "Team override",
+      "scenario_ids": [
+        "S01-frivilligt"
+      ],
+      "evidence": {
+        "type": "observerat_i_fiktivt_test",
+        "ref": "SIM-01",
+        "result": "En deltagare kunde inte använda tjänsten och saknade reservväg."
+      },
+      "recommendation": "Fix before rollout",
+      "decision_owner": "Fiktiv pilotägare",
+      "decision_reason": "Fortsätter begränsad pilot medan reservväg tas fram.",
+      "review_trigger": "Ny målgrupp eller ändrad åtkomst."
+    },
+    {
+      "version": "v2",
+      "context": "Frivillig pilot med reservväg",
+      "findings": "Pending retest",
+      "decision": "Undecided",
+      "change": "En manuell reservväg införs.",
+      "scenario_ids": [
+        "S01-frivilligt",
+        "S02-beroende-bortfall"
+      ],
+      "criterion": "Deltagaren fullföljer uppgiften via reservvägen utan extra väntesteg jämfört med nuläget."
+    },
+    {
+      "version": "v2",
+      "context": "Frivillig pilot med reservväg",
+      "findings": "Solved",
+      "decision": "Undecided",
+      "evidence": {
+        "type": "observerat_i_fiktivt_test",
+        "ref": "SIM-02",
+        "result": "Det satta kriteriet uppfylldes både i rutin- och bortfallsfallet."
+      },
+      "reviewer": "Fiktiv granskare"
+    },
+    {
+      "version": "v3",
+      "context": "Obligatorisk användning i två verksamheter",
+      "findings": "Open",
+      "decision": "Undecided",
+      "change": "Användning och målgrupp ändras.",
+      "retest": [
+        "S01-frivilligt",
+        "S02-beroende-bortfall"
+      ],
+      "new_scenarios": [
+        "S03-inget-val",
+        "S04-ojamn-arbetsfordelning"
+      ],
+      "evidence_relevance": "Tidigare resultat gäller frivillig pilot, inte den nya omfattningen."
+    }
+  ]
+}

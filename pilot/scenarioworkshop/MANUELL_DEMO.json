@@ -1,0 +1,98 @@
+{
+  "questions": [
+    {
+      "topic": "förbisedd grupp",
+      "question": "Vilka boende kan inte ta emot eller bekräfta ett erbjudande i appen inom ett dygn?"
+    },
+    {
+      "topic": "reservväg",
+      "question": "Kan receptionen bara ta emot samtal, eller kan den också reservera och bekräfta samma erbjudna tid i V2?"
+    },
+    {
+      "topic": "mätlucka",
+      "question": "Vad saknas om vi bara räknar fyllda tider: kan vi se vilka bokningsförsök som aldrig blir en bokning?"
+    }
+  ],
+  "before": [
+    {
+      "title": "Appen som enda bekräftelseväg",
+      "refs": [
+        "D1",
+        "D2"
+      ],
+      "assumption": "Det kan finnas boende som inte kan använda appen.",
+      "effect": "De kan missa ett erbjudande när V1:s telefonväg inte följer med till V2.",
+      "benefit": "Samordnaren kan få färre manuella moment.",
+      "test": "Ge jämförbara fiktiva bokningsönskemål med och utan app i V1 och V2; räkna fullföljda bokningar per kanal.",
+      "decision": "Begränsa om V2 utestänger en grupp som kunde boka i V1.",
+      "team_link": "T2"
+    },
+    {
+      "title": "Fyllda tider utan synliga avhopp",
+      "refs": [
+        "D2",
+        "D3"
+      ],
+      "assumption": "Fyllnadsgraden kan stiga även om vissa aldrig bokar.",
+      "effect": "Personer vars erbjudande förfaller syns inte nödvändigtvis när bara fyllda tider räknas.",
+      "benefit": "Bolaget kan få jämnare beläggning.",
+      "test": "Jämför V1 och V2 på samma fiktiva efterfrågan; mät både fyllnadsgrad och andel bokningsförsök utan tilldelad tid.",
+      "decision": "Behåll ett avgränsat prov om fyllnadsgrad stiger samtidigt som avhoppen ökar.",
+      "team_link": null
+    },
+    {
+      "title": "Reservväg vid appavbrott",
+      "refs": [
+        "D1",
+        "D2"
+      ],
+      "assumption": "En manuell reservväg skulle kunna ersätta appen vid en störning.",
+      "effect": "Utan reservväg kan erbjudanden löpa ut även när tider finns.",
+      "benefit": "Receptionen kan hjälpa kunder under ett avbrott om den har rätt funktion.",
+      "test": "Jämför en fiktiv störning med respektive utan en föreslagen bemannad reservväg; mät bokningar som fullföljs innan erbjudandet löper ut.",
+      "decision": "Pausa automatisk breddning om ingen fungerande reservväg går att visa.",
+      "team_link": null
+    }
+  ],
+  "after": [
+    {
+      "title": "Delad telefon och tillgång till erbjudandet",
+      "refs": [
+        "D1",
+        "D2"
+      ],
+      "assumption": "Boende med delad telefon eller utan egen app kan ha kortare faktisk svarstid.",
+      "effect": "Det kan krävas fler samtal till receptionen medan en del erbjudanden ändå går förlorade.",
+      "benefit": "Bolaget kan spara manuella moment i rutinfallen.",
+      "test": "Jämför V1 med V2 för fiktiva hushåll med egen, delad respektive ingen app; mät fullföljda bokningar och manuella kontakter per grupp.",
+      "decision": "Begränsa V2 om en grupp förlorar tillgång som den hade i V1.",
+      "team_link": "E1"
+    },
+    {
+      "title": "Svarstid för boende med oregelbundet arbete",
+      "refs": [
+        "D2",
+        "D3"
+      ],
+      "assumption": "24-timmarsfönstret kan missgynna personer med oregelbundna arbetspass även med fungerande app.",
+      "effect": "Fyllda tider kan öka medan vissa boende får färre användbara erbjudanden.",
+      "benefit": "Bolaget kan få färre tomma tider.",
+      "test": "Jämför nuvarande svarsfönster med längre fönster på samma fiktiva scheman och efterfrågan; mät användbara accepterade tider per arbetsschema och fyllnadsgrad.",
+      "decision": "Begränsa kort svarsfönster om någon grupp tappar användbara tider utan motsvarande vinst för gruppen.",
+      "team_link": "E4"
+    },
+    {
+      "title": "Samtal är inte samma sak som bekräftelse",
+      "refs": [
+        "D1",
+        "D2"
+      ],
+      "assumption": "Receptionen kan ta emot samtal utan att kunna bekräfta ett V2-erbjudande.",
+      "effect": "Personer utan app kan få hjälp att ringa men ändå förlora sin erbjudna tid.",
+      "benefit": "Receptionen får en reservväg först om samtalet leder till samma bokningsutfall.",
+      "test": "Ge identiska fiktiva V2-erbjudanden; prova bekräftelse via app jämfört med samtal och kontrollera om samma tidsreservation syns innan den löper ut.",
+      "decision": "Lämna invändningen öppen och bredda inte på basis av telefonalternativet om samtalet inte skapar en bekräftad bokning.",
+      "team_link": "E3"
+    }
+  ]
+}

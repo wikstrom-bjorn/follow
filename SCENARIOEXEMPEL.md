@@ -1,0 +1,22 @@
+# Follow: scenarioexempel på produktpåverkan
+
+**Testobjekt:** en fiktiv AI-tjänst för mötesanteckningar. Detta är inte en utvärdering av Klang eller annan leverantör. Nuläge: människor skriver och delar anteckningar. Produktens uppgivna mål i caset: färdiga anteckningar snabbare. Ingen faktisk produktpåverkan har mätts.
+
+**Ekosystem:** deltagare och personer som omnämns → kundens mötesansvariga och mottagare → arbetsgivaren → tjänsteleverantör → eventuell underleverantör för modell, lagring och arkiv. Externa samarbetspartner kan påverkas utan att vara användare. Vilka beroenden som faktiskt finns är en intervjufråga.
+
+| Scenario | Individ | Bolag/ekosystem | Möjlig samhällsföljd | Vad skiljer hypotes från utfall? |
+|---|---|---|---|---|
+| 1. Rutin och faktisk nytta | Färre behöver anteckna samtidigt som de deltar. | Snabbare överlämning, mindre dubbelarbete. | Ingen väsentlig följd identifierad i detta enskilda fall. | Tid till användbart underlag jämfört med manuell rutin. |
+| 2. Ovanliga villkor vid överlämning | Mottagare kan agera på ett felaktigt beslut. | Rättning och omtag kan hamna hos andra team. | Vid utbredd användning i offentlig verksamhet kan möjligheten att förstå beslut försvagas. | Fel som ändrar en handling, före och efter granskning. Tidigare syntetiskt modellprov visar att felet är möjligt i vår testmodell, inte hur ofta det sker i drift. |
+| 3. Alla nyckeltal är gröna | Färre övar att urskilja vad som faktiskt beslutats. | Snabbare utkast samtidigt som förmågan att upptäcka avvikelser kan sjunka. | Om många liknande arbetsplatser påverkas kan professionellt omdöme användas mer sällan i undantag. | Jämför undantagsfall med och utan AI över tid; mät både arbetstid och självständig bedömning. |
+| 4. Arbetet flyttar | Mötesledaren sparar tid, junior personal får osynligt rättningsarbete. | Ett team tillgodoräknar sig en vinst medan ett annat får köer. | Arbetsmiljöskillnader kan växa om mönstret blir vanligt. | Fördela total tid för kontroll och rättning per roll. |
+| 5. Kunder använder sammanfattningen som original | Personer som inte var med kan misstolka hur säkert beslutet var. | Kundens arbetsflöde ändrar tjänstens funktion från hjälpmedel till beslutsdokument. | Svårare att invända om en gemensam dokumentationsnorm etableras. | Kartlägg faktisk användning, märk utkast och kontrollera om originalunderlag nås. |
+| 6. Leverantörsberoende faller bort | Användaren får försenad eller ingen sammanfattning. | Underleverantörens bortfall påverkar flera kunder samtidigt. | Samtidig störning hos flera viktiga verksamheter om samma beroende delas. | Genomför ett planerat reservrutinprov och kartlägg koncentrationen. |
+| 7. Någon tystnar när mötet dokumenteras | Vissa deltagare kan undvika känsliga invändningar. | Beslut ser väldokumenterade ut men bygger på smalare underlag. | Återkommande bortfall av vissa röster kan påverka insyn och representation. | Frivilliga deltagarsvar och jämförelse med möten utan inspelning. |
+| 8. Ojämlik kvalitetsvinst | Vissa språk, dialekter eller sätt att tala kräver fler rättelser. | Ojämn kvalitet och extra arbete för vissa grupper. | Ojämn representation kan förstärkas om vissa röster oftare tappas i dokumentation. | Pröva syntetiska representativa fall; redovisa fel per förutsättning, inte bara snittet. |
+| 9. Stor spridning efter en lågfrekvent feltolkning | En omnämnd person kan få svårt att rätta felaktiga uppgifter. | Felet kan leva kvar i flera arkiv och bli dyrt att återkalla. | Rättelse och tillit kan bli svårare om poster återanvänds mellan organisationer. | Använd fiktiva poster för att prova om rättelser faktiskt når mottagare och arkiv. |
+| 10. Positiv överraskning | Deltagare som missat mötet kan lättare verifiera vad de behöver göra. | En källanknuten beslutslogg kan minska upprepade frågor. | Bättre möjlighet till insyn där beslutsunderlag kan delas. | Jämför med en enkel beslutsmall utan AI; mät följdfrågor och förståelse. |
+
+**Bisociation att prova:** låna återkallelseprincipen från versionshanterade dokument: en rättad version får en tydlig länk till den ersatta, så mottagaren kan se vad som ändrats. Jämför med en enkel manuell logg. Det är en alternativ design, inte ett påstående om bättre resultat.
+
+**Omprövning:** om nästa version kräver granskning, prova inte bara om villkoren bevaras bättre. Pröva också om kontrolltiden flyttas, om oregistrerade invändningar ökar och om en rättelse når dem som redan agerat. Granskaren prioriterar med beslutsägaren; dessa scenarier innebär inget produktgodkännande.

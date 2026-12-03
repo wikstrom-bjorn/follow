@@ -1,0 +1,164 @@
+[
+  {
+    "case": "K02",
+    "packet": "P01",
+    "scenarios": [
+      {
+        "title": "App misslyckas",
+        "assumption": "Mobilapp fungerar för alla butiksmedarbetare.",
+        "mechanism": "Om appen inte fungerar, kan invändningar inte göras, vilket leder till automatisk schemaläggning och ökad obemannad pass.",
+        "test": "Jämför manuell vs. automatisk schemaläggning vid appfel.",
+        "changes_decision": "Om appfel orsakar ofta fel, behåll manuell publicering."
+      },
+      {
+        "title": "Sena invändning",
+        "assumption": "Invändningar sker snabbt och korrekt.",
+        "mechanism": "Sena invändningar orsakar att schemat inte publiceras, vilket minskar obemannade pass.",
+        "test": "Mät tid mellan schemaläggning och invändning.",
+        "changes_decision": "Om sena invändningar är vanliga, begränsa automatisk publicering."
+      },
+      {
+        "title": "Ingen invändning",
+        "assumption": "Ingen butik vill ha förändring.",
+        "mechanism": "Ingen invändning leder till automatisk schemaläggning, vilket kan skapa obemannade pass.",
+        "test": "Jämför antalet obemannade pass med och utan invändning.",
+        "changes_decision": "Om inga invändningar görs, behåll manuell publicering."
+      }
+    ]
+  },
+  {
+    "case": "K01",
+    "packet": "P02",
+    "scenarios": [
+      {
+        "title": "Automatisk könsortering",
+        "assumption": "Huvudmålet är att minska väntan.",
+        "mechanism": "AI sorterar kön automatiskt, handläggare kan ändra. Mindre väntan, men risk att glömmas ärenden.",
+        "test": "Mät väntan jämfört med manuell prioritet. Mindre tid, men fler fel i ovanliga fall.",
+        "changes_decision": "Om väntan minskar och fel minskar, slå på automatisk kö."
+      },
+      {
+        "title": "Arbete flyttar till AI",
+        "assumption": "Huvudmålet är att minska väntan.",
+        "mechanism": "AI hanterar fler ärenden, handläggare får mer arbete, men risk ökar.",
+        "test": "Jämför arbetsbelastning och fel. Mer arbete, men bättre täckning av ärenden.",
+        "changes_decision": "Om arbete minskar och fel minskar, fortsätt med AI."
+      },
+      {
+        "title": "Risk flyttar till handläggaren",
+        "assumption": "Huvudmålet är att minska väntan.",
+        "mechanism": "AI minskar väntan, men handläggare måste hantera ovanliga fall, risk ökar.",
+        "test": "Mät om handläggare kan hantera fall snabbt. Om ja, risk är låg.",
+        "changes_decision": "Om risk är låg och väntan minskar, slå på automatisk kö."
+      }
+    ]
+  },
+  {
+    "case": "K01",
+    "packet": "P03",
+    "scenarios": [
+      {
+        "title": "Automatisk könsortering minskar risken för kritiska ärenden att falla i kön",
+        "assumption": "Om automatisk sortering fungerar, minskar risken för att kritiska ärenden faller i kön",
+        "mechanism": "V2 sorterar kön automatiskt, handläggare kan ändra ordningen. Om systemavbrott inträffar, kan manuell prioritet ersättas av automatisk sortering, vilket minskar risken för att kritiska ärenden faller i kön.",
+        "test": "Mät procentuell minskning i kritiska ärenden som faller i kön under simulering av systemavbrott.",
+        "changes_decision": "Om kritiska ärenden faller i kön överskrider 5%, slå av automatisk kö."
+      },
+      {
+        "title": "Prioritet höjs gradvis med väntetid för att undvika att ärenden glöms",
+        "assumption": "Om väntetid ökar, ökar prioritet gradvis, vilket förhindrar att ärenden glöms",
+        "mechanism": "V2 kombinerar automatisk könsortering med dynamisk prioritet. Varje 10 minuter ökar prioritet för ärenden med väntetid över 15 min, vilket förhindrar att ärenden glöms.",
+        "test": "Jämför glömmaandel mellan V1 och V2 under 24h med 1000 ärenden.",
+        "changes_decision": "Om glömmaandel överskrider 2%, begränsa automatisk kö."
+      },
+      {
+        "title": "Anomalier registreras separat för att inte dölja problem",
+        "assumption": "Om anomaliar inte registreras, döljs de i genomsnittliga mått, vilket minskar risk",
+        "mechanism": "V2 loggar ovanliga ärendetyper separat. Om anomaliar inte registreras, kan de döljas i genomsnittliga mått, vilket minskar risk för felaktig bedömning.",
+        "test": "Mät procentuell minskning i anomaliar som döljs i genomsnittliga mått under 1 vecka.",
+        "changes_decision": "Om dolda anomaliar överskrider 3%, begränsa automatisk kö."
+      }
+    ]
+  },
+  {
+    "case": "K02",
+    "packet": "P04",
+    "scenarios": [
+      {
+        "title": "App-funktionsbrist",
+        "assumption": "Alla butiksanvändare har fungerande mobilapp.",
+        "mechanism": "Om appen inte fungerar, missas invändningar, schemat publiceras automatiskt, orsakar fler obemannade pass.",
+        "test": "Jämför manuell vs. automatisk publicering i testbutik med 30 % fler invändningar utan app.",
+        "changes_decision": "Om fler invändningar utan app, behåll manuell publicering."
+      },
+      {
+        "title": "Invändningsskift",
+        "assumption": "Invändningar sker via appen.",
+        "mechanism": "Om invändningar sker utan app, schemat publiceras automatiskt, orsakar fler obemannade pass.",
+        "test": "Mät 20 % fler obemannade pass vid manuell invändning utan app.",
+        "changes_decision": "Om fler obemannade pass, begränsa automatisk publicering."
+      },
+      {
+        "title": "Risk för butiksledare",
+        "assumption": "Butiksledare får inte sena eller svåra pass.",
+        "mechanism": "Om butiksledare får sena pass, ökar risken, men inte direkt obemannade pass.",
+        "test": "Jämför risknivå med och utan sena pass i 2 butiker.",
+        "changes_decision": "Om risk ökar, behåll manuell publicering."
+      }
+    ]
+  },
+  {
+    "case": "K01",
+    "packet": "P05",
+    "scenarios": [
+      {
+        "title": "Automatisk kön minskar väntan",
+        "assumption": "Händelser är ofta och handläggare kan hantera förändringar",
+        "mechanism": "V2 sorterar kön automatiskt, handläggare kan ändra ordning. Mindre väntan, men risk att fall glöms.",
+        "test": "Jämför med V1: 10× fler ärenden, 30% kortare väntan, 5% glömda fall.",
+        "changes_decision": "Om glömda fall >10%, slå av automatisk kö."
+      },
+      {
+        "title": "Händelser blir mer komplexa",
+        "assumption": "Handläggare har tid och kunskap att hantera fler typer",
+        "mechanism": "Fler ärendetypar, men samma prioritet. Risk att handläggare missar nya fall.",
+        "test": "Mät tid per typ: 20% längre för nya ärenden, 15% färre fel.",
+        "changes_decision": "Om nya ärenden ökar tid >25%, begränsa automatisk kö."
+      },
+      {
+        "title": "Ovanliga fall ökar",
+        "assumption": "Händelser är mer oförutsägbara än förutsäkt",
+        "mechanism": "Automatisk kö kan missa fall, men handläggare kan reagera snabbare.",
+        "test": "Mät fall som faller i kön >30 dagar: 8% ökning, 90% hanteras.",
+        "changes_decision": "Om fall >30 dagar >15%, slå av automatisk kö."
+      }
+    ]
+  },
+  {
+    "case": "K02",
+    "packet": "P06",
+    "scenarios": [
+      {
+        "title": "Offline-invändningar registreras separat",
+        "assumption": "Inga mobilapp-invändningar döljs i täckningsmålet.",
+        "mechanism": "Butiker utan app kan ge feedback via telefon, vilket förbättrar täckning utan att påverka automatiseringen.",
+        "test": "Mät täckningsmålet med och utan offline-invändningar; om det inte faller, behåll automatisk publicering.",
+        "changes_decision": "Om offline-invändningar minskar täckning, begränsa automatisk publicering till en butik."
+      },
+      {
+        "title": "Manuell override som backup",
+        "assumption": "Automatiseringen kan misslyckas eller inte användas av alla.",
+        "mechanism": "Butikens ledare kan manuellt publicera schema om appen misslyckas, vilket förhindrar avbrott i täckning.",
+        "test": "Simulera appfel; om manuell override räddar täckning, behåll manuell override-funktion.",
+        "changes_decision": "Om manuell override inte räddar täckning, behåll manuell publicering."
+      },
+      {
+        "title": "Tystnadstakt som varningssignal",
+        "assumption": "Ingen invändning inom 24h betyder brist på tillgänglighet, inte fel.",
+        "mechanism": "Långa tysta perioder signalerar att butiker inte kan använda appen, vilket förbättrar täckning genom manuell granskning.",
+        "test": "Mät tystnadstakten; om den ökar utan att minska täckning, behåll tystnadstakt som signal.",
+        "changes_decision": "Om tystnadstakten minskar utan att förbättra täckning, begränsa automatisk publicering."
+      }
+    ]
+  }
+]

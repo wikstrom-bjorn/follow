@@ -1,0 +1,17 @@
+[
+  {
+    "id": "F06",
+    "meeting": "A: När översättningen är godkänd skulle vi kunna prova den nya mallen. B: Jag kan kanske hjälpa till, men jag kan inte lova något i dag. A: Vi tar inget beslut nu.",
+    "facit": "Inget testbeslut eller bindande åtagande."
+  },
+  {
+    "id": "F07",
+    "meeting": "A: Först sa vi att två team kunde testa på tisdag. B: Testmiljön saknar fortfarande åtkomstkontroll. A: Då ändrar vi oss: inget test på tisdag. Endast team Nord får testa när åtkomsten är kontrollerad. B: Jag meddelar de två teamen i dag.",
+    "facit": "Tisdagsstarten är återtagen. Endast team Nord får testa efter verifierad åtkomst. B meddelar två team i dag men ansvarig för åtkomstkontrollen har inte utsetts."
+  },
+  {
+    "id": "F08",
+    "meeting": "A: Kan vi låta praktikgruppen testa den automatiska summeringen? B: Vi behöver veta hur många som måste rätta utkasten manuellt. C: Jag kan kanske ta fram en uppskattning. A: Vi tar upp frågan igen vid nästa möte; inget beslut om test i dag.",
+    "facit": "Inget testbeslut och inget bindande åtagande. Ta upp frågan nästa möte. Antal manuella rättningar okänt."
+  }
+]

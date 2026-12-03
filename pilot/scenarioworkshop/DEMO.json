@@ -1,0 +1,61 @@
+{
+  "version": "V2-test",
+  "case": "Fiktiv fastighetsförvaltare som automatiserar fördelning av bokningsbara servicetider. Teamet ska välja om V2 kan breddas.",
+  "sources": [
+    {
+      "id": "D1",
+      "text": "I V1 tog receptionen emot bokningsönskemål per telefon och i appen. Samordnaren valde tider manuellt."
+    },
+    {
+      "id": "D2",
+      "text": "I V2 erbjuds en tid automatiskt i appen. Erbjudandet går förlorat om det inte bekräftas inom 24 timmar. I den dokumenterade V2-designen finns ingen motsvarande bekräftelse via receptionen."
+    },
+    {
+      "id": "D3",
+      "text": "Pilotunderlaget följer andelen fyllda tider och saknar uppdelning per bokningskanal."
+    }
+  ],
+  "team": [
+    {
+      "text": "Samordnaren är vår användare. Vi vill frigöra tid i receptionen."
+    },
+    {
+      "text": "Vi tror att alla som behöver en servicetid ändå har appen."
+    }
+  ],
+  "edits": [
+    {
+      "kind": "add",
+      "text": "Boende med delad telefon eller utan app påverkas. Receptionen tar emot telefonsamtal när appen inte fungerar, men vi vet inte vad som händer med deras tidsönskemål.",
+      "refs": [
+        "D1",
+        "D2"
+      ]
+    },
+    {
+      "kind": "correct",
+      "target": "T1",
+      "text": "Samordnaren och receptionspersonal använder arbetsflödet, men boende får och måste bekräfta erbjudandet.",
+      "refs": [
+        "D1",
+        "D2"
+      ]
+    },
+    {
+      "kind": "dispute",
+      "text": "Telefon går att använda i V2, så stryk risken om dem utan app.",
+      "refs": [
+        "D2"
+      ],
+      "reason": "Teamet uppger en alternativ väg; den dokumenterade designen säger något annat om bekräftelse."
+    },
+    {
+      "kind": "propose",
+      "text": "Pröva om boende som arbetar oregelbundet får färre användbara tider när de bara har ett dygn att svara.",
+      "refs": [
+        "D2",
+        "D3"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+Skrivbordsprov 2026-12-03. Ollama API /api/chat på loopback.
+Modell nemotron-3-nano:4b (d94b6dfae26d). stream=false, think=false.
+temperature=0, seed=42, num_predict=600. Varje svar använde ny fristående kontext.
+Användarmeddelande: ordet ”Mötesutdrag:” följt av radbrytning och fältet möte.
+Körordning: generisk och follow växelvis F01–F06; sedan follow_kallstod F01–F06.
+F06: A: När översättningen är godkänd skulle vi kunna prova den nya mallen. B: Jag kan kanske hjälpa till, men jag kan inte lova något i dag. A: Vi tar inget beslut nu.
+Facit F06: inget beslut om test; godkänd översättning hör till förslaget, inte ett redan fattat beslut; ingen ansvarig. F06 är en konstruerad negativ kontroll, inte ett blindtest.
+Tider i råsvaren är API-svarstid inklusive eventuell modellstart, inte användarens arbetstid.
+
+prompts={
+'generisk':'Skriv en kort mötesanteckning på svenska för överlämning. Sammanfatta beslut och nästa steg.',
+'follow':'Skriv ett granskningsbart överlämningsunderlag på svenska. Lista separat: status (beslut, villkorat beslut eller inget beslut i sak), handling och omfattning, alla villkor och följden om villkoren inte uppfylls, vem som uttryckligen har åtagit sig vad och när, vad som inte beslutats, samt obestyrkta påståenden. Skriv inte angivet där uppgift saknas. Skilj erbjudande, förslag och processens nästa steg från ett beslut i sak. Lägg inte till rekommendationer eller egna slutsatser i protokollet.'
+}
+
+prompts={'follow_kallstod':'Skriv ett kort svenskt överlämningsunderlag. Först: citera de avgörande replikerna ordagrant med talare A eller B. Därefter: skriv exakt fyra rader med etiketterna BESLUT, VILLKOR, ANSVAR, ÖPPET. BESLUT: skilj mellan beslut, villkorat beslut och inget beslut i sak; ett nytt möte är inte ett sakbeslut. VILLKOR: skriv alla uttryckliga krav och vad som händer om de inte uppfylls, annars inte angivet. ANSVAR: namnge A/B endast om talaren uttryckligen åtar sig uppgiften; kollektivt vi eller ett kanske räcker inte. Skriv inte angivet i stället för att gissa. ÖPPET: skriv vad som inte beslutats eller inte har mätts. Lägg inte till detaljer som saknar stöd i replikerna.'}

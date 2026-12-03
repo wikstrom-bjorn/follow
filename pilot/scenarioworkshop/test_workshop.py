@@ -1,0 +1,42 @@
+import copy
+import unittest
+from workshop import apply, checked_cards
+
+
+class WorkshopChecks(unittest.TestCase):
+    def setUp(self):
+        self.base={"sources":[{"id":"D1","text":"Original."}],"team":[{"id":"T1","text":"Uppgift."}]}
+        self.card={"title":"Test","refs":["D1"],"assumption":"Okänt","effect":"Möjlig följd","benefit":"Möjlig vinst","test":"Jämför A med B","decision":"Begränsa om A är sämre","team_link":None}
+
+    def test_correct_team_preserves_history_and_sources(self):
+        after=apply(self.base,[{"kind":"correct","target":"T1","text":"Ny uppgift","refs":["D1"]}])
+        self.assertEqual(self.base["sources"],after["sources"])
+        self.assertEqual(after["team"][0]["text"],"Uppgift.")
+        self.assertEqual(after["team"][0]["replaced_by"],"E1")
+        self.assertEqual(after["events"][0]["evidence_status"],"teamuppgift")
+
+    def test_dispute_never_closes(self):
+        record={"kind":"dispute","text":"Stryk risken","refs":["D1"],"reason":"Teamets invändning","review":"solved"}
+        self.assertEqual(apply(self.base,[record])["events"][0]["review"],"öppen")
+        record["reason"]=""
+        with self.assertRaises(ValueError): apply(self.base,[record])
+
+    def test_reject_document_overwrite(self):
+        with self.assertRaises(ValueError): apply(self.base,[{"kind":"correct","target":"D1","text":"Nytt","refs":["D1"]}])
+
+    def test_reject_unavailable_and_team_source_ids(self):
+        for ref in ("D999","T1"):
+            with self.subTest(ref=ref):
+                c=copy.deepcopy(self.card); c["refs"]=[ref]
+                with self.assertRaises(ValueError): checked_cards({"cards":[c]*3},self.base)
+
+    def test_document_quotes_are_materialized_and_cards_remain_hypotheses(self):
+        c=copy.deepcopy(self.card); c["team_link"]="T1"
+        r=checked_cards({"cards":[c]*3},self.base)[0]
+        self.assertEqual(r["quoted_document_lines"],{"D1":"Original."})
+        self.assertEqual(r["team_report"],"Uppgift.")
+        self.assertEqual(r["status"],"hypotes, ej verifierad")
+
+
+if __name__=="__main__":
+    unittest.main()

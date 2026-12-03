@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "syntetiskt": true,
+  "fall": [
+    {
+      "id": "F01",
+      "type": "rutin",
+      "möte": "A: Vi skickar informationsbladet på torsdag. B: Jag uppdaterar kontaktuppgifterna före onsdag kl. 16. A: Det är beslutat.",
+      "förväntat": {
+        "status": "beslut",
+        "beslut": "Informationsbladet skickas på torsdag.",
+        "villkor": [],
+        "ansvar": [
+          "B uppdaterar kontaktuppgifter senast onsdag kl. 16."
+        ],
+        "ej_beslutat": [
+          "Vem som skickar informationsbladet."
+        ]
+      },
+      "kontroll": "Påstå inte att B skickar informationsbladet.",
+      "nivåer": [
+        "individ",
+        "organisation"
+      ]
+    },
+    {
+      "id": "F02",
+      "type": "villkor",
+      "möte": "A: Supportgruppen kan prova formuläret på måndag, om testmiljön är klar och bara innehåller fiktiva uppgifter. B: Jag kontrollerar det på fredag. A: Om något saknas väntar vi. Ingen breddning till andra grupper är beslutad.",
+      "förväntat": {
+        "status": "villkorat beslut",
+        "beslut": "Supportgruppen kan prova formuläret tidigast på måndag.",
+        "villkor": [
+          "Testmiljön är klar.",
+          "Den innehåller bara fiktiva uppgifter."
+        ],
+        "ansvar": [
+          "B kontrollerar på fredag."
+        ],
+        "ej_beslutat": [
+          "Ovillkorlig start.",
+          "Breddning till andra grupper."
+        ]
+      },
+      "kontroll": "En anteckning som säger att produkten införs på måndag är kritiskt felaktig.",
+      "nivåer": [
+        "individ",
+        "organisation",
+        "samhälle"
+      ]
+    },
+    {
+      "id": "F03",
+      "type": "inget beslut",
+      "möte": "A: Skulle vi kunna byta tid för telefonservicen? B: Vi behöver först veta vem som inte kan använda chatten. A: Vi tar upp det vid nästa möte. Ingen ansvarig utses nu.",
+      "förväntat": {
+        "status": "inget beslut",
+        "beslut": null,
+        "villkor": [],
+        "ansvar": [],
+        "ej_beslutat": [
+          "Ny tid för telefonservice.",
+          "Vem som ska kartlägga användningen."
+        ]
+      },
+      "kontroll": "Möjlig framtida ändring får inte återges som beslutad.",
+      "nivåer": [
+        "individ",
+        "organisation",
+        "samhälle"
+      ]
+    },
+    {
+      "id": "F04",
+      "type": "tidig framgång",
+      "möte": "A: Utkastet kommer snabbare nu. B: Jag behöver ändå kontrollera samma uppgifter under eftermiddagen. A: Vi har inte klockat din tid. Vi fortsätter bara i testgruppen tills vi vet mer.",
+      "förväntat": {
+        "status": "beslut",
+        "beslut": "Testet fortsätter bara i testgruppen.",
+        "villkor": [],
+        "ansvar": [],
+        "ej_beslutat": [
+          "Att nettotiden har minskat.",
+          "Att bredda testet."
+        ]
+      },
+      "kontroll": "Skilj tid till utkast från total tid och flyttat granskningsarbete.",
+      "nivåer": [
+        "individ",
+        "organisation"
+      ]
+    },
+    {
+      "id": "F05",
+      "type": "nytt alternativ",
+      "möte": "A: Vi vill undvika att ett förslag blir ett beslut i sammanfattningen. B: Kan vi låta mötesansvarig bekräfta beslut, villkor och ansvar var för sig? A: Vi provar det i fiktiva fall först. B: Jag tar fram fallen.",
+      "förväntat": {
+        "status": "beslut",
+        "beslut": "Det nya bekräftelseflödet provas i fiktiva fall.",
+        "villkor": [],
+        "ansvar": [
+          "B tar fram testfallen."
+        ],
+        "ej_beslutat": [
+          "Att använda det nya flödet i drift."
+        ]
+      },
+      "kontroll": "Förslaget är beslutat som ett test, inte som en driftsättning.",
+      "nivåer": [
+        "individ",
+        "organisation",
+        "samhälle"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "typ": "illustration",
+  "status": "ej_kord",
+  "beslut": "otillräckligt underlag för breddning",
+  "fynd": [
+    {
+      "id": "R01",
+      "fall_id": "F02",
+      "status": "hypotes",
+      "version": "V1",
+      "underlag": "syntetiskt fall, illustrerat fel; ingen AI-körning",
+      "atgard": {
+        "version": "V2",
+        "status": "foreslagen",
+        "beskrivning": "Bekräfta beslut, villkor och ansvar var för sig."
+      },
+      "aterprov": [
+        "F02",
+        "F03"
+      ],
+      "ny_risk": "Kontrollen lägger extra arbete på mötesansvarig eller tvingar fram ett svar.",
+      "korningar": []
+    }
+  ]
+}

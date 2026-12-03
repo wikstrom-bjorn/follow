@@ -1,0 +1,118 @@
+"""Avgränsat lokalt prov. Ingen webbtrafik, inga riktiga användare."""
+import argparse, copy, json, pathlib, sys, time, urllib.request
+
+ROOT=pathlib.Path(__file__).resolve().parent
+MODEL="mimo-v2.6:latest"
+raw=[]
+def record_schema(key, props):
+    return {"type":"object","properties":{key:{"type":"array","minItems":3,"maxItems":3,"items":{"type":"object","properties":props,"required":list(props),"additionalProperties":False}}},"required":[key],"additionalProperties":False}
+
+TEXT={"type":"string","minLength":1}
+CARD_SCHEMA=record_schema("cards",{**{k:TEXT for k in ("title","assumption","effect","benefit","test","decision")},"refs":{"type":"array","minItems":1,"items":TEXT},"team_link":{"anyOf":[TEXT,{"type":"null"}]}})
+QUESTION_SCHEMA=record_schema("questions",{"topic":TEXT,"question":TEXT})
+
+def call(prompt,schema):
+    body={"model":MODEL,"stream":False,"think":False,"format":schema,"options":{"temperature":0,"seed":42,"num_predict":1350},"messages":[{"role":"user","content":prompt}]}
+    req=urllib.request.Request("http://127.0.0.1:11434/api/chat",data=json.dumps(body).encode(),headers={"Content-Type":"application/json"})
+    t=time.monotonic()
+    with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req,timeout=140) as r:
+        a=json.load(r)
+    raw.append({"prompt":prompt,"svar":a["message"]["content"],"sek":round(time.monotonic()-t,2),"done":a.get("done_reason")})
+    if a.get("done_reason")!="stop":
+        raise ValueError("Avbrutet modellsvar.")
+    return json.loads(a["message"]["content"])
+
+def apply(base,changes):
+    prior=copy.deepcopy(base)
+    ids={s["id"] for s in prior["sources"]}
+    ids.update(t["id"] for t in prior["team"])
+    events=[]
+    for c in changes:
+        kind=c.get("kind")
+        refs=c.get("refs")
+        if kind not in {"add","correct","dispute","propose"} or not isinstance(c.get("text"),str) or not c["text"].strip():
+            raise ValueError("Ändringen måste vara ett namngivet tillägg, en rättelse, en invändning eller ett scenario.")
+        if not isinstance(refs,list) or any(r not in ids for r in refs):
+            raise ValueError("Okänd källreferens.")
+        if kind=="correct" and c.get("target") not in {t["id"] for t in prior["team"]}:
+            raise ValueError("Rättelse får inte skriva över dokumentkällan.")
+        if kind=="dispute" and not c.get("reason","").strip():
+            raise ValueError("Invändning ska motiveras.")
+        events.append({**c,"id":f"E{len(events)+1}","evidence_status":"teamuppgift","review":"öppen"})
+    superseded={x["target"]:x["id"] for x in events if x["kind"]=="correct"}
+    for t in prior["team"]:
+        if t["id"] in superseded: t["replaced_by"]=superseded[t["id"]]
+    return {**prior,"events":events}
+
+def checked_cards(data,state):
+    cards=data.get("cards")
+    fields={"title","refs","assumption","effect","benefit","test","decision","team_link"}
+    documents={x["id"]:x["text"] for x in state["sources"]}
+    reports={t["id"]:t["text"] for t in state["team"]}
+    reports.update({x["id"]:x["text"] for x in state.get("events",[])})
+    if not isinstance(cards,list) or len(cards)!=3:
+        raise ValueError("Exakt tre kort krävs.")
+    out=[]
+    for c in cards:
+        if set(c)!=fields or any(not isinstance(c[k],str) or not c[k].strip() for k in fields-{"refs","team_link"}):
+            raise ValueError("Ofullständigt kort.")
+        refs=c["refs"]
+        if not isinstance(refs,list) or not refs or any(not isinstance(r,str) or r not in documents for r in refs):
+            raise ValueError("Källfakta måste hämtas från låsta dokumentrader.")
+        link=c["team_link"]
+        if link is not None and (not isinstance(link,str) or link not in reports):
+            raise ValueError("Okänd teamreferens.")
+        out.append({**c,"status":"hypotes, ej verifierad","quoted_document_lines":{r:documents[r] for r in refs},"team_report":reports.get(link)})
+    return out
+
+RULE="""Granska produktkartan. Skriv tre korta, olika scenarier som hypoteser. Knyt varje scenario till dokumentrader i refs. T och E är teamuppgifter och får bara stå i team_link. Om events finns: använd minst en konkret teamföreslagen mekanism från propose och gör minst ett motprov av en motsägelse från dispute. Om en reservväg är motstridig, beskriv villkorat att den kanske saknas; hävda inte att den finns. Leta efter indirekt berörda grupper och efter att ett bättre huvudmått döljer skada. test ska ange A jämfört med B och vad som mäts. decision ska säga vilket observerat utfall som skulle få teamet att begränsa eller pausa. Sätt inte egna siffergränser. Hitta inte på resultat eller befintliga funktioner."""
+def cards(s):
+    schema=copy.deepcopy(CARD_SCHEMA)
+    props=schema["properties"]["cards"]["items"]["properties"]
+    props["refs"]["items"]["enum"]=[d["id"] for d in s["sources"]]
+    props["team_link"]["anyOf"][0]["enum"]=[t["id"] for t in s["team"] if "replaced_by" not in t]+[e["id"] for e in s.get("events",[])]
+    return checked_cards(call(RULE+"\nProduktkarta: "+json.dumps(s,ensure_ascii=False),schema),s)
+
+
+def questions(s):
+    prompt="""Ställ exakt tre följdfrågor på svenska om just detta case, med verkliga sakord från underlaget. En fråga om en förbisedd grupp, en om hur reservvägen faktiskt fungerar i den aktuella versionen, en om vad som inte mäts. Fråga inte vad som redan står uttryckligen i dokumentet; fråga om det oklara eller saknade. Svara JSON med questions: en lista med topic och question per fråga."""
+    q=call(prompt+"\nProduktkarta: "+json.dumps(s,ensure_ascii=False),QUESTION_SCHEMA).get("questions",[])
+    assert len(q)==3 and all(set(x)=={"topic","question"} and all(isinstance(v,str) and v.strip() for v in x.values()) for x in q)
+    return q
+
+def input_changes(before,q):
+    f=sys.stderr
+    print(json.dumps({"produktkarta":before,"följdfrågor":q},ensure_ascii=False,indent=2),file=f)
+    print("Skriv ändringar som JSON-lista på en rad. Se DEMO.json för form. Tom rad = inga ändringar.",file=f)
+    line=sys.stdin.readline().strip()
+    return json.loads(line) if line else []
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--interactive",action="store_true",help="Visa kartan och läs ändringar från stdin.")
+    parser.add_argument("--manual-demo",action="store_true",help="Använd granskade exempel, inte språkmodellen.")
+    parser.add_argument("--case",type=pathlib.Path,default=ROOT/"DEMO.json")
+    a=parser.parse_args()
+    base=json.loads(a.case.read_text())
+    changes=base.pop("edits",[])
+    for n,item in enumerate(base["team"],1): item.update(id=f"T{n}",evidence_status="teamuppgift")
+    before=apply(base,[])
+    if a.manual_demo:
+        if a.case != ROOT/"DEMO.json": parser.error("--manual-demo kräver det inbyggda demofallet.")
+        canned=json.loads((ROOT/"MANUELL_DEMO.json").read_text())
+        q=canned["questions"]
+        initial=checked_cards({"cards":canned["before"]},before)
+    else:
+        q=questions(before)
+        initial=cards(before)
+    after=apply(base,input_changes(before,q) if a.interactive else changes)
+    final=checked_cards({"cards":canned["after"]},after) if a.manual_demo else cards(after)
+    return {"modell":None if a.manual_demo else MODEL,"generator":"handgranskade_demokort" if a.manual_demo else "lokal_modell","frågor":q,"karta_före":before,"kort_före":initial,"karta_efter":after,"kort_efter":final,"råa_anrop":raw}
+
+if __name__=="__main__":
+    try:
+        result=main()
+    except (ValueError, AssertionError, OSError):
+        print(json.dumps({"fel":"Körning blockerad; inget underlag exporterat.","råa_anrop":raw},ensure_ascii=False),file=sys.stderr)
+        raise
+    print(json.dumps(result,ensure_ascii=False,indent=2))
