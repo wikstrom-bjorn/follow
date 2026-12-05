@@ -1,22 +1,16 @@
 # Follow
+
 *Project pushback before risks become surprises.*
 
-**What might this project fail to anticipate?** Follow is a research prototype for challenging a project's proposed features, workflows and code before they are locked in or scaled. Its intended workflow is to build scenarios about how the project could affect individuals, groups, organisations and society, now and over time, then help teams turn those scenarios into concrete tests or design changes.
+**What can go wrong when AI works exactly as intended?**
 
-Code can be run in a controlled test environment to check technical behavior. Scenario analysis asks what that behavior could mean for people and society; it does not predict real-world outcomes or prove impact by itself. The current prototype uses synthetic workshop material: it does not inspect or execute a project's code.
+Follow challenges a project's proposed features, workflows and code before they are locked in or scaled. It builds scenarios about how the project could affect individuals, groups, organisations and society – now and over time – and turns them into concrete tests or design changes.
 
-## Status
+Code can be run in a controlled environment to check technical behaviour. Follow asks the next question: what could that behaviour mean for people? It does not predict real-world outcomes, and it never proves impact by itself.
 
-| Available now | Not yet available |
-|---|---|
-| A local workshop demo with synthetic inputs and manually reviewed scenario cards. | Reliable automatic scenario generation. The local model runs were blocked before export. |
-| Checks that separate source records from team claims, preserve corrections and keep objections open. | Automated monitoring and retest scheduling. |
-| A documented method for connecting scenarios to proposed tests and project decisions. | Repository/code inspection or controlled execution of project code. |
-| A documented model for versioned findings, evidence and human decisions. | Customer validation or evidence of real-world impact. |
+## Try it in a minute
 
-## Run the local demo
-
-From the repository root, using Python 3 and the standard library only:
+No model, no account – Python 3 and the standard library only:
 
 ```sh
 python3 tools/verify_setup.py
@@ -24,7 +18,27 @@ python3 -B pilot/scenarioworkshop/workshop.py --manual-demo
 (cd pilot/scenarioworkshop && python3 -B -m unittest -v test_workshop)
 ```
 
-The demo does not call a model or require an account. It replays a synthetic workshop using reviewed cards. Add `--interactive` to see the questions and provide edits as a single JSON array. To reproduce the reviewed demo in interactive mode, use the four events in [DEMO.json](pilot/scenarioworkshop/DEMO.json). The fixture text and terminal output are in Swedish; the walkthrough below explains the result in English.
+The demo replays a synthetic workshop with reviewed cards. Add `--interactive` to see the questions and supply edits as one JSON array; `DEMO.json` holds the four events that reproduce the reviewed demo.
+
+## Review a real project
+
+With a local model in [Ollama](https://ollama.com) (or SubQ via API):
+
+```sh
+python3 follow.py intake --out intake.md --name "My project"
+# answer with a status per question: DOK (documented), TEAM (claim), OKÄNT (unknown)
+python3 follow.py review intake.md --model qwen3.5 --out brief.md
+```
+
+A brief is one page: the decision it supports, the underlying material, scenario hypotheses, the most important uncertainty, proposed tests, and an explicit risk decision per scenario – **fix**, **accept knowingly**, or **wait**. Low probability is never a reason to accept: severity outweighs likelihood, and a reason must name who is affected and whether it can be undone.
+
+## Why it is different
+
+- **A source line and a team claim are never the same kind of thing.** Documented material and what the team believes are kept apart, on purpose.
+- **An objection stays open until a person closes it.** A model may raise one; it may not resolve it.
+- **A finding is not a decision, and a decision is not evidence.** `Solved` requires a verified retest for that version and context; an override is recorded, not erased.
+- **Scenarios may not invent numbers.** Every figure must be derivable from the material – the run is rejected otherwise.
+- **Unknowns are output, not noise.** An unanswered question is listed as an open question, not filled with a guess.
 
 ## Walkthrough: a booking service
 
@@ -34,13 +48,23 @@ The proposed test gives two residents equivalent offers, one confirmed through t
 
 ## How project pushback works
 
-1. **Describe the project and change.** Record what the feature or code is meant to do, its intended benefit, how it fits into work, who may be affected and what it depends on. Keep source records separate from team claims.
-2. **Challenge the assumptions.** Explore different causal chains, including indirect effects, unequal benefits or costs, failure conditions and effects that may emerge over time. The team can correct the map and propose scenarios; analogies can suggest mechanisms but cannot prove them.
-3. **Turn scenarios into checks.** Where possible, define a controlled test of code or system behavior. Separately state what must be observed in real use to assess effects on people. Specify comparisons, measures, uncertainties and what result would change the design or decision.
+1. **Describe the project and change.** What the feature or code is meant to do, its intended benefit, how it fits into work, who may be affected and what it depends on. Source records stay separate from team claims.
+2. **Challenge the assumptions.** Explore different causal chains: indirect effects, unequal benefits or costs, failure conditions, effects that emerge over time. The team can correct the map and propose scenarios; analogies may suggest mechanisms but cannot prove them.
+3. **Turn scenarios into checks.** Where possible, define a controlled test of code or system behaviour. Separately state what must be observed in real use. Specify comparisons, measures, uncertainties, and what result would change the design or decision.
 4. **Keep findings distinct from decisions.** A verified problem can remain a `Known issue` even if an authorised decision-maker records a `Team override`. `Solved` requires a verified retest for the relevant version and context.
-5. **Push back again when the project changes.** A material change should reopen affected findings, prompt relevant retests and bring new scenarios into scope. Preserve the earlier decision. This is a product requirement, not a feature implemented in the prototype.
+5. **Push back again when the project changes.** A material change should reopen affected findings, prompt relevant retests and bring new scenarios into scope while preserving the earlier decision. This is a product requirement, not a feature implemented in the prototype.
 
-Demo output fields: `frågor` (questions), `karta_före` / `karta_efter` (map before / after), `kort_före` / `kort_efter` (cards before / after), and `råa_anrop` (raw model calls, empty in manual mode).
+## Status
+
+| Available now | Not yet available |
+|---|---|
+| Intake question battery with a status per answer (documented / team claim / unknown). | Repository or code inspection, and controlled execution of the project under review. |
+| End-to-end scenario workshop with a local Ollama model or SubQ via API, logged with measured times in `data/matprotokoll.csv`. | Reliable scenario quality across models – output is model-dependent and reviewed by a human. |
+| Validation that separates sources from claims, rejects invented numbers and keeps objections open. | Automated monitoring and retest scheduling. |
+| One-page decision brief with an explicit risk decision per scenario. | Customer validation or evidence of real-world impact. |
+| A documented model for versioned findings, evidence and human decisions. | |
+
+The test material is synthetic. Demo output fields: `frågor` (questions), `karta_före` / `karta_efter` (map before / after), `kort_före` / `kort_efter` (cards before / after) and `råa_anrop` (raw model calls, empty in manual mode). Fixture text and terminal output are in Swedish.
 
 ## Research notes and original records
 
@@ -51,4 +75,4 @@ English is the entry point. The linked working documents and original experiment
 - [Workshop rules](SCENARIOWORKSHOP.md) · [Workshop results](pilot/scenarioworkshop/RESULTAT.md) · [Nous comparison](pilot/nous-ablation/RESULTAT.md)
 - [Meeting-note experiment](pilot/forsta-prov/RESULTAT.md) · [Confirmation checks](pilot/bekraftelseprov/RESULTAT.md)
 
-The test material is synthetic. Do not add customer records, recordings, personal data or secrets. **Follow** is a working name and has not been cleared as a trademark.
+Do not add customer records, recordings, personal data or secrets. **Follow** is a working name and has not been cleared as a trademark.
