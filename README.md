@@ -73,7 +73,7 @@ The test material is synthetic. Demo output fields: `frågor` (questions), `kart
 
 English is the entry point. The linked working documents and original experimental records remain in Swedish.
 
-- [Product requirements](KRAV_FRAN_TJANSTEBESKRIVNING.md) · [Product outline](PRODUKT.md) · [Pilot plan](PLAN.md) · [Market research](research/MARKNAD.md)
+- [Method (English)](docs/METHOD.md) · [Product requirements](KRAV_FRAN_TJANSTEBESKRIVNING.md) · [Product outline](PRODUKT.md) · [Pilot plan](PLAN.md) · [Market research](research/MARKNAD.md)
 - [Scenario examples](SCENARIOEXEMPEL.md) · [Findings, decisions and retests](TICKETS_OCH_OMPROV.md)
 - [Workshop rules](SCENARIOWORKSHOP.md) · [Workshop results](pilot/scenarioworkshop/RESULTAT.md) · [Nous comparison](pilot/nous-ablation/RESULTAT.md)
 - [Meeting-note experiment](pilot/forsta-prov/RESULTAT.md) · [Confirmation checks](pilot/bekraftelseprov/RESULTAT.md)
