@@ -61,6 +61,16 @@ class WorkshopChecks(unittest.TestCase):
         c=copy.deepcopy(self.card); c["decision"]="Pausa om det inte svaras inom en vecka."
         self.assertEqual(len(checked_cards({"cards":[c]*3},base)),3)
 
+    def test_id_references_are_not_numbers(self):
+        c=copy.deepcopy(self.card)
+        c["benefit"]="Se D16 för detaljer."
+        self.assertEqual(len(checked_cards({"cards":[c]*3},self.base)),3)
+
+    def test_idioms_are_not_numbers(self):
+        c=copy.deepcopy(self.card)
+        c["assumption"]="Körningen görs en gång per ärende."
+        self.assertEqual(len(checked_cards({"cards":[c]*3},self.base)),3)
+
 
 if __name__=="__main__":
     unittest.main()

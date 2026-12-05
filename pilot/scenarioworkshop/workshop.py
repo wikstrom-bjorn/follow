@@ -73,7 +73,7 @@ _NUM_WORDS = {"noll": "0", "en": "1", "ett": "1", "två": "2", "tre": "3", "fyra
               "elva": "11", "tolv": "12", "tjugo": "20", "trettio": "30",
               "fyrtio": "40", "femtio": "50", "hundra": "100", "tusen": "1000"}
 _UNIT = (r"(?:%|procent|dag(?:ar)?|dygn|vecka|veckor|timme|timmar|månad(?:er)?|år|"
-         r"kronor|kr|gång(?:er)?|person(?:er)?|användare|minut(?:er)?|sekund(?:er)?)")
+         r"kronor|kr|person(?:er)?|användare|minut(?:er)?|sekund(?:er)?)")
 _NUM_PHRASE = re.compile(
     r"\b(" + "|".join(_NUM_WORDS) + r")\s+(" + _UNIT + r")\b", re.IGNORECASE
 )
@@ -88,7 +88,8 @@ def ungrounded_numbers(card, state):
     hay_low = haystack.lower()
     missing = []
     for key in ("title", "assumption", "effect", "benefit", "test", "decision"):
-        value = card.get(key, "")
+        # D16/T3/E2 är referenser, inte tal – ta bort dem före kontrollen.
+        value = re.sub(r"\b[DET]\d+\b", " ", card.get(key, ""))
         for number in _NUM.findall(value):
             forms = {number, number.replace(",", "."), number.replace(".", ",")}
             if not any(form in haystack for form in forms):
@@ -139,7 +140,7 @@ def cards(s):
     last=None
     for _ in range(2):
         if last:
-            prompt=prompt+"\nFÖREGÅENDE SVAR UNDERKÄNDES: "+last+f". refs får ENDAST innehålla dokument-id ({', '.join(docs)}); T- och E-id hör endast i team_link."
+            prompt=prompt+"\nFÖREGÅENDE SVAR UNDERKÄNDES: "+last+f". refs får ENDAST innehålla dokument-id ({', '.join(docs)}); T- och E-id hör endast i team_link. Skriv om meningen utan siffran om talet inte finns i underlaget."
         try:
             return checked_cards(call(prompt,schema),s)
         except ValueError as e:
