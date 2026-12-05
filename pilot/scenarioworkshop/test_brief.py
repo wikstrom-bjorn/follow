@@ -27,6 +27,7 @@ RESULT = {
     "kort_efter": [
         {"title": "Bortfall", "assumption": "Alla har appen.", "effect": "Vissa tappar tider.",
          "benefit": "Frigjord tid.", "test": "A mot B, andel bekräftade.", "decision": "Pausa om A är sämre.",
+         "paradox": "Fyllda tider ökar medan familjer återkommer.",
          "refs": ["D1"], "team_link": "E1"},
     ],
     "obduktion": [
@@ -63,6 +64,9 @@ class BriefChecks(unittest.TestCase):
     def test_no_model_claim_of_verified_effect(self):
         for word in ("bevisat", "verifierat:", "säkerställt"):
             self.assertNotIn(word, self.brief.lower())
+
+    def test_paradox_is_rendered(self):
+        self.assertIn("Fyllda tider ökar medan familjer återkommer.", self.brief)
 
     def test_premortem_is_rendered_as_hypothesis(self):
         self.assertIn("Obduktion (pre-mortem)", self.brief)

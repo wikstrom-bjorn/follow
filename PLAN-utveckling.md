@@ -1,6 +1,6 @@
 # Plan: skarpare granskning (pre-mortem, paradox, kostnadsbärare)
 
-Status: pågår · Startad 2026-12-05 · Steg 1 klar 2026-12-05
+Status: pågår · Startad 2026-12-05 · Steg 1–2 klara 2026-12-05
 
 ## Mål och mått
 
