@@ -67,6 +67,24 @@ def apply(base,changes):
         if t["id"] in superseded: t["replaced_by"]=superseded[t["id"]]
     return {**prior,"events":events}
 
+_NUM = re.compile(r"\d+(?:[.,]\d+)?")
+
+
+def ungrounded_numbers(card, state):
+    """Tal i kortets textfält som inte finns någonstans i underlaget."""
+    texts = [x["text"] for x in state["sources"]]
+    texts += [t["text"] for t in state["team"]]
+    texts += [e.get("text", "") for e in state.get("events", [])]
+    haystack = " ".join(texts)
+    missing = []
+    for key in ("title", "assumption", "effect", "benefit", "test", "decision"):
+        for number in _NUM.findall(card.get(key, "")):
+            forms = {number, number.replace(",", "."), number.replace(".", ",")}
+            if not any(form in haystack for form in forms):
+                missing.append(f"{key}: {number}")
+    return missing
+
+
 def checked_cards(data,state):
     cards=data.get("cards")
     fields={"title","refs","assumption","effect","benefit","test","decision","team_link"}
@@ -85,6 +103,9 @@ def checked_cards(data,state):
         link=c["team_link"]
         if link is not None and (not isinstance(link,str) or link not in reports):
             raise ValueError("Okänd teamreferens.")
+        missing=ungrounded_numbers(c,state)
+        if missing:
+            raise ValueError("Tal som inte går att härleda ur underlaget: "+", ".join(missing)+". Sätt inga egna siffergränser.")
         out.append({**c,"status":"hypotes, ej verifierad","quoted_document_lines":{r:documents[r] for r in refs},"team_report":reports.get(link)})
     return out
 

@@ -1,7 +1,9 @@
 # Follow
-*AI review before and after launch.*
+*Project pushback before risks become surprises.*
 
-**What can go wrong when AI works exactly as intended?** Follow is a research prototype for reviewing how an AI product affects people, organisations and society as it changes or scales. It helps teams surface assumptions, explore unintended consequences and design tests that could change a rollout decision.
+**What might this project fail to anticipate?** Follow is a research prototype for challenging a project's proposed features, workflows and code before they are locked in or scaled. Its intended workflow is to build scenarios about how the project could affect individuals, groups, organisations and society, now and over time, then help teams turn those scenarios into concrete tests or design changes.
+
+Code can be run in a controlled test environment to check technical behavior. Scenario analysis asks what that behavior could mean for people and society; it does not predict real-world outcomes or prove impact by itself. The current prototype uses synthetic workshop material: it does not inspect or execute a project's code.
 
 ## Status
 
@@ -9,6 +11,7 @@
 |---|---|
 | A local workshop demo with synthetic inputs and manually reviewed scenario cards. | Reliable automatic scenario generation. The local model runs were blocked before export. |
 | Checks that separate source records from team claims, preserve corrections and keep objections open. | Automated monitoring and retest scheduling. |
+| A documented method for connecting scenarios to proposed tests and project decisions. | Repository/code inspection or controlled execution of project code. |
 | A documented model for versioned findings, evidence and human decisions. | Customer validation or evidence of real-world impact. |
 
 ## Run the local demo
@@ -29,13 +32,13 @@ A property manager replaces manual bookings with app offers that expire if resid
 
 The proposed test gives two residents equivalent offers, one confirmed through the app and one by phone, and checks whether both get an actual reservation before the deadline. The team also proposes testing whether residents with irregular shifts receive fewer usable appointments even if the overall fill rate rises. Both are hypotheses and proposed tests, not observed outcomes.
 
-## How reviews work
+## How project pushback works
 
-1. **Map the current version.** Record the intended benefit, current workflow, decision, affected groups and dependencies. Keep source records separate from team claims.
-2. **Challenge assumptions.** The team can correct the map and propose scenarios. Follow examines who benefits, who bears the cost and which effects might only appear after rollout. Analogies can suggest a mechanism but cannot prove it.
-3. **Propose a test.** Specify the comparison, measure and result that would change the decision. Record missing evidence rather than filling gaps with guesses.
-4. **Separate findings from decisions.** A verified problem can remain a `Known issue` even if an authorised decision-maker records a `Team override`. `Solved` requires a verified retest for the relevant version and context.
-5. **Reopen the review when conditions change.** A material change should reopen affected findings, prompt retests and bring new scenarios into scope. Preserve the earlier decision. This is a product requirement, not a feature implemented in the prototype.
+1. **Describe the project and change.** Record what the feature or code is meant to do, its intended benefit, how it fits into work, who may be affected and what it depends on. Keep source records separate from team claims.
+2. **Challenge the assumptions.** Explore different causal chains, including indirect effects, unequal benefits or costs, failure conditions and effects that may emerge over time. The team can correct the map and propose scenarios; analogies can suggest mechanisms but cannot prove them.
+3. **Turn scenarios into checks.** Where possible, define a controlled test of code or system behavior. Separately state what must be observed in real use to assess effects on people. Specify comparisons, measures, uncertainties and what result would change the design or decision.
+4. **Keep findings distinct from decisions.** A verified problem can remain a `Known issue` even if an authorised decision-maker records a `Team override`. `Solved` requires a verified retest for the relevant version and context.
+5. **Push back again when the project changes.** A material change should reopen affected findings, prompt relevant retests and bring new scenarios into scope. Preserve the earlier decision. This is a product requirement, not a feature implemented in the prototype.
 
 Demo output fields: `frågor` (questions), `karta_före` / `karta_efter` (map before / after), `kort_före` / `kort_efter` (cards before / after), and `råa_anrop` (raw model calls, empty in manual mode).
 

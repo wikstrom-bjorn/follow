@@ -2,17 +2,17 @@
 
 ## 1. Skrivbordsprov: scenariometoden
 
-Utgå från [produktkraven](KRAV_FRAN_TJANSTEBESKRIVNING.md). En första [scenariomatris](SCENARIOEXEMPEL.md) finns. Kör därefter en hel analys på ett annat produktcase med avsiktliga kunskapsluckor. Bedöm följdfrågor, orsakskedjor, täckning per aktör, alternativ och omprövning. De tidigare mötesproven är separata delprov, inte en produktvalidering.
+Utgå från [produktkraven](KRAV_FRAN_TJANSTEBESKRIVNING.md). En första [scenariomatris](SCENARIOEXEMPEL.md) finns. Kör därefter en hel analys på ett annat produktcase med avsiktliga kunskapsluckor och en konkret föreslagen funktion eller ändring. Bedöm följdfrågor, orsakskedjor, täckning per aktör, alternativ och om scenarierna leder till nya, handlingsbara motprov. När kod finns: koppla ett scenario till ett kontrollerat test av relevant kodbeteende, utan att förväxla tekniskt testutfall med samhällseffekt. De tidigare mötesproven är separata delprov, inte en produktvalidering.
 
 Klart när en annan person kan bedöma om scenarierna leder till nya relevanta insikter och spåra vilka antaganden som bär slutsatserna.
 
 ## 2. Intervjua 5 pilotansvariga
-Börja där det finns ett nyligen fattat eller kommande införandebeslut. Be om deras senaste faktiska process, vad som tog tid, vilka dokument de redan har, vem som äger beslutet och vad de hade svårt att följa upp. Undvik att pitcha under första halvan. Kommunprojekt och IT-partner är ingångshypoteser, inte bekräftade prospekt. Ingen kontakt har tagits och ingen lista med personuppgifter behövs.
+Börja med projektteam som står inför en konkret funktion, kodändring eller införande. Be dem beskriva ett nyligt projektbeslut, hur de letade efter risker, vilka grupper och framtida effekter som var svåra att se, vilka tester de gjorde och vem som kunde ändra eller stoppa arbetet. Undvik att pitcha under första halvan. Kommunprojekt och IT-partner är ingångshypoteser, inte bekräftade prospekt. Ingen kontakt har tagits och ingen lista med personuppgifter behövs.
 
-Klart när: återkommande problem, befintliga alternativ och vem som kontrollerar budget har dokumenterats. Efter varje intervju jämför mot hypotesen att rapporten är mindre värdefull än återprövningen.
+Klart när: återkommande luckor i projektens riskgranskning, befintliga alternativ och vem som kontrollerar budget har dokumenterats. Pröva om teamen saknar tidiga, konkreta motprov snarare än att anta att de behöver ännu en rapport. Återprövning efter ändring är en möjlig fortsättning, inte den förutsatta kärnnyttan.
 
 ## 3. Pröva en manuellt assisterad pilot
-En ansvarig, ett beslut, ett säkert avgränsat case och en uppföljning på en ny version. En version av beslutsunderlaget mot kundens vanliga arbetssätt är en bättre jämförelse än likes eller positiva kommentarer. Fråga vad underlaget ändrade och vad teamet skulle betala för att göra igen. Inga konfidentiella filer utan separat överenskommelse om åtkomst, lagring och radering.
+Ett ansvarigt projektteam, en konkret funktion eller kodändring och ett säkert avgränsat case. Jämför Follow-assisterad pushback med teamets vanliga granskningssätt. Dokumentera vilka nya riskmekanismer eller berörda grupper som hittades, vilka scenarier som blev tester eller designändringar, vilka förslag som var irrelevanta och om teamets beslut eller nästa steg påverkades. Fråga vad teamet skulle betala för att göra igen. En senare versionsändring kan pröva återprövningen som följdfunktion. Inga konfidentiella filer utan separat överenskommelse om åtkomst, lagring och radering.
 
 ## SOC 2-beredskap: delar och mål
 
@@ -30,7 +30,7 @@ En ansvarig, ett beslut, ett säkert avgränsat case och en uppföljning på en 
 Källor: [AICPA:s SOC-vägledning](https://www.aicpa-cima.com/resources/landing/system-and-organization-controls-soc-suite-of-services/) och [Trust Services Criteria](https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022).
 
 ## Bygggrind (interna hypoteser, inte marknadsbevis)
-Bygg gränssnitt först när minst två intervjuer oberoende av varandra beskriver ett verkligt problem mellan pilot och omprövning, och minst en ansvarig vill pröva samma arbetsflöde på en riktig ny version. Testa betalningsvilja med ett konkret pilotförslag. Om ingen saknar återprövningen, om befintliga verktyg räcker eller om ingen äger budgeten: byt segment, förenkla eller lägg ned. Bygg inte för att en demo fick beröm.
+Bygg gränssnitt först när minst två intervjuer oberoende av varandra beskriver en verklig lucka i hur projekt hittar och provar förbisedda konsekvenser, och minst ett team vill pröva pushbacken på en konkret kommande ändring. Testa betalningsvilja med ett konkret pilotförslag. Om teamen redan hittar relevanta risker med befintliga verktyg, inte värdesätter motproven eller ingen äger budgeten: byt segment, förenkla eller lägg ned. Bygg inte för att en demo fick beröm.
 
 ## Prioriterad teknik först när grinden är uppnådd
 Pröva först acceptansfallen i [Ticketstatusar och omprövning](TICKETS_OCH_OMPROV.md) på det andra produktcaset: särskilt hur ett tidigare granskat fynd öppnas igen när användningen ändras.

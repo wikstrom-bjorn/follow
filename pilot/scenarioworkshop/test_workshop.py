@@ -37,6 +37,18 @@ class WorkshopChecks(unittest.TestCase):
         self.assertEqual(r["team_report"],"Uppgift.")
         self.assertEqual(r["status"],"hypotes, ej verifierad")
 
+    def test_reject_numbers_that_cannot_be_derived(self):
+        c=copy.deepcopy(self.card)
+        c["decision"]="Pausa om andelen överstiger 5 %."
+        with self.assertRaises(ValueError) as ctx:
+            checked_cards({"cards":[c]*3},self.base)
+        self.assertIn("5", str(ctx.exception))
+
+    def test_allow_numbers_present_in_sources(self):
+        base={"sources":[{"id":"D1","text":"Erbjudandet gäller i 24 timmar."}],"team":[]}
+        c=copy.deepcopy(self.card); c["effect"]="Tiden på 24 timmar kan göra att svar uteblir."
+        self.assertEqual(len(checked_cards({"cards":[c]*3},base)),3)
+
 
 if __name__=="__main__":
     unittest.main()
