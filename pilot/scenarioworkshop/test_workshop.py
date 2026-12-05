@@ -49,6 +49,18 @@ class WorkshopChecks(unittest.TestCase):
         c=copy.deepcopy(self.card); c["effect"]="Tiden på 24 timmar kan göra att svar uteblir."
         self.assertEqual(len(checked_cards({"cards":[c]*3},base)),3)
 
+    def test_reject_number_words_with_units(self):
+        c=copy.deepcopy(self.card)
+        c["decision"]="Pausa om andelen överstiger noll under en vecka."
+        with self.assertRaises(ValueError) as ctx:
+            checked_cards({"cards":[c]*3},self.base)
+        self.assertIn("en vecka", str(ctx.exception))
+
+    def test_allow_number_words_present_in_sources(self):
+        base={"sources":[{"id":"D1","text":"Erbjudandet gäller en vecka."}],"team":[]}
+        c=copy.deepcopy(self.card); c["decision"]="Pausa om det inte svaras inom en vecka."
+        self.assertEqual(len(checked_cards({"cards":[c]*3},base)),3)
+
 
 if __name__=="__main__":
     unittest.main()

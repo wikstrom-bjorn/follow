@@ -68,6 +68,15 @@ def apply(base,changes):
     return {**prior,"events":events}
 
 _NUM = re.compile(r"\d+(?:[.,]\d+)?")
+_NUM_WORDS = {"noll": "0", "en": "1", "ett": "1", "två": "2", "tre": "3", "fyra": "4",
+              "fem": "5", "sex": "6", "sju": "7", "åtta": "8", "nio": "9", "tio": "10",
+              "elva": "11", "tolv": "12", "tjugo": "20", "trettio": "30",
+              "fyrtio": "40", "femtio": "50", "hundra": "100", "tusen": "1000"}
+_UNIT = (r"(?:%|procent|dag(?:ar)?|dygn|vecka|veckor|timme|timmar|månad(?:er)?|år|"
+         r"kronor|kr|gång(?:er)?|person(?:er)?|användare|minut(?:er)?|sekund(?:er)?)")
+_NUM_PHRASE = re.compile(
+    r"\b(" + "|".join(_NUM_WORDS) + r")\s+(" + _UNIT + r")\b", re.IGNORECASE
+)
 
 
 def ungrounded_numbers(card, state):
@@ -76,12 +85,19 @@ def ungrounded_numbers(card, state):
     texts += [t["text"] for t in state["team"]]
     texts += [e.get("text", "") for e in state.get("events", [])]
     haystack = " ".join(texts)
+    hay_low = haystack.lower()
     missing = []
     for key in ("title", "assumption", "effect", "benefit", "test", "decision"):
-        for number in _NUM.findall(card.get(key, "")):
+        value = card.get(key, "")
+        for number in _NUM.findall(value):
             forms = {number, number.replace(",", "."), number.replace(".", ",")}
             if not any(form in haystack for form in forms):
                 missing.append(f"{key}: {number}")
+        for word, unit in _NUM_PHRASE.findall(value):
+            phrase = f"{word} {unit}".lower()
+            digit = f"{_NUM_WORDS[word.lower()]} {unit}".lower()
+            if phrase not in hay_low and digit not in hay_low:
+                missing.append(f"{key}: {word} {unit}")
     return missing
 
 
