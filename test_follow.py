@@ -1,8 +1,9 @@
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
-from follow import build_state, parse_intake, survey
+from follow import build_state, git_files, parse_intake, survey
 
 INTAKE = """# Intake – Testprojekt
 
@@ -51,6 +52,17 @@ class IntakeChecks(unittest.TestCase):
 
     def test_no_events_are_invented(self):
         self.assertEqual(self.state["events"], [])
+
+    def test_git_files_reads_only_tracked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            subprocess.run(["git", "-C", tmp, "init", "-q"], check=True)
+            (folder / "sparad.md").write_text("# A\n\nEn spårad rad som är tillräckligt lång för att räknas.")
+            (folder / "osparad.md").write_text("# B\n\nEn ospårad rad som är tillräckligt lång för att räknas.")
+            subprocess.run(["git", "-C", tmp, "add", "sparad.md"], check=True)
+            names = [p.name for p in git_files(folder)]
+            self.assertIn("sparad.md", names)
+            self.assertNotIn("osparad.md", names)
 
     def test_survey_marks_source_and_team(self):
         with tempfile.TemporaryDirectory() as tmp:

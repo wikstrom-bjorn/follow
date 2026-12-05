@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import subprocess
 import sys
 from datetime import date
 from pathlib import Path
@@ -97,10 +98,39 @@ def hits(word: str, toks: set[str]) -> bool:
     return stem(word) in toks
 
 
+def git_files(folder: Path):
+    """Filer som git spårar i mappen, om den är ett repo – annars None."""
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(folder), "ls-files", "-z"],
+            capture_output=True, text=True, check=False,
+        )
+    except OSError:
+        return None
+    if proc.returncode != 0:
+        return None
+    return [folder / name for name in proc.stdout.split("\0") if name]
+
+
+def git_version(folder: Path) -> str:
+    """Kort commit + om arbetsträdet är ändrat, för spårbarhet i liggaren."""
+    try:
+        head = subprocess.run(["git", "-C", str(folder), "rev-parse", "--short", "HEAD"],
+                              capture_output=True, text=True, check=False)
+        dirty = subprocess.run(["git", "-C", str(folder), "status", "--porcelain"],
+                               capture_output=True, text=True, check=False)
+    except OSError:
+        return "–"
+    if head.returncode != 0:
+        return "ingen commit"
+    return head.stdout.strip() + (" (ändrad)" if dirty.stdout.strip() else "")
+
+
 def paragraphs(folder: Path, max_files: int = 300):
     skip = {".git", "node_modules", "_tools", "output", ".venv", "__pycache__"}
+    tracked = git_files(folder)
     seen = 0
-    for path in sorted(folder.rglob("*")):
+    for path in tracked if tracked is not None else sorted(folder.rglob("*")):
         if seen >= max_files:
             return
         if not path.is_file() or path.suffix.lower() not in {".md", ".txt"}:
@@ -272,15 +302,22 @@ def cmd_track(args) -> int:
     reviews.mkdir(parents=True, exist_ok=True)
     intake = follow_dir / "intake.md"
     ledger = follow_dir / "ledger.md"
+    if not (project / ".git").exists():
+        subprocess.run(["git", "-C", str(project), "init", "-q"], check=False)
+        print(f"# git init: {project}", file=sys.stderr)
+    version = git_version(project)
     if not intake.exists():
-        intake.write_text(template(project.name), encoding="utf-8")
-        print(f"skapade {intake} – fyll i den och kör igen.", file=sys.stderr)
+        entries = survey(project, project.name)
+        intake.write_text(render(entries, project.name), encoding="utf-8")
+        filled = sum(1 for e in entries if e["status"] != "OKÄNT")
+        print(f"skapade {intake} ({filled} ifyllda som utkast från git-spårade filer) "
+              f"– granska och kör igen.", file=sys.stderr)
         return 2
     if not ledger.exists():
         ledger.write_text(
             "# Liggare\n\nVarje granskning är en rad. Beslut och status per scenario "
             "fylls i briefen, inte här.\n\n"
-            "| datum | brief | underlag | scenarier | status |\n|---|---|---|---|---|\n",
+            "| datum | version | brief | underlag | scenarier | status |\n|---|---|---|---|---|---|\n",
             encoding="utf-8",
         )
     brief_text, summary = run_review(intake, args.provider, args.model)
@@ -293,7 +330,7 @@ def cmd_track(args) -> int:
     out.write_text(brief_text, encoding="utf-8")
     scenarios = brief_text.count("- **HYPOTES, ej verifierad**")
     with ledger.open("a", encoding="utf-8") as handle:
-        handle.write(f"| {today} | reviews/{out.name} | {summary.split(' → ')[0]} | {scenarios} | öppen |\n")
+        handle.write(f"| {today} | {version} | reviews/{out.name} | {summary.split(' → ')[0]} | {scenarios} | öppen |\n")
     print(out)
     print(f"# {summary}", file=sys.stderr)
     return 0
