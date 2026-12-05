@@ -216,34 +216,31 @@ def cmd_intake(args) -> int:
     return 0
 
 
-def cmd_review(args) -> int:
-    path = Path(args.intake)
+def run_review(intake_path: Path, provider: str | None, model: str | None):
+    """Kör en granskning. Returnerar (brief_text, sammanfattning) eller (None, fel)."""
     try:
-        text = path.read_text(encoding="utf-8")
+        text = intake_path.read_text(encoding="utf-8")
     except OSError as error:
-        print(f"kunde inte läsa {path}: {error}", file=sys.stderr)
-        return 2
+        return None, f"kunde inte läsa {intake_path}: {error}"
     entries = parse_intake(text)
     header = next((line for line in text.splitlines() if line.startswith("# Intake")), "")
-    name = header.split("–", 1)[1].strip() if "–" in header else path.stem
+    name = header.split("–", 1)[1].strip() if "–" in header else intake_path.stem
     state, unknown = build_state(entries, name)
     if not state["sources"] and not state["team"]:
-        print("Inga DOK- eller TEAM-svar – fyll i intake först.", file=sys.stderr)
-        return 2
-    if args.provider:
-        workshop.PROVIDER = args.provider
-    if args.model:
-        workshop.MODEL = args.model
-        workshop.SUBQ_MODEL = args.model
-    print(f"# {len(state['sources'])} dokumenterade, {len(state['team'])} teamuppgifter, "
-          f"{len(unknown)} okända", file=sys.stderr)
+        return None, "Inga DOK- eller TEAM-svar – fyll i intake först."
+    if provider:
+        workshop.PROVIDER = provider
+    if model:
+        workshop.MODEL = model
+        workshop.SUBQ_MODEL = model
+    summary = (f"{len(state['sources'])} dokumenterade, {len(state['team'])} teamuppgifter, "
+               f"{len(unknown)} okända")
     try:
         frågor = workshop.questions(state)
         kort = workshop.cards(state)
         obduktion = workshop.premortem(state)
     except ValueError as error:
-        print(f"# avbruten: {error}", file=sys.stderr)
-        return 1
+        return None, str(error)
     result = {
         "modell": workshop.SUBQ_MODEL if workshop.PROVIDER == "subq" else workshop.MODEL,
         "generator": workshop.PROVIDER,
@@ -253,10 +250,52 @@ def cmd_review(args) -> int:
         "obduktion": obduktion,
         "råa_anrop": workshop.raw,
     }
-    text = brief_mod.build(result)
-    out = Path(args.out) if args.out else Path(f"brief-{name}-{date.today().isoformat()}.md")
-    out.write_text(text, encoding="utf-8")
+    return brief_mod.build(result), f"{summary} → {len(kort)} scenarier, {len(obduktion)} obduktioner"
+
+
+def cmd_review(args) -> int:
+    brief_text, summary = run_review(Path(args.intake), args.provider, args.model)
+    print(f"# {summary}", file=sys.stderr)
+    if brief_text is None:
+        return 1
+    out = Path(args.out) if args.out else Path(f"brief-{date.today().isoformat()}.md")
+    out.write_text(brief_text, encoding="utf-8")
     print(out)
+    return 0
+
+
+def cmd_track(args) -> int:
+    """En mapp som följs över tid: intake + reviews/ + ledger.md."""
+    project = Path(args.project).expanduser().resolve()
+    follow_dir = project / "follow"
+    reviews = follow_dir / "reviews"
+    reviews.mkdir(parents=True, exist_ok=True)
+    intake = follow_dir / "intake.md"
+    ledger = follow_dir / "ledger.md"
+    if not intake.exists():
+        intake.write_text(template(project.name), encoding="utf-8")
+        print(f"skapade {intake} – fyll i den och kör igen.", file=sys.stderr)
+        return 2
+    if not ledger.exists():
+        ledger.write_text(
+            "# Liggare\n\nVarje granskning är en rad. Beslut och status per scenario "
+            "fylls i briefen, inte här.\n\n"
+            "| datum | brief | underlag | scenarier | status |\n|---|---|---|---|---|\n",
+            encoding="utf-8",
+        )
+    brief_text, summary = run_review(intake, args.provider, args.model)
+    if brief_text is None:
+        print(f"# avbruten: {summary}", file=sys.stderr)
+        return 1
+    today = date.today().isoformat()
+    n = len(list(reviews.glob(f"{today}-*.md"))) + 1
+    out = reviews / f"{today}-{n:02d}.md"
+    out.write_text(brief_text, encoding="utf-8")
+    scenarios = brief_text.count("- **HYPOTES, ej verifierad**")
+    with ledger.open("a", encoding="utf-8") as handle:
+        handle.write(f"| {today} | reviews/{out.name} | {summary.split(' → ')[0]} | {scenarios} | öppen |\n")
+    print(out)
+    print(f"# {summary}", file=sys.stderr)
     return 0
 
 
@@ -275,9 +314,15 @@ def main() -> int:
     p_review.add_argument("--provider", choices=("ollama", "subq"))
     p_review.add_argument("--model")
     p_review.add_argument("--out")
+    p_track = sub.add_parser("track", help="Följ en projektmapp över tid: intake, reviews, liggare.")
+    p_track.add_argument("project")
+    p_track.add_argument("--provider", choices=("ollama", "subq"))
+    p_track.add_argument("--model")
     args = parser.parse_args()
     if args.cmd == "intake":
         return cmd_intake(args)
+    if args.cmd == "track":
+        return cmd_track(args)
     return cmd_review(args)
 
 
