@@ -1,8 +1,11 @@
 """Avgränsat lokalt prov. Ingen webbtrafik, inga riktiga användare."""
-import argparse, copy, json, pathlib, sys, time, urllib.request
+import argparse, copy, json, os, pathlib, re, sys, time, urllib.request
 
 ROOT=pathlib.Path(__file__).resolve().parent
-MODEL="mimo-v2.6:latest"
+MODEL=os.environ.get("FOLLOW_MODEL","mimo-v2.6:latest")
+SUBQ_MODEL=os.environ.get("FOLLOW_SUBQ_MODEL","subq-savant-1.4")
+SUBQ_URL=os.environ.get("FOLLOW_SUBQ_URL","https://api.subq.ai/v1/responses")
+PROVIDER=os.environ.get("FOLLOW_PROVIDER","ollama")
 raw=[]
 def record_schema(key, props):
     return {"type":"object","properties":{key:{"type":"array","minItems":3,"maxItems":3,"items":{"type":"object","properties":props,"required":list(props),"additionalProperties":False}}},"required":[key],"additionalProperties":False}
@@ -12,6 +15,8 @@ CARD_SCHEMA=record_schema("cards",{**{k:TEXT for k in ("title","assumption","eff
 QUESTION_SCHEMA=record_schema("questions",{"topic":TEXT,"question":TEXT})
 
 def call(prompt,schema):
+    if PROVIDER=="subq":
+        return call_subq(prompt,schema)
     body={"model":MODEL,"stream":False,"think":False,"format":schema,"options":{"temperature":0,"seed":42,"num_predict":1350},"messages":[{"role":"user","content":prompt}]}
     req=urllib.request.Request("http://127.0.0.1:11434/api/chat",data=json.dumps(body).encode(),headers={"Content-Type":"application/json"})
     t=time.monotonic()
@@ -21,6 +26,24 @@ def call(prompt,schema):
     if a.get("done_reason")!="stop":
         raise ValueError("Avbrutet modellsvar.")
     return json.loads(a["message"]["content"])
+
+def call_subq(prompt,schema):
+    key=os.environ.get("SUBQ_API_KEY")
+    if not key:
+        raise ValueError("SUBQ_API_KEY saknas i miljön.")
+    body={"model":SUBQ_MODEL,"input":prompt,"text":{"format":{"type":"json_schema","name":"svar","schema":schema}}}
+    req=urllib.request.Request(SUBQ_URL,data=json.dumps(body).encode(),headers={"Content-Type":"application/json","Authorization":"Bearer "+key})
+    t=time.monotonic()
+    with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req,timeout=300) as r:
+        a=json.load(r)
+    text="".join(p.get("text","") for item in a.get("output",[]) if item.get("type")=="message" for p in item.get("content",[]) if p.get("type")=="output_text")
+    raw.append({"prompt":prompt,"svar":text,"sek":round(time.monotonic()-t,2),"done":a.get("status"),"modell":a.get("model"),"usage":a.get("usage")})
+    if a.get("status")!="completed":
+        raise ValueError("Avbrutet modellsvar.")
+    text=text.strip()
+    if text.startswith("```"):
+        text=re.sub(r"^```[a-zA-Z]*\s*|\s*```$","",text).strip()
+    return json.loads(text)
 
 def apply(base,changes):
     prior=copy.deepcopy(base)
@@ -69,9 +92,22 @@ RULE="""Granska produktkartan. Skriv tre korta, olika scenarier som hypoteser. K
 def cards(s):
     schema=copy.deepcopy(CARD_SCHEMA)
     props=schema["properties"]["cards"]["items"]["properties"]
-    props["refs"]["items"]["enum"]=[d["id"] for d in s["sources"]]
-    props["team_link"]["anyOf"][0]["enum"]=[t["id"] for t in s["team"] if "replaced_by" not in t]+[e["id"] for e in s.get("events",[])]
-    return checked_cards(call(RULE+"\nProduktkarta: "+json.dumps(s,ensure_ascii=False),schema),s)
+    docs=[d["id"] for d in s["sources"]]
+    # TEXT delas av alla textfält – ersätt objektet, mutera det aldrig.
+    props["refs"]["items"]={**TEXT,"enum":docs}
+    props["team_link"]["anyOf"][0]={**TEXT,"enum":[t["id"] for t in s["team"] if "replaced_by" not in t]+[e["id"] for e in s.get("events",[])]}
+    prompt=RULE+"\nProduktkarta: "+json.dumps(s,ensure_ascii=False)
+    prompt+="\nTillgängliga dokumentrader (endast dessa får stå i refs): "+"; ".join(f"{d['id']}: {d['text']}" for d in s["sources"])
+    prompt+="\nFältguide: title=scenariots korta namn (text), assumption=vad som antas, effect=vad som händer och vem som drabbas, benefit=vem som får nyttan, test=A jämfört med B och vad som mäts, decision=vilket observerat utfall som får teamet att begränsa eller pausa, refs=[dokument-id], team_link=T/E-id eller null."
+    last=None
+    for _ in range(2):
+        if last:
+            prompt=prompt+"\nFÖREGÅENDE SVAR UNDERKÄNDES: "+last+f". refs får ENDAST innehålla dokument-id ({', '.join(docs)}); T- och E-id hör endast i team_link."
+        try:
+            return checked_cards(call(prompt,schema),s)
+        except ValueError as e:
+            last=str(e)
+    raise ValueError(last)
 
 
 def questions(s):
@@ -88,17 +124,24 @@ def input_changes(before,q):
     return json.loads(line) if line else []
 
 def main():
+    global PROVIDER, MODEL, SUBQ_MODEL
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--interactive",action="store_true",help="Visa kartan och läs ändringar från stdin.")
     parser.add_argument("--manual-demo",action="store_true",help="Använd granskade exempel, inte språkmodellen.")
     parser.add_argument("--case",type=pathlib.Path,default=ROOT/"DEMO.json")
+    parser.add_argument("--provider",choices=("ollama","subq"),default=PROVIDER)
+    parser.add_argument("--model",help="Modellnamn (Ollama-tagg eller SubQ-modell).")
     a=parser.parse_args()
+    PROVIDER=a.provider
+    if a.model:
+        MODEL=a.model
+        SUBQ_MODEL=a.model
     base=json.loads(a.case.read_text())
     changes=base.pop("edits",[])
     for n,item in enumerate(base["team"],1): item.update(id=f"T{n}",evidence_status="teamuppgift")
     before=apply(base,[])
     if a.manual_demo:
-        if a.case != ROOT/"DEMO.json": parser.error("--manual-demo kräver det inbyggda demofallet.")
+        if a.case.resolve() != (ROOT/"DEMO.json").resolve(): parser.error("--manual-demo kräver det inbyggda demofallet.")
         canned=json.loads((ROOT/"MANUELL_DEMO.json").read_text())
         q=canned["questions"]
         initial=checked_cards({"cards":canned["before"]},before)
