@@ -82,6 +82,7 @@ def build(result: dict) -> str:
             f"- Test: {c.get('test', '')}",
             f"- Beslutströskel: {c.get('decision', '')}",
             f"- Paradox (mått som förbättras medan skadan ökar): {c.get('paradox', '')}",
+            f"- Kostnadsbärare: {c.get('kostnadsbarare', '')}",
             f"- Referenser: {_refs(c.get('refs'))}"
             + (f" · teamrapport: {c['team_link']}" if c.get("team_link") else ""),
             "",

@@ -11,7 +11,7 @@ def record_schema(key, props):
     return {"type":"object","properties":{key:{"type":"array","minItems":3,"maxItems":3,"items":{"type":"object","properties":props,"required":list(props),"additionalProperties":False}}},"required":[key],"additionalProperties":False}
 
 TEXT={"type":"string","minLength":1}
-CARD_SCHEMA=record_schema("cards",{**{k:TEXT for k in ("title","assumption","effect","benefit","test","decision","paradox")},"refs":{"type":"array","minItems":1,"items":TEXT},"team_link":{"anyOf":[TEXT,{"type":"null"}]}})
+CARD_SCHEMA=record_schema("cards",{**{k:TEXT for k in ("title","assumption","effect","benefit","test","decision","paradox","kostnadsbarare")},"refs":{"type":"array","minItems":1,"items":TEXT},"team_link":{"anyOf":[TEXT,{"type":"null"}]}})
 QUESTION_SCHEMA=record_schema("questions",{"topic":TEXT,"question":TEXT})
 PREMORTEM_SCHEMA=record_schema("obduktion",{**{k:TEXT for k in ("orsak","drabbad","tidig_signal","test")}})
 
@@ -88,7 +88,7 @@ def ungrounded_numbers(card, state):
     haystack = " ".join(texts)
     hay_low = haystack.lower()
     missing = []
-    for key in ("title", "assumption", "effect", "benefit", "test", "decision", "paradox"):
+    for key in ("title", "assumption", "effect", "benefit", "test", "decision", "paradox", "kostnadsbarare"):
         # D16/T3/E2 är referenser, inte tal – ta bort dem före kontrollen.
         value = re.sub(r"\b[DET]\d+\b", " ", card.get(key, ""))
         for number in _NUM.findall(value):
@@ -105,7 +105,7 @@ def ungrounded_numbers(card, state):
 
 def checked_cards(data,state):
     cards=data.get("cards")
-    fields={"title","refs","assumption","effect","benefit","test","decision","paradox","team_link"}
+    fields={"title","refs","assumption","effect","benefit","test","decision","paradox","kostnadsbarare","team_link"}
     documents={x["id"]:x["text"] for x in state["sources"]}
     reports={t["id"]:t["text"] for t in state["team"]}
     reports.update({x["id"]:x["text"] for x in state.get("events",[])})
@@ -127,7 +127,7 @@ def checked_cards(data,state):
         out.append({**c,"status":"hypotes, ej verifierad","quoted_document_lines":{r:documents[r] for r in refs},"team_report":reports.get(link)})
     return out
 
-RULE="""Granska produktkartan. Skriv tre korta, olika scenarier som hypoteser. Knyt varje scenario till dokumentrader i refs. T och E är teamuppgifter och får bara stå i team_link. Om events finns: använd minst en konkret teamföreslagen mekanism från propose och gör minst ett motprov av en motsägelse från dispute. Om en reservväg är motstridig, beskriv villkorat att den kanske saknas; hävda inte att den finns. Leta efter indirekt berörda grupper och efter att ett bättre huvudmått döljer skada. test ska ange A jämfört med B och vad som mäts. decision ska säga vilket observerat utfall som skulle få teamet att begränsa eller pausa. paradox ska ange vilket mått som förbättras medan skadan ökar – vilken skada som blir osynlig just för att måttet ser bra ut. Sätt inte egna siffergränser. Hitta inte på resultat eller befintliga funktioner."""
+RULE="""Granska produktkartan. Skriv tre korta, olika scenarier som hypoteser. Knyt varje scenario till dokumentrader i refs. T och E är teamuppgifter och får bara stå i team_link. Om events finns: använd minst en konkret teamföreslagen mekanism från propose och gör minst ett motprov av en motsägelse från dispute. Om en reservväg är motstridig, beskriv villkorat att den kanske saknas; hävda inte att den finns. Leta efter indirekt berörda grupper och efter att ett bättre huvudmått döljer skada. test ska ange A jämfört med B och vad som mäts. decision ska säga vilket observerat utfall som skulle få teamet att begränsa eller pausa. paradox ska ange vilket mått som förbättras medan skadan ökar – vilken skada som blir osynlig just för att måttet ser bra ut. kostnadsbarare ska namnge vilka som bär kostnaden och om de får nyttan. Sätt inte egna siffergränser. Hitta inte på resultat eller befintliga funktioner."""
 def cards(s):
     schema=copy.deepcopy(CARD_SCHEMA)
     props=schema["properties"]["cards"]["items"]["properties"]
@@ -137,7 +137,7 @@ def cards(s):
     props["team_link"]["anyOf"][0]={**TEXT,"enum":[t["id"] for t in s["team"] if "replaced_by" not in t]+[e["id"] for e in s.get("events",[])]}
     prompt=RULE+"\nProduktkarta: "+json.dumps(s,ensure_ascii=False)
     prompt+="\nTillgängliga dokumentrader (endast dessa får stå i refs): "+"; ".join(f"{d['id']}: {d['text']}" for d in s["sources"])
-    prompt+="\nFältguide: title=scenariots korta namn (text), assumption=vad som antas, effect=vad som händer och vem som drabbas, benefit=vem som får nyttan, test=A jämfört med B och vad som mäts, decision=vilket observerat utfall som får teamet att begränsa eller pausa, paradox=vilket mått som förbättras medan skadan ökar, refs=[dokument-id], team_link=T/E-id eller null."
+    prompt+="\nFältguide: title=scenariots korta namn (text), assumption=vad som antas, effect=vad som händer och vem som drabbas, benefit=vem som får nyttan, test=A jämfört med B och vad som mäts, decision=vilket observerat utfall som får teamet att begränsa eller pausa, paradox=vilket mått som förbättras medan skadan ökar, kostnadsbarare=vilka som bär kostnaden och om de får nyttan, refs=[dokument-id], team_link=T/E-id eller null."
     last=None
     for _ in range(2):
         if last:

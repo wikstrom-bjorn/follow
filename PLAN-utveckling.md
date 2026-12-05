@@ -1,6 +1,6 @@
 # Plan: skarpare granskning (pre-mortem, paradox, kostnadsbärare)
 
-Status: pågår · Startad 2026-12-05 · Steg 1–2 klara 2026-12-05
+Status: klar · Startad 2026-12-05 · Steg 1–3 klara 2026-12-05
 
 ## Mål och mått
 
@@ -50,7 +50,11 @@ där underlaget räcker, annars lämnas cellen tom (aldrig gissad).
 **Acceptans:** varje scenario har minst två namngivna aktörer; tomma celler tillåtna
 men markerade.
 
-**Byggs i:** `workshop.py` (nytt fält), `brief.py` (tabell).
+**Byggs i:** `workshop.py` (nytt fält), `brief.py` (rad per scenario).
+
+**Avvikelse (2026-12-05):** ett obligatoriskt `kostnadsbarare`-fält per kort i stället för en
+fjärde modellkörning som bygger en full matris. En extra körning ökar tiden och riskerar att
+tränga ut tidigare steg; fältet ger kärnan (vem bär kostnaden, får de nyttan) utan den risken.
 
 ## Interaktionskontroll efter varje steg
 
@@ -68,3 +72,19 @@ Ett steg är klart först när punkterna 1–5 är gröna. Sedan commit + push.
   slås de ihop till ett pass i stället för att köras separat.
 - Om ett steg inte höjer antalet hittade risker två körningar i rad: behåll koden
   men stäng av passet med en flagga, och dokumentera utfallet.
+
+## Utfall 2026-12-05
+
+Interaktionskontroll på triage-intaken efter varje steg:
+
+| Steg | Scenarier | Obduktioner | Schemafel | Planterade risker (nyckelord) |
+|---|---|---|---|---|
+| Baslinje | 3 | – | 0 | 4 av 8 |
+| 1 pre-mortem | 3 | 3 | 0 | 5–6 |
+| 2 paradox | 3 | 3 | 0 | 6–7 |
+| 3 kostnadsbärare | 3 | 3 | 0 | 6–7 (oförändrat) |
+
+Observerat: passen konkurrerar om modellens uppmärksamhet – vid steg 1 flyttade
+"bara tid mäts" från scenarierna till obduktionen. Totaltäckningen ökade varje gång,
+men enskilda mekanismer kan byta plats. Steg 3 gav ingen mätbar täckningsökning,
+men gjorde kostnadsbäraren explicit per scenario.

@@ -6,7 +6,7 @@ from workshop import apply, checked_cards
 class WorkshopChecks(unittest.TestCase):
     def setUp(self):
         self.base={"sources":[{"id":"D1","text":"Original."}],"team":[{"id":"T1","text":"Uppgift."}]}
-        self.card={"title":"Test","refs":["D1"],"assumption":"Okänt","effect":"Möjlig följd","benefit":"Möjlig vinst","test":"Jämför A med B","decision":"Begränsa om A är sämre","paradox":"Måttet förbättras medan skadan ökar","team_link":None}
+        self.card={"title":"Test","refs":["D1"],"assumption":"Okänt","effect":"Möjlig följd","benefit":"Möjlig vinst","test":"Jämför A med B","decision":"Begränsa om A är sämre","paradox":"Måttet förbättras medan skadan ökar","kostnadsbarare":"Medborgaren bär kostnaden, teamet får nyttan","team_link":None}
 
     def test_correct_team_preserves_history_and_sources(self):
         after=apply(self.base,[{"kind":"correct","target":"T1","text":"Ny uppgift","refs":["D1"]}])

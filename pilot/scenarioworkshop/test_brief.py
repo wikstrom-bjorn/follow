@@ -28,6 +28,7 @@ RESULT = {
         {"title": "Bortfall", "assumption": "Alla har appen.", "effect": "Vissa tappar tider.",
          "benefit": "Frigjord tid.", "test": "A mot B, andel bekräftade.", "decision": "Pausa om A är sämre.",
          "paradox": "Fyllda tider ökar medan familjer återkommer.",
+         "kostnadsbarare": "Familjerna bär kostnaden, förvaltningen får nyttan.",
          "refs": ["D1"], "team_link": "E1"},
     ],
     "obduktion": [
@@ -67,6 +68,9 @@ class BriefChecks(unittest.TestCase):
 
     def test_paradox_is_rendered(self):
         self.assertIn("Fyllda tider ökar medan familjer återkommer.", self.brief)
+
+    def test_cost_bearer_is_rendered(self):
+        self.assertIn("Familjerna bär kostnaden, förvaltningen får nyttan.", self.brief)
 
     def test_premortem_is_rendered_as_hypothesis(self):
         self.assertIn("Obduktion (pre-mortem)", self.brief)
