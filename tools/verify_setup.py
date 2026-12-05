@@ -20,9 +20,19 @@ for item in x["fynd"]:
     assert item["fall_id"] in ids and set(item["aterprov"]) <= ids
     assert item["version"] != item["atgard"]["version"]
     assert item["status"] != "verifierat" or item["korningar"]
-assert not list(csv.DictReader((r/"data/matprotokoll.csv").open()))
+# Körprotokollet får fyllas. Rubriken måste vara intakt och varje rad måste
+# vara spårbar: id, metod, utfall, datum och ett underlag som finns.
+REQUIRED = {"korning_id", "fall_id", "metod", "utfall", "datum", "underlag_ref"}
+with (r/"data/matprotokoll.csv").open() as handle:
+    reader = csv.DictReader(handle)
+    assert REQUIRED <= set(reader.fieldnames or []), reader.fieldnames
+    rows = list(reader)
+for row in rows:
+    assert all((row.get(k) or "").strip() for k in REQUIRED), row
+    if row["underlag_ref"]:
+        assert (r/row["underlag_ref"]).exists(), row["underlag_ref"]
 for m in r.rglob("*.md"):
     for ref in re.findall(r"\]\(([^)#]+)", m.read_text()):
         if not urlparse(ref).scheme:
             assert (m.parent/ref).exists(), (m,ref)
-print(f"OK: {len(sources)} källor, {len(cases)} syntetiska fall, giltiga länkar och tomt körprotokoll.")
+print(f"OK: {len(sources)} källor, {len(cases)} syntetiska fall, giltiga länkar och spårbart körprotokoll ({len(rows)} körningar).")

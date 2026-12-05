@@ -1,1 +1,3 @@
 korning_id,fall_id,systemversion,metod,skrivtid_sek,granskning_sek,rattning_sek,granskare_roll,kritiskt_fel,utfall,underlag_ref,datum
+K2026-12-05-qwen,DEMO,follow 2026-12-05,ollama:qwen3.5,,29.94,,maskin (kontroll),nej,godkänd,pilot/scenarioworkshop/korningar/2026-12-05-qwen35-DEMO.json,2026-12-05
+K2026-12-05-subq,DEMO,follow 2026-12-05,subq:subq-savant-1.4,,210.50,,maskin (kontroll),nej,godkänd,pilot/scenarioworkshop/korningar/2026-12-05-subq-savant14-DEMO.json,2026-12-05
