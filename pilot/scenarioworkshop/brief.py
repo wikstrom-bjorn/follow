@@ -107,6 +107,19 @@ def build(result: dict) -> str:
     status += [f"| K{n} | {c.get('title', '')} | hypotes, ej verifierad | {_refs(c.get('refs'))} |" for n, c in enumerate(kort, 1)]
     lines += _section("Status per post", status)
 
+    rows = ["| scenario | allvarlighet | sannolikhet | beslut | ägare | skäl | omprövas |",
+            "|---|---|---|---|---|---|---|"]
+    rows += [f"| K{n} {c.get('title', '')} |  |  |  |  |  |  |" for n, c in enumerate(kort, 1)]
+    rows += [
+        "",
+        "Tillåtna beslut: **åtgärda**, **acceptera medvetet**, **väntar**.",
+        "",
+        "Låg sannolikhet är inte skäl att acceptera. En irreversibel eller "
+        "samhällspåverkande risk kräver ett skäl som namnger vilka som drabbas "
+        "och om det går att återställa. Allvarlighet väger tyngre än sannolikhet.",
+    ]
+    lines += _section("Riskbeslut", rows)
+
     lines += _section(
         "Återprövning",
         [

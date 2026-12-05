@@ -59,6 +59,12 @@ class BriefChecks(unittest.TestCase):
         for word in ("bevisat", "verifierat:", "säkerställt"):
             self.assertNotIn(word, self.brief.lower())
 
+    def test_every_scenario_gets_an_explicit_risk_decision_row(self):
+        self.assertIn("| K1 Bortfall |", self.brief)
+        for allowed in ("åtgärda", "acceptera medvetet", "väntar"):
+            self.assertIn(allowed, self.brief)
+        self.assertIn("Låg sannolikhet är inte skäl att acceptera", self.brief)
+
 
 if __name__ == "__main__":
     unittest.main()
