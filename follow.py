@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""follow – pushback för projekt som inför AI eller digitaliserar.
+
+    follow intake [--out intake.md] [--interactive]
+    follow review intake.md [--provider ollama|subq] [--model M] [--out brief.md]
+
+Intake samlar svar med status: DOK (dokumenterat), TEAM (teamets uppgift)
+eller OKÄNT. Review bygger en karta av dem, genererar scenarier och skriver
+en beslutssida. Scenarier är alltid hypoteser.
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+from datetime import date
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE / "pilot/scenarioworkshop"))
+
+import brief as brief_mod  # noqa: E402
+import workshop  # noqa: E402
+
+TEMPLATE = HERE / "pilot/scenarioworkshop/INTAKE.md"
+STATUS = {"dok": "DOK", "d": "DOK", "dokumenterat": "DOK",
+          "team": "TEAM", "t": "TEAM", "uppgift": "TEAM",
+          "okant": "OKÄNT", "okänt": "OKÄNT", "k": "OKÄNT", "?": "OKÄNT"}
+
+
+def questions() -> list[tuple[str, str]]:
+    """(sektion, fråga) från INTAKE.md – frågorna bor i dokumentet, inte i koden."""
+    rows, section = [], ""
+    for line in TEMPLATE.read_text(encoding="utf-8").splitlines():
+        if line.startswith("## "):
+            section = line[3:].strip()
+        elif line.startswith("- ") and "?" in line:
+            rows.append((section, line[2:].strip()))
+    return rows
+
+
+def template(name: str) -> str:
+    lines = [f"# Intake – {name}", "",
+             "Fyll i `svar` och `status` per fråga. Status: DOK, TEAM eller OKÄNT.",
+             "Tomt svar räknas alltid som OKÄNT.", ""]
+    for section, question in questions():
+        lines += [f"## {section}", "", f"### {question}", "- svar:", "- status: OKÄNT", ""]
+    return "\n".join(lines)
+
+
+def parse_intake(text: str) -> list[dict]:
+    entries, section = [], ""
+    for line in text.splitlines():
+        if line.startswith("## "):
+            section = line[3:].strip()
+        elif line.startswith("### "):
+            entries.append({"section": section, "question": line[4:].strip(),
+                            "answer": "", "status": "OKÄNT"})
+        elif entries and line.strip().lower().startswith("- svar:"):
+            entries[-1]["answer"] = line.split(":", 1)[1].strip()
+        elif entries and line.strip().lower().startswith("- status:"):
+            value = line.split(":", 1)[1].strip().lower()
+            entries[-1]["status"] = STATUS.get(value, "OKÄNT")
+    for entry in entries:
+        if not entry["answer"].strip():
+            entry["status"] = "OKÄNT"
+    return entries
+
+
+def build_state(entries: list[dict], name: str) -> tuple[dict, list[str]]:
+    sources, team, unknown = [], [], []
+    for entry in entries:
+        text = f"{entry['section']}: {entry['question']} Svar: {entry['answer']}"
+        if entry["status"] == "DOK":
+            sources.append({"id": f"D{len(sources) + 1}", "text": text})
+        elif entry["status"] == "TEAM":
+            team.append({"id": f"T{len(team) + 1}", "text": text})
+        else:
+            unknown.append(f"{entry['section']}: {entry['question']}")
+    state = {"version": date.today().isoformat(), "case": name,
+             "sources": sources, "team": team, "events": []}
+    return state, unknown
+
+
+def cmd_intake(args) -> int:
+    out = Path(args.out)
+    if out.exists():
+        print(f"{out} finns redan – fyll i den i stället för att skriva över.", file=sys.stderr)
+        return 2
+    out.write_text(template(args.name), encoding="utf-8")
+    print(out)
+    if args.interactive:
+        print("Interaktivt läge: fyll i direkt i filen när den öppnats.")
+    return 0
+
+
+def cmd_review(args) -> int:
+    path = Path(args.intake)
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError as error:
+        print(f"kunde inte läsa {path}: {error}", file=sys.stderr)
+        return 2
+    entries = parse_intake(text)
+    header = next((line for line in text.splitlines() if line.startswith("# Intake")), "")
+    name = header.split("–", 1)[1].strip() if "–" in header else path.stem
+    state, unknown = build_state(entries, name)
+    if not state["sources"] and not state["team"]:
+        print("Inga DOK- eller TEAM-svar – fyll i intake först.", file=sys.stderr)
+        return 2
+    if args.provider:
+        workshop.PROVIDER = args.provider
+    if args.model:
+        workshop.MODEL = args.model
+        workshop.SUBQ_MODEL = args.model
+    print(f"# {len(state['sources'])} dokumenterade, {len(state['team'])} teamuppgifter, "
+          f"{len(unknown)} okända", file=sys.stderr)
+    try:
+        frågor = workshop.questions(state)
+        kort = workshop.cards(state)
+    except ValueError as error:
+        print(f"# avbruten: {error}", file=sys.stderr)
+        return 1
+    result = {
+        "modell": workshop.SUBQ_MODEL if workshop.PROVIDER == "subq" else workshop.MODEL,
+        "generator": workshop.PROVIDER,
+        "frågor": frågor + [{"topic": "okänt från intake", "question": q} for q in unknown],
+        "karta_före": state, "karta_efter": state,
+        "kort_före": kort, "kort_efter": kort,
+        "råa_anrop": workshop.raw,
+    }
+    text = brief_mod.build(result)
+    out = Path(args.out) if args.out else Path(f"brief-{name}-{date.today().isoformat()}.md")
+    out.write_text(text, encoding="utf-8")
+    print(out)
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog="follow", description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    p_intake = sub.add_parser("intake", help="Skapa ett ifyllbart frågebatteri.")
+    p_intake.add_argument("--out", default="intake.md")
+    p_intake.add_argument("--name", default="Nytt projekt")
+    p_intake.add_argument("--interactive", action="store_true")
+    p_review = sub.add_parser("review", help="Granska en ifylld intake och skriv en brief.")
+    p_review.add_argument("intake")
+    p_review.add_argument("--provider", choices=("ollama", "subq"))
+    p_review.add_argument("--model")
+    p_review.add_argument("--out")
+    args = parser.parse_args()
+    if args.cmd == "intake":
+        return cmd_intake(args)
+    return cmd_review(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
