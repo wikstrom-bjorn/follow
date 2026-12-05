@@ -1,0 +1,64 @@
+import unittest
+
+from brief import build
+
+RESULT = {
+    "modell": "testmodell",
+    "generator": "test",
+    "frågor": [{"topic": "förbisedd grupp", "question": "Vad händer utan app?"}],
+    "karta_före": {
+        "version": "V2-test",
+        "case": "Kan V2 breddas?",
+        "sources": [{"id": "D1", "text": "Dokumenterad rad."}],
+        "team": [{"id": "T1", "text": "Vi tror att alla har appen."}],
+        "events": [],
+    },
+    "karta_efter": {
+        "version": "V2-test",
+        "case": "Kan V2 breddas?",
+        "sources": [{"id": "D1", "text": "Dokumenterad rad."}],
+        "team": [{"id": "T1", "text": "Vi tror att alla har appen.", "replaced_by": "E1"}],
+        "events": [
+            {"id": "E1", "kind": "correct", "text": "Rättad uppgift.", "refs": ["D1"]},
+            {"id": "E2", "kind": "dispute", "text": "Telefon går att använda.", "refs": ["D1"],
+             "reason": "Teamet uppger det.", "review": "öppen"},
+        ],
+    },
+    "kort_efter": [
+        {"title": "Bortfall", "assumption": "Alla har appen.", "effect": "Vissa tappar tider.",
+         "benefit": "Frigjord tid.", "test": "A mot B, andel bekräftade.", "decision": "Pausa om A är sämre.",
+         "refs": ["D1"], "team_link": "E1"},
+    ],
+}
+
+
+class BriefChecks(unittest.TestCase):
+    def setUp(self):
+        self.brief = build(RESULT)
+
+    def test_sources_and_team_are_present_with_ids(self):
+        self.assertIn("**D1** – Dokumenterad rad.", self.brief)
+        self.assertIn("**T1** – Vi tror att alla har appen.", self.brief)
+
+    def test_dispute_stays_open(self):
+        self.assertIn("öppen invändning", self.brief)
+
+    def test_cards_are_hypotheses_never_facts(self):
+        self.assertIn("HYPOTES, ej verifierad", self.brief)
+        self.assertNotIn("| testat |", self.brief)
+        self.assertNotIn("| beslutat |", self.brief)
+
+    def test_decision_owner_is_left_for_a_human(self):
+        self.assertIn("Ansvarig beslutsägare: ______", self.brief)
+
+    def test_open_questions_and_tests_are_carried(self):
+        self.assertIn("Vad händer utan app?", self.brief)
+        self.assertIn("A mot B, andel bekräftade.", self.brief)
+
+    def test_no_model_claim_of_verified_effect(self):
+        for word in ("bevisat", "verifierat:", "säkerställt"):
+            self.assertNotIn(word, self.brief.lower())
+
+
+if __name__ == "__main__":
+    unittest.main()
