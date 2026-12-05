@@ -42,8 +42,9 @@ A brief is one page: the decision it supports, the underlying material, scenario
 - **Scenarios may not invent numbers.** Every figure must be derivable from the material – the run is rejected otherwise.
 - **Unknowns are output, not noise.** An unanswered question is listed as an open question, not filled with a guess.
 
-## Walkthrough: a booking service
+A real review of a public project, with the intake, the brief and notes on what the run could and could not do: [Serenata de Amor](examples/serenata-de-amor/README.md).
 
+## Walkthrough: a booking service
 A property manager replaces manual bookings with app offers that expire if residents do not confirm within 24 hours. The team says residents can still call, so it asks Follow to drop the concern about people without the app. Follow leaves the objection open: **receiving a call is not the same as confirming the reservation.**
 
 The proposed test gives two residents equivalent offers, one confirmed through the app and one by phone, and checks whether both get an actual reservation before the deadline. The team also proposes testing whether residents with irregular shifts receive fewer usable appointments even if the overall fill rate rises. Both are hypotheses and proposed tests, not observed outcomes.

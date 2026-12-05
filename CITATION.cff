@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use Follow in research, cite it as below."
+title: Follow
+abstract: >-
+  Project pushback for AI products and digitalisation: structured intake,
+  scenario generation as hypotheses, validation that keeps sources separate
+  from team claims, and a one-page decision brief with an explicit risk
+  decision per scenario.
+authors:
+  - family-names: Wikström
+    given-names: Björn
+    orcid: "https://orcid.org/0009-0000-4015-2357"
+type: software
+license: MIT
+repository-code: "https://github.com/wikstrom-bjorn/follow"
+version: 0.1.0
+date-released: 2026-12-05
+keywords:
+  - ai governance
+  - impact assessment
+  - sociotechnical risk
+  - scenario analysis
+  - digitalisation
