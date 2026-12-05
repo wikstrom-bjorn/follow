@@ -78,6 +78,25 @@ def keywords(question: str) -> list[str]:
     return [w for w in words if len(w) >= 4 and w not in STOP]
 
 
+SUFFIX = ("ningen", "ningar", "ande", "arna", "erna", "orna", "ing", "ar", "er",
+          "or", "en", "et", "an", "na", "s")
+
+
+def stem(word: str) -> str:
+    for suffix in SUFFIX:
+        if len(word) > len(suffix) + 3 and word.endswith(suffix):
+            return word[: -len(suffix)]
+    return word
+
+
+def tokens(text: str) -> set[str]:
+    return {stem(w) for w in re.findall(r"[a-zåäö0-9]+", text.lower())}
+
+
+def hits(word: str, toks: set[str]) -> bool:
+    return stem(word) in toks
+
+
 def paragraphs(folder: Path, max_files: int = 300):
     skip = {".git", "node_modules", "_tools", "output", ".venv", "__pycache__"}
     seen = 0
@@ -94,20 +113,26 @@ def paragraphs(folder: Path, max_files: int = 300):
             text = path.read_text(encoding="utf-8", errors="replace")
         except OSError:
             continue
+        heading = ""
         for block in re.split(r"\n\s*\n", text):
             block = " ".join(block.split())
-            if 40 <= len(block) <= 700 and not block.startswith("#"):
-                yield path, block
+            if block.startswith("#"):
+                heading = block.lstrip("# ").strip()
+                continue
+            if 40 <= len(block) <= 700:
+                yield path, heading, block
 
 
 def survey(folder: Path, name: str) -> list[dict]:
     """Heuristiskt utkast: matcha frågor mot stycken, källmärk varje svar.
 
     Precision före täckning: en påhittad DOK-rad är värre än en tom.
-    Kräver minst två träffar och att hälften av frågans nyckelord matchar.
+    Kräver minst två träffar och att hälften av frågans nyckelord matchar
+    (efter enkel stamning, med rubriken som kontext).
     """
     entries = parse_intake(template(name))
-    pool = [(path, block, len(path.relative_to(folder).parts)) for path, block in paragraphs(folder)]
+    pool = [(path, heading, block, len(path.relative_to(folder).parts), tokens(f"{heading} {block}"))
+            for path, heading, block in paragraphs(folder)]
     filled = 0
     for entry in entries:
         if filled >= 15:
@@ -116,18 +141,17 @@ def survey(folder: Path, name: str) -> list[dict]:
         if not words:
             continue
         ranked = []
-        for path, block, depth in pool:
-            low = block.lower()
-            hits = sum(1 for word in words if word in low)
-            if hits >= 2:
-                ranked.append((hits + (1 if depth <= 2 else 0), hits, path, block))
+        for path, heading, block, depth, toks in pool:
+            found = sum(1 for word in words if hits(word, toks))
+            if found >= 2:
+                ranked.append((found + (1 if depth <= 2 else 0), found, path, block))
         ranked.sort(key=lambda row: (-row[0], len(row[3])))
         if not ranked or ranked[0][1] / len(words) < 0.5:
             continue
-        _, hits, path, block = ranked[0]
+        _, found, path, block = ranked[0]
         entry["answer"] = block[:400]
         entry["status"] = "TEAM" if TEAM_RE.search(block) else "DOK"
-        entry["kalla"] = f"{path.relative_to(folder)} (matchning {hits}/{len(words)})"
+        entry["kalla"] = f"{path.relative_to(folder)} (matchning {found}/{len(words)})"
         filled += 1
     return entries
 
