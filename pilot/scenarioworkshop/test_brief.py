@@ -29,6 +29,11 @@ RESULT = {
          "benefit": "Frigjord tid.", "test": "A mot B, andel bekräftade.", "decision": "Pausa om A är sämre.",
          "refs": ["D1"], "team_link": "E1"},
     ],
+    "obduktion": [
+        {"orsak": "Måttet förbättrades medan kvaliteten sjönk.",
+         "drabbad": "Boende utan app.", "tidig_signal": "Fler överklaganden.",
+         "test": "Jämför andel bekräftade per kanal."},
+    ],
 }
 
 
@@ -58,6 +63,11 @@ class BriefChecks(unittest.TestCase):
     def test_no_model_claim_of_verified_effect(self):
         for word in ("bevisat", "verifierat:", "säkerställt"):
             self.assertNotIn(word, self.brief.lower())
+
+    def test_premortem_is_rendered_as_hypothesis(self):
+        self.assertIn("Obduktion (pre-mortem)", self.brief)
+        self.assertIn("Måttet förbättrades medan kvaliteten sjönk.", self.brief)
+        self.assertIn("Boende utan app.", self.brief)
 
     def test_every_scenario_gets_an_explicit_risk_decision_row(self):
         self.assertIn("| K1 Bortfall |", self.brief)

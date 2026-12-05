@@ -87,6 +87,21 @@ def build(result: dict) -> str:
         ]
     lines += _section("Scenarier", scen or ["Inga scenarier."])
 
+    obd = result.get("obduktion") or []
+    obd_rows = []
+    for n, o in enumerate(obd, 1):
+        obd_rows += [
+            f"### {n}. Antagen orsakskedja",
+            "",
+            f"- Orsak: {o.get('orsak', '')}",
+            f"- Drabbade: {o.get('drabbad', '')}",
+            f"- Tidig signal: {o.get('tidig_signal', '')}",
+            f"- Test som hade fångat det: {o.get('test', '')}",
+            "",
+        ]
+    lines += _section("Obduktion (pre-mortem) – antaget misslyckande",
+                      obd_rows or ["Ingen obduktion i denna körning."])
+
     lines += _section(
         "Viktigaste osäkerhet",
         [f"- {q.get('topic', '')}: {q.get('question', '')}" for q in frågor]

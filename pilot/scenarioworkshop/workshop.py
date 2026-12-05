@@ -13,6 +13,7 @@ def record_schema(key, props):
 TEXT={"type":"string","minLength":1}
 CARD_SCHEMA=record_schema("cards",{**{k:TEXT for k in ("title","assumption","effect","benefit","test","decision")},"refs":{"type":"array","minItems":1,"items":TEXT},"team_link":{"anyOf":[TEXT,{"type":"null"}]}})
 QUESTION_SCHEMA=record_schema("questions",{"topic":TEXT,"question":TEXT})
+PREMORTEM_SCHEMA=record_schema("obduktion",{**{k:TEXT for k in ("orsak","drabbad","tidig_signal","test")}})
 
 def call(prompt,schema):
     if PROVIDER=="subq":
@@ -154,6 +155,11 @@ def questions(s):
     assert len(q)==3 and all(set(x)=={"topic","question"} and all(isinstance(v,str) and v.strip() for v in x.values()) for x in q)
     return q
 
+PREMORTEM_RULE="""Anta att projektet redan har misslyckats två år efter införandet. Skriv tre korta obduktioner som olika orsakskedjor: vad som gick fel steg för steg, vilka som drabbades (även indirekt), vilken tidig signal som hade kunnat upptäckas, och ett test som skulle ha fångat det. Utgå från produktkartan; hitta inte på nya produktfakta. Ange inga egna siffror."""
+
+def premortem(s):
+    return call(PREMORTEM_RULE+"\nProduktkarta: "+json.dumps(s,ensure_ascii=False),PREMORTEM_SCHEMA)["obduktion"]
+
 def input_changes(before,q):
     f=sys.stderr
     print(json.dumps({"produktkarta":before,"följdfrågor":q},ensure_ascii=False,indent=2),file=f)
@@ -188,7 +194,8 @@ def main():
         initial=cards(before)
     after=apply(base,input_changes(before,q) if a.interactive else changes)
     final=checked_cards({"cards":canned["after"]},after) if a.manual_demo else cards(after)
-    return {"modell":None if a.manual_demo else MODEL,"generator":"handgranskade_demokort" if a.manual_demo else "lokal_modell","frågor":q,"karta_före":before,"kort_före":initial,"karta_efter":after,"kort_efter":final,"råa_anrop":raw}
+    obduktion=[] if a.manual_demo else premortem(after)
+    return {"modell":None if a.manual_demo else MODEL,"generator":"handgranskade_demokort" if a.manual_demo else "lokal_modell","frågor":q,"karta_före":before,"kort_före":initial,"karta_efter":after,"kort_efter":final,"obduktion":obduktion,"råa_anrop":raw}
 
 if __name__=="__main__":
     try:

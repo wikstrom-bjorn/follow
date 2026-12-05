@@ -240,6 +240,7 @@ def cmd_review(args) -> int:
     try:
         frågor = workshop.questions(state)
         kort = workshop.cards(state)
+        obduktion = workshop.premortem(state)
     except ValueError as error:
         print(f"# avbruten: {error}", file=sys.stderr)
         return 1
@@ -249,6 +250,7 @@ def cmd_review(args) -> int:
         "frågor": frågor + [{"topic": "okänt från intake", "question": q} for q in unknown],
         "karta_före": state, "karta_efter": state,
         "kort_före": kort, "kort_efter": kort,
+        "obduktion": obduktion,
         "råa_anrop": workshop.raw,
     }
     text = brief_mod.build(result)
