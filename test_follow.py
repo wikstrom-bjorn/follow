@@ -1,6 +1,8 @@
+import tempfile
 import unittest
+from pathlib import Path
 
-from follow import build_state, parse_intake
+from follow import build_state, parse_intake, survey
 
 INTAKE = """# Intake – Testprojekt
 
@@ -49,6 +51,24 @@ class IntakeChecks(unittest.TestCase):
 
     def test_no_events_are_invented(self):
         self.assertEqual(self.state["events"], [])
+
+    def test_survey_marks_source_and_team(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "README.md").write_text(
+                "# Projekt\n\n"
+                "Var lagras data? Lokalt under ~/.local/share och ~/.cache; bara användaren kan komma åt dem.\n\n"
+                "Vi tror att alla användare har appen och använder produkten dagligen.\n",
+                encoding="utf-8",
+            )
+            entries = survey(folder, "Test")
+            by_q = {e["question"]: e for e in entries}
+            dok = by_q["Var lagras de, hur länge, och vem kan komma åt dem?"]
+            team = by_q["Vem använder produkten dagligen?"]
+            self.assertEqual(dok["status"], "DOK")
+            self.assertIn("README.md", dok["kalla"])
+            self.assertEqual(team["status"], "TEAM")
+            self.assertGreaterEqual(sum(1 for e in entries if e["status"] == "OKÄNT"), 30)
 
 
 if __name__ == "__main__":

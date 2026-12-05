@@ -11,6 +11,7 @@ en beslutssida. Scenarier är alltid hypoteser.
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -47,6 +48,90 @@ def template(name: str) -> str:
     return "\n".join(lines)
 
 
+def render(entries: list[dict], name: str) -> str:
+    lines = [f"# Intake – {name}", "",
+             "Fyll i `svar` och `status` per fråga. Status: DOK, TEAM eller OKÄNT.",
+             "Tomt svar räknas alltid som OKÄNT.", ""]
+    for entry in entries:
+        lines += [f"## {entry['section']}", "", f"### {entry['question']}",
+                  f"- svar: {entry['answer']}", f"- status: {entry['status']}"]
+        if entry.get("kalla"):
+            lines.append(f"- källa: {entry['kalla']}")
+        lines.append("")
+    return "\n".join(lines)
+
+
+STOP = set("""vad vilka vilken vilket vem hur när var finns gör går kan ska bör
+är som och eller för med utan den det att till från över under själv detta
+dessa något någon
+what which who how when where does is are the and or for with without from
+into about this that these those you your they their""".split())
+TEAM_RE = re.compile(
+    r"\b(vi|we)\s+(tror|vill|planerar|antar|hoppas|uppger|believe|plan|assume|hope|think)\b"
+    r"|\b(hypotes|hypothesis|vi uppger|we assume)\b",
+    re.IGNORECASE,
+)
+
+
+def keywords(question: str) -> list[str]:
+    words = re.findall(r"[0-9a-zA-ZåäöÅÄÖ]+", question.lower())
+    return [w for w in words if len(w) >= 4 and w not in STOP]
+
+
+def paragraphs(folder: Path, max_files: int = 300):
+    skip = {".git", "node_modules", "_tools", "output", ".venv", "__pycache__"}
+    seen = 0
+    for path in sorted(folder.rglob("*")):
+        if seen >= max_files:
+            return
+        if not path.is_file() or path.suffix.lower() not in {".md", ".txt"}:
+            continue
+        parts = path.relative_to(folder).parts
+        if any(part in skip or part.lower().startswith(("arkiv", "archive", "backup")) for part in parts):
+            continue
+        seen += 1
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        for block in re.split(r"\n\s*\n", text):
+            block = " ".join(block.split())
+            if 40 <= len(block) <= 700 and not block.startswith("#"):
+                yield path, block
+
+
+def survey(folder: Path, name: str) -> list[dict]:
+    """Heuristiskt utkast: matcha frågor mot stycken, källmärk varje svar.
+
+    Precision före täckning: en påhittad DOK-rad är värre än en tom.
+    Kräver minst två träffar och att hälften av frågans nyckelord matchar.
+    """
+    entries = parse_intake(template(name))
+    pool = [(path, block, len(path.relative_to(folder).parts)) for path, block in paragraphs(folder)]
+    filled = 0
+    for entry in entries:
+        if filled >= 15:
+            break
+        words = keywords(entry["question"])
+        if not words:
+            continue
+        ranked = []
+        for path, block, depth in pool:
+            low = block.lower()
+            hits = sum(1 for word in words if word in low)
+            if hits >= 2:
+                ranked.append((hits + (1 if depth <= 2 else 0), hits, path, block))
+        ranked.sort(key=lambda row: (-row[0], len(row[3])))
+        if not ranked or ranked[0][1] / len(words) < 0.5:
+            continue
+        _, hits, path, block = ranked[0]
+        entry["answer"] = block[:400]
+        entry["status"] = "TEAM" if TEAM_RE.search(block) else "DOK"
+        entry["kalla"] = f"{path.relative_to(folder)} (matchning {hits}/{len(words)})"
+        filled += 1
+    return entries
+
+
 def parse_intake(text: str) -> list[dict]:
     entries, section = [], ""
     for line in text.splitlines():
@@ -60,6 +145,8 @@ def parse_intake(text: str) -> list[dict]:
         elif entries and line.strip().lower().startswith("- status:"):
             value = line.split(":", 1)[1].strip().lower()
             entries[-1]["status"] = STATUS.get(value, "OKÄNT")
+        elif entries and line.strip().lower().startswith("- källa:"):
+            entries[-1]["kalla"] = line.split(":", 1)[1].strip()
     for entry in entries:
         if not entry["answer"].strip():
             entry["status"] = "OKÄNT"
@@ -86,6 +173,18 @@ def cmd_intake(args) -> int:
     if out.exists():
         print(f"{out} finns redan – fyll i den i stället för att skriva över.", file=sys.stderr)
         return 2
+    if args.source:
+        folder = Path(args.source).expanduser()
+        if not folder.is_dir():
+            print(f"{folder} är ingen mapp", file=sys.stderr)
+            return 2
+        entries = survey(folder, args.name)
+        out.write_text(render(entries, args.name), encoding="utf-8")
+        filled = sum(1 for e in entries if e["status"] != "OKÄNT")
+        print(f"{out}  ({filled}/{len(entries)} ifyllda som utkast – granska före review)",
+              file=sys.stderr)
+        print(out)
+        return 0
     out.write_text(template(args.name), encoding="utf-8")
     print(out)
     if args.interactive:
@@ -142,6 +241,8 @@ def main() -> int:
     p_intake = sub.add_parser("intake", help="Skapa ett ifyllbart frågebatteri.")
     p_intake.add_argument("--out", default="intake.md")
     p_intake.add_argument("--name", default="Nytt projekt")
+    p_intake.add_argument("--from", dest="source", metavar="MAPP",
+                          help="Fyll i ett utkast från en projektmapps dokument (kräver granskning).")
     p_intake.add_argument("--interactive", action="store_true")
     p_review = sub.add_parser("review", help="Granska en ifylld intake och skriv en brief.")
     p_review.add_argument("intake")

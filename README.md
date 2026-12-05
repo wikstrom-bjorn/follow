@@ -26,6 +26,8 @@ With a local model in [Ollama](https://ollama.com) (or SubQ via API):
 
 ```sh
 python3 follow.py intake --out intake.md --name "My project"
+# or draft it from an existing project folder (heuristic – review before use):
+python3 follow.py intake --from ~/some/project --out intake.md --name "My project"
 # answer with a status per question: DOK (documented), TEAM (claim), OKÄNT (unknown)
 python3 follow.py review intake.md --model qwen3.5 --out brief.md
 ```
