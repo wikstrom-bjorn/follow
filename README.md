@@ -46,6 +46,8 @@ python3 follow.py ingest docs/PRIVACY.md --typ dok --kalla "https://github.com/l
 
 See [docs/UNDERLAG.md](docs/UNDERLAG.md).
 
+All projects, analyses and decisions stay on your computer: [docs/DATA.md](docs/DATA.md). The only thing that leaves is what the model needs for the task, sent to the provider you choose – or nothing, with a local model.
+
 For a full review, the recommended long-context model is SubQ Savant (`--provider subq`, or `auto` when `SUBQ_API_KEY` is set): [subq.ai](https://subq.ai/) · [model policy](docs/MODELLER.md).
 
 A brief is one page: the decision it supports, the underlying material, scenario hypotheses (each a bisociation with a mechanism, effects over time and across affected layers, an indicator and what would refute it), the most important uncertainty, proposed tests, and an explicit risk decision per scenario – **fix**, **accept knowingly**, or **wait**. Low probability is never a reason to accept: severity outweighs likelihood, and a reason must name who is affected and whether it can be undone.

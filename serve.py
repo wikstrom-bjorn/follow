@@ -88,6 +88,100 @@ def diff_reviews(root: Path, first: str, second: str) -> str:
     return "\n".join(difflib.unified_diff(a, b, fromfile=first, tofile=second, lineterm=""))
 
 
+def review_number(root: Path, name: str) -> int:
+    """Nummer från liggaren (1, 2, 3 …). Append-only, så numret är stabilt."""
+    rows = [line for line in ledger(root).splitlines() if line.startswith("|")]
+    for index, line in enumerate(rows[2:], 1):  # hoppa rubrik och avgränsare
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        if len(cells) >= 3 and Path(cells[2]).name == name:
+            return index
+    names = reviews(root)
+    return names.index(name) + 1 if name in names else 0
+
+
+def _wrap(text: str, width: int) -> list[str]:
+    words, line, out = text.split(), "", []
+    for word in words:
+        if line and len(line) + 1 + len(word) > width:
+            out.append(line)
+            line = word
+        else:
+            line = f"{line} {word}".strip()
+    out.append(line)
+    return out
+
+
+def pdf_lines(text: str, width: int = 90) -> list[str]:
+    """Briefens markdown till läsbara textrader."""
+    lines = []
+    for raw in text.splitlines():
+        row = raw.rstrip()
+        if row.startswith("|"):
+            cells = [cell.strip() for cell in row.strip("|").split("|")]
+            if any(cells) and all(set(cell) <= set("-: ") for cell in cells):
+                continue
+            row = " · ".join(cell for cell in cells if cell)
+        row = re.sub(r"^#{1,6}\s*", "", row)
+        row = row.replace("**", "").replace("`", "")
+        lines += _wrap(row, width) if row else [""]
+    return lines
+
+
+def _pdf_text(x: int, y: int, size: int, text: str, bold: bool = False) -> bytes:
+    font = b"/F2" if bold else b"/F1"
+    data = text.encode("cp1252", errors="replace")
+    data = data.replace(b"\\", b"\\\\").replace(b"(", b"\\(").replace(b")", b"\\)")
+    return (b"BT " + font + b" " + str(size).encode() + b" Tf " +
+            str(x).encode() + b" " + str(y).encode() + b" Td (" + data + b") Tj ET\n")
+
+
+def make_pdf(title: str, lines: list[str]) -> bytes:
+    """Minimal PDF med Helvetica och WinAnsi – stdlib räcker, inga beroenden."""
+    width, height, margin, leading = 595, 842, 50, 14
+    per_page = int((height - 2 * margin - 3 * leading) // leading)
+    chunks = [lines[i:i + per_page] for i in range(0, len(lines), per_page)] or [[]]
+    streams = []
+    for number, chunk in enumerate(chunks, 1):
+        y = height - margin
+        parts = []
+        if number == 1:
+            parts.append(_pdf_text(margin, y, 16, title[:55], bold=True))
+            y -= 2 * leading
+        parts.append(_pdf_text(margin, y, 8, f"sida {number} av {len(chunks)}"))
+        y -= leading
+        for line in chunk:
+            parts.append(_pdf_text(margin, y, 10, line))
+            y -= leading
+        streams.append(b"".join(parts))
+    objects = {
+        1: b"<< /Type /Catalog /Pages 2 0 R >>",
+        2: (b"<< /Type /Pages /Kids ["
+            + b" ".join(f"{5 + 2 * i} 0 R".encode() for i in range(len(streams)))
+            + b"] /Count " + str(len(streams)).encode() + b" >>"),
+        3: b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+        4: b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",
+    }
+    for i, stream in enumerate(streams):
+        page = 5 + 2 * i
+        objects[page] = (f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {width} {height}] "
+                         f"/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> "
+                         f"/Contents {page + 1} 0 R >>").encode()
+        objects[page + 1] = (b"<< /Length " + str(len(stream)).encode() + b" >>\nstream\n"
+                             + stream + b"endstream")
+    out = bytearray(b"%PDF-1.4\n")
+    offsets = {}
+    for oid in sorted(objects):
+        offsets[oid] = len(out)
+        out += f"{oid} 0 obj\n".encode() + objects[oid] + b"\nendobj\n"
+    xref = len(out)
+    size = max(objects) + 1
+    out += f"xref\n0 {size}\n".encode() + b"0000000000 65535 f \n"
+    for oid in range(1, size):
+        out += f"{offsets[oid]:010d} 00000 n \n".encode()
+    out += f"trailer\n<< /Size {size} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode()
+    return bytes(out)
+
+
 def job_status() -> dict:
     with JOB_LOCK:
         return dict(JOB)
@@ -234,7 +328,8 @@ def page(root: Path) -> str:
 
     names = reviews(root)
     review_list = "".join(
-        f'<li><a href="/brief?name={quote(name)}">{html.escape(name)}</a></li>'
+        f'<li><a href="/brief?name={quote(name)}">{html.escape(name)}</a> · '
+        f'<a href="/pdf?name={quote(name)}">PDF</a></li>'
         for name in names) or "<li>Inga granskningar än.</li>"
     options = "".join(f'<option>{html.escape(name)}</option>' for name in names)
     diff = (f'<form action="/diff" method="get">Jämför <select name="a">{options}</select> '
@@ -259,8 +354,9 @@ def brief_page(root: Path, name: str, text: str) -> str:
     options = "".join(f'<option>{html.escape(n)}</option>' for n in names)
     diff = (f'<form action="/diff" method="get"><select name="a">{options}</select> '
             f'mot <select name="b">{options}</select> <button>Visa diff</button></form>')
-    body = (f'<p><a href="/">← tillbaka</a></p><h2>{html.escape(name)}</h2>'
-            f'{diff}<div class="md">{md(text)}</div>')
+    body = (f'<p><a href="/">← tillbaka</a> · '
+            f'<a href="/pdf?name={quote(name)}">PDF för teamet</a></p>'
+            f'<h2>{html.escape(name)}</h2>{diff}<div class="md">{md(text)}</div>')
     return shell(name, body)
 
 
@@ -310,6 +406,23 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError:
                 return self._send(404, "okänd granskning")
             return self._send(200, shell("Diff", f"<pre>{html.escape(text)}</pre>"))
+        if url.path == "/pdf":
+            name = (parse_qs(url.query).get("name") or [""])[0]
+            try:
+                path = review_path(root, name)
+            except ValueError:
+                return self._send(404, "okänd granskning")
+            number = review_number(root, name)
+            pdf = make_pdf(f"Follow – granskning {number}",
+                           pdf_lines(path.read_text(encoding="utf-8")))
+            self.send_response(200)
+            self.send_header("Content-Type", "application/pdf")
+            self.send_header("Content-Disposition",
+                             f'attachment; filename="follow-{number:02d}-{path.stem}.pdf"')
+            self.send_header("Content-Length", str(len(pdf)))
+            self.end_headers()
+            self.wfile.write(pdf)
+            return
         return self._send(404, "hittades inte")
 
     def do_POST(self):
