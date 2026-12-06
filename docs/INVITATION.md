@@ -2,6 +2,8 @@
 
 *Shareable introduction and pilot invitation.*
 
+![Follow – a tangled project map resolving into one decision page](media/follow-representation.svg)
+
 **One line:** Follow challenges an AI project before its features are locked
 in, and gives the team a one-page decision brief that separates what is
 documented, what the team assumes, what is a hypothesis, and what nobody
