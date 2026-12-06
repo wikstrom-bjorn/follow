@@ -1,57 +1,56 @@
-# Modeller: vad Follow använder och varför
+# Models: what Follow uses and why
 
-Follow är leverantörsoberoende, men inte likgiltigt. Kvaliteten på scenarierna
-beror på modellen, och valet ska vara synligt – aldrig ett tyst fall tillbaka
-till något svagare.
+Follow is provider-agnostic, but not indifferent. Scenario quality depends on
+the model, and the choice must be visible – never a silent fallback to
+something weaker.
 
-## Standardvalet
+## The default
 
-`provider = "auto"` används av agentprofilerna (OpenCode, Codex) och väljer:
+`provider = "auto"` is used by the agent profiles (OpenCode, Codex) and picks:
 
-- **SubQ `subq-savant-1.4`** om `SUBQ_API_KEY` finns i miljön.
-- **Lokal Ollama-modell** annars.
+- **SubQ `subq-savant-1.4`** when `SUBQ_API_KEY` is in the environment.
+- **A local Ollama model** otherwise.
 
-Briefens huvud visar vilken modell som faktiskt användes. En människa äger
-fortfarande rekommendation och beslut.
+The brief header shows which model was actually used. A human still owns the
+recommendation and the decision.
 
-## Varför SubQ för en riktig granskning
+## Why SubQ for a real review
 
-- **Lång kontext.** Hela intake, underlaget och tidigare brief kan ligga i samma
-  anrop i stället för att sammanfattas bort.
-- **Låg kostnad.** Savant 1.4: $0.10 / $0.50 / $0.01 per 1M (input / output /
-  cachad input), 2026-12-02. Aula-caset: 3 220 in och 23 965 ut tokens över tre
-  steg = **$0.0123**.
-- **Spårbarhet.** Modellnamnet skrivs in i briefen, så en granskning kan
-  reproduceras eller omprövas.
+- **Long context.** The whole intake, the material and earlier briefs can sit
+  in one request instead of being summarised away.
+- **Low cost.** Savant 1.4: $0.10 / $0.50 / $0.01 per 1M (input / output /
+  cached input), 2026-12-02. The Aula case: 3,220 input and 23,965 output
+  tokens over three steps = **$0.0123**.
+- **Traceability.** The model name is written into the brief, so a review can
+  be reproduced or reopened.
 
-`SubQ Snap` är en beslutsmodell för routing, rankning och klassificering. Den
-är inte inkopplad i Follow än; i dag går alla steg till samma modell.
+`SubQ Snap` is a decision model for routing, ranking and classification. It is
+not wired into Follow yet; today every step goes to the same model.
 
-## När en lokal modell är rätt
+## When a local model is right
 
-- Material som inte får lämna datorn eller organisationen.
-- Utkast, kedjetest och utveckling utan nätverk.
+- Material that must not leave the computer or the organisation.
+- Drafts, pipeline tests and development without a network.
 
-Lokal modell är snabbare och gratis men ger märkbart vagare scenarier. Använd
-den inte tyst för en slutlig brief: säg att det är en lokal modell och att
-precisionen blir lägre.
+A local model is faster and free but produces noticeably vaguer scenarios. Do
+not use it silently for a final brief: say that it is a local model and that
+precision is lower.
 
-## Regler
+## Rules
 
-- Pinna modell per Follow-version och kör `eval_models.py` innan du byter.
-  Samma intake och steg ska jämföras, inte bara kännas bättre.
-- Nycklar ligger i miljön (`~/Work/.env`, `chmod 600`), aldrig i repot.
-- Endast det uppgiften behöver skickas till leverantören; med lokal modell
-  lämnar inget datorn.
-- Datahemvist, lagring och radering ska vara avtalat innan kundmaterial skickas
-  till en extern modell – oavsett leverantör.
+- Pin the model per Follow version and run `eval_models.py` before switching.
+  Compare the same intake and steps, not just a feeling.
+- Keys live in the environment (`~/Work/.env`, `chmod 600`), never in the repo.
+- Only what the task needs is sent to the provider; with a local model nothing
+  leaves the computer.
+- Data residency, storage and deletion must be agreed before customer material
+  is sent to an external model – regardless of provider.
 
-## Länkar
+## Links
 
-- <https://subq.ai/> – Subquadratic, Savant och Snap
-- <https://docs.subq.ai> – API och integration
-- <https://console.subq.ai> – API-nyckel
+- <https://subq.ai/> – Subquadratic, Savant and Snap
+- <https://docs.subq.ai> – API and integration
+- <https://console.subq.ai> – API key
 
-Det här är Follows rekommendation, inte ett partnerskap eller ett godkännande
-från Subquadratic. Priser och modellnamn kan ändras; kontrollera dem hos
-leverantören.
+This is Follow's recommendation, not a partnership or an endorsement from
+Subquadratic. Prices and model names can change; check them with the provider.

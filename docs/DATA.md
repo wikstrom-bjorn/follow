@@ -1,43 +1,46 @@
-# Data: vad stannar, vad lämnar
+# Data: what stays, what leaves
 
-Kort princip: **allt projektmaterial, alla analyser och alla beslut stannar hos
-kunden.** Det enda som lämnar datorn är det modellen behöver för uppgiften,
-skickat till den leverantör kunden väljer – eller ingenting, med en lokal modell.
+Short version: **all project material, analyses and decisions stay with the
+customer.** The only thing that leaves the computer is what the model needs
+for the task, sent to the provider the customer chooses – or nothing, with a
+local model.
 
-## Vad som stannar
+## What stays
 
 - `follow/intake.md`, `follow/reviews/`, `follow/ledger.md`
-- `follow/underlag/` med kopior, `manifest.jsonl` och SHA-256-hashar
-- Alla briefs, PDF:er och beslut
-- Inget Follow-konto, ingen Follow-server, ingen telemetri eller analys
+- `follow/underlag/` with copies, `manifest.jsonl` and SHA-256 hashes
+- Every brief, PDF and decision
+- No Follow account, no Follow server, no telemetry or analytics
 
-Materialet är vanliga filer. Det går att läsa, exportera och radera med
-systemets egna verktyg; raderas mappen är det borta lokalt.
+The material is ordinary files. It can be read, exported and deleted with the
+system's own tools; delete the folder and it is gone locally.
 
-## Vad som tillfälligt lämnar
+## What temporarily leaves
 
-| Läge | Vad lämnar datorn |
+| Mode | What leaves the computer |
 | --- | --- |
-| Egen lokal modell (Ollama m.fl.) | Inget – fullt lokalt |
-| SubQ API | Prompten: intake-underlaget och de textdelar uppgiften behöver |
-| Hostad SaaS (framtida) | Underlaget även till Follows server – ett annat löfte, kräver eget avtal |
+| Own local model (Ollama etc.) | Nothing – fully local |
+| SubQ API | The prompt: the intake material and the text parts the task needs |
+| Hosted SaaS (future) | The material also reaches Follow's server – a different promise, needs its own agreement |
 
-**Fullt lokalt betyder din egen lokala modell.** Körs granskningen via SubQ API
-är den inte fullt lokal, ens om alla filer stannar hos dig.
+**Fully local means your own local model.** A review through the SubQ API is
+not fully local, even if every file stays on your computer.
 
-Endast det varje uppgift behöver skickas. Hela projektmappen skickas aldrig
-automatiskt, och underlagsmanifestet skickas inte som sådant.
+Only what each task needs is sent. The whole project folder is never sent
+automatically, and the underlag manifest is not sent as such.
 
-## Det som måste avtalas, inte antas
+## What has to be agreed, not assumed
 
-Vad modellleverantören gör med data efter anropet – lagringstid, loggning,
-träning – är **UNKNOWN** tills det står i kundens avtal. SubQ erbjuder ZDR och
-privat deployment via enterprise-vägen; det ska vara dokumenterat per kund.
+What the model provider does with data after the call – retention, logging,
+training – is **UNKNOWN** until it is in the customer's agreement. SubQ offers
+ZDR and private deployment through its enterprise route; that must be
+documented per customer.
 
-## Formuleringen vi använder
+## The wording we use
 
-> Alla projekt, analyser och beslut stannar på din dator. Det enda som lämnar
-> är det modellen behöver för uppgiften, skickat till den leverantör du väljer
-> – eller ingenting, med din egen lokala modell.
+> All projects, analyses and decisions stay on your computer. The only thing
+> that leaves is what the model needs for the task, sent to the provider you
+> choose – or nothing, with your own local model.
 
-Det är *local-first*, inte *allt lokalt*. Skillnaden ska sägas, inte suddas ut.
+That is *local-first*, not *everything local*. The difference should be
+stated, not blurred.

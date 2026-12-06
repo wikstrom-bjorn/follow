@@ -1,18 +1,18 @@
-# Follow i OpenCode
+# Follow in OpenCode
 
-Follow är ett MCP-verktyg, så agenten kan vara gränssnittet. Det här repot
-innehåller en färdig OpenCode-profil:
+Follow is an MCP tool, so the agent can be the interface. This repository
+contains a ready OpenCode profile:
 
-| Fil | Vad |
+| File | What |
 |---|---|
-| `.opencode/opencode.json` | MCP-servern `follow` (lokal, `python3 mcp_server.py`, `protocol: legacy`) |
-| `.opencode/agents/follow.md` | Agenten `follow` med metodens regler |
+| `.opencode/opencode.json` | The MCP server `follow` (local, `python3 mcp_server.py`, `protocol: legacy`) |
+| `.opencode/agents/follow.md` | The `follow` agent with the method's rules |
 | `.opencode/commands/follow-intake.md` | `/follow-intake` |
 | `.opencode/commands/follow-review.md` | `/follow-review` |
 | `.opencode/commands/follow-track.md` | `/follow-track` |
 | `.opencode/commands/follow-serve.md` | `/follow-serve` |
 
-## Använd i det här repot
+## Use it in this repository
 
 ```sh
 cd ~/Work/follow
@@ -25,18 +25,18 @@ opencode
 /follow-serve .
 ```
 
-Konfigurationen laddas automatiskt från `.opencode/`.
+The configuration loads automatically from `.opencode/`.
 
-## Använd i andra projekt
+## Use it in other projects
 
-Lägg MCP-servern globalt med en absolut sökväg:
+Add the MCP server globally with an absolute path:
 
 ```sh
 opencode mcp add follow --global -- python3 ~/Work/follow/mcp_server.py
 opencode mcp list
 ```
 
-Kopiera agenten och kommandona om de ska finnas i alla projekt:
+Copy the agent and commands if they should be available everywhere:
 
 ```sh
 mkdir -p ~/.config/opencode/agents ~/.config/opencode/commands
@@ -44,29 +44,24 @@ cp .opencode/agents/follow.md ~/.config/opencode/agents/
 cp .opencode/commands/follow-*.md ~/.config/opencode/commands/
 ```
 
-## Modeller
+## Models
 
-Provider och modell skickas som argument till verktygen, inte som ett inbyggt
-antagande:
+Provider and model are arguments to the tools, not a built-in assumption:
 
-- `provider = "auto"` (rekommenderat): `subq` om `SUBQ_API_KEY` finns, annars
-  `ollama`.
-- lokalt: `provider = ollama`, `model = qwen3.5`
+- `provider = "auto"` (recommended): `subq` if `SUBQ_API_KEY` exists,
+  otherwise `ollama`.
+- local: `provider = ollama`, `model = qwen3.5`
 - SubQ: `provider = subq`, `model = subq-savant-1.4`
 
-Starta OpenCode från ett skal där miljön är laddad
-(`set -a; source ~/Work/.env; set +a`), annars ser MCP-servern ingen nyckel och
-`auto` väljer lokal modell. Briefens huvud visar vilken modell som användes.
+Start OpenCode from a shell where the environment is loaded
+(`set -a; source ~/Work/.env; set +a`), otherwise the MCP server sees no key
+and `auto` picks a local model. The brief header shows which model was used.
 
-Modellen skrivs in i briefen. Samma Follow-version, intake och modell ska ge
-samma granskning – därför pinnas modellen per version i stället för att bytas
-tyst.
-
-## Granskningsytan
+## The review cockpit
 
 ```sh
 python3 serve.py --project .
 ```
 
-Öppna <http://127.0.0.1:8765/>. Där finns intake, körning, briefs, liggaren
-och en diff mellan två granskningar. Bara localhost.
+Open <http://127.0.0.1:8765/>. It has the intake, runs, briefs, the ledger, a
+diff between two reviews, and a numbered PDF per review. Localhost only.

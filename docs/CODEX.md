@@ -1,9 +1,9 @@
-# Follow i Codex
+# Follow in Codex
 
-Follow är ett MCP-verktyg (stdio) och fungerar i Codex precis som i OpenCode.
-Codex läser MCP-servrar från `~/.codex/config.toml`.
+Follow is an MCP tool (stdio) and works in Codex the same way as in OpenCode.
+Codex reads MCP servers from `~/.codex/config.toml`.
 
-## Lägg till servern
+## Add the server
 
 ```toml
 [mcp_servers.follow]
@@ -11,40 +11,39 @@ command = "python3"
 args = ["/home/bjorn/Work/follow/mcp_server.py"]
 ```
 
-Samma form som Codex redan använder för andra servrar (t.ex.
-`craft-anything`). Ändra den globala filen bara när Codex inte kör, och ta en
-backup först.
+The same shape Codex already uses for other servers (e.g. `craft-anything`).
+Change the global file only when Codex is not running, and take a backup first.
 
-## Nycklar och modellval
+## Keys and model choice
 
-MCP-servern ärver Codex processmiljö. Starta Codex från ett skal där
-`~/Work/.env` är laddad:
+The MCP server inherits Codex's process environment. Start Codex from a shell
+where `~/Work/.env` is loaded:
 
 ```sh
 set -a; source ~/Work/.env; set +a
 codex
 ```
 
-Utan `SUBQ_API_KEY` väljer `provider = "auto"` lokal Ollama-modell. Med nyckeln
-väljs `subq-savant-1.4`. Briefens huvud visar vilken modell som faktiskt
-användes.
+Without `SUBQ_API_KEY`, `provider = "auto"` picks a local Ollama model. With
+the key, `subq-savant-1.4` is used. The brief header shows which model was
+actually used.
 
-## Använda verktygen
+## Using the tools
 
-Be Codex om det du vill, med mappen som argument:
+Ask Codex for what you want, with the folder as the argument:
 
 ```text
-Använd follow_track på ~/Work/mitt-projekt med provider auto.
+Use follow_track on ~/Work/my-project with provider auto.
 ```
 
 ```text
-Använd follow_intake på ~/Work/mitt-projekt med ai = true och provider auto,
-och visa vilka frågor som fortfarande är OKÄNT.
+Use follow_intake on ~/Work/my-project with ai = true and provider auto,
+and show which questions are still OKÄNT.
 ```
 
 ```text
-Använd follow_review på ~/Work/mitt-projekt/follow/intake.md.
+Use follow_review on ~/Work/my-project/follow/intake.md.
 ```
 
-Verktygen är `follow_intake`, `follow_review` och `follow_track`. De skriver
-till projektets `follow/`-mapp, inte till Codex arbetskatalog.
+The tools are `follow_intake`, `follow_review` and `follow_track`. They write
+to the project's `follow/` folder, not to Codex's working directory.
