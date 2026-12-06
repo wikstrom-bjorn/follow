@@ -1,5 +1,6 @@
 import argparse
 import io
+import json
 import subprocess
 import tempfile
 import unittest
@@ -273,6 +274,61 @@ class IngestChecks(unittest.TestCase):
                 follow.ingest([src], "dok", "  ", base / "underlag")
             with self.assertRaises(FileNotFoundError):
                 follow.ingest([base / "saknas"], "dok", "k", base / "underlag")
+
+
+class ManifestChecks(unittest.TestCase):
+    def make(self, root: Path):
+        underlag = root / "follow" / "underlag" / "abc"
+        underlag.mkdir(parents=True)
+        (underlag / "policy.md").write_text("Rad ett.\n\nRad två.", encoding="utf-8")
+        (underlag / "team.md").write_text("Vi tror X.", encoding="utf-8")
+        (underlag / "extern.md").write_text("Villkor.", encoding="utf-8")
+        rows = [
+            {"fil": "abc/policy.md", "typ": "dok", "kalla": "https://x/policy"},
+            {"fil": "abc/team.md", "typ": "team", "kalla": "möte 2026-12-06"},
+            {"fil": "abc/extern.md", "typ": "extern", "kalla": "https://x/villkor"},
+        ]
+        (root / "follow" / "underlag" / follow.MANIFEST).write_text(
+            "\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+
+    def test_dok_and_team_keep_their_source_through_to_the_state(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make(root)
+            entries = follow.manifest_entries(root)
+            self.assertEqual([e["status"] for e in entries], ["DOK", "TEAM"])
+            self.assertEqual(entries[0]["kalla"], "https://x/policy")
+            self.assertIn("Rad ett. Rad två.", entries[0]["answer"])
+            state, _ = follow.build_state(entries, "Test")
+            self.assertIn("källa: https://x/policy", state["sources"][0]["text"])
+            self.assertIn("källa: möte 2026-12-06", state["team"][0]["text"])
+
+    def test_follows_own_workdir_is_not_project_material(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "README.md").write_text("Projektet.", encoding="utf-8")
+            (root / "follow" / "underlag").mkdir(parents=True)
+            (root / "follow" / "underlag" / "kopia.md").write_text("Kopia.", encoding="utf-8")
+            text = follow.project_text(root, 10_000)
+            self.assertIn("Projektet.", text)
+            self.assertNotIn("Kopia.", text)
+
+    def test_missing_manifest_is_empty(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(follow.manifest_entries(Path(tmp)), [])
+
+    def test_long_text_is_capped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            underlag = root / "follow" / "underlag"
+            underlag.mkdir(parents=True)
+            (underlag / "long.md").write_text("x" * 5000, encoding="utf-8")
+            (underlag / follow.MANIFEST).write_text(
+                json.dumps({"fil": "long.md", "typ": "dok", "kalla": "k"}) + "\n",
+                encoding="utf-8")
+            entry = follow.manifest_entries(root, max_chars=100)[0]
+            self.assertLessEqual(len(entry["answer"]), 102)
+            self.assertTrue(entry["answer"].endswith("…"))
 
 
 class SurveyAIChecks(unittest.TestCase):

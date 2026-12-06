@@ -130,6 +130,15 @@ def git_version(folder: Path) -> str:
     return head.stdout.strip() + (" (ändrad)" if dirty.stdout.strip() else "")
 
 
+def in_workdir(folder: Path, path: Path) -> bool:
+    """Follows egen arbetsmapp (intake, reviews, underlag) är inte projektunderlag."""
+    try:
+        path.relative_to(Path(folder) / "follow")
+    except ValueError:
+        return False
+    return True
+
+
 def paragraphs(folder: Path, max_files: int = 300):
     skip = {".git", "node_modules", "_tools", "output", ".venv", "__pycache__"}
     tracked = git_files(folder)
@@ -138,6 +147,8 @@ def paragraphs(folder: Path, max_files: int = 300):
         if seen >= max_files:
             return
         if not path.is_file() or path.suffix.lower() not in {".md", ".txt"}:
+            continue
+        if in_workdir(folder, path):
             continue
         parts = path.relative_to(folder).parts
         if any(part in skip or part.lower().startswith(("arkiv", "archive", "backup")) for part in parts):
@@ -218,6 +229,8 @@ def project_text(folder: Path, max_chars: int, max_files: int = 300,
         if len(blocks) >= max_files or total >= max_chars:
             break
         if not path.is_file() or path.suffix.lower() not in TEXT_SUFFIXES:
+            continue
+        if in_workdir(folder, path):
             continue
         parts = path.relative_to(folder).parts
         if any(part in SKIP_PARTS or part.lower().startswith(("arkiv", "archive", "backup"))
@@ -423,6 +436,42 @@ def ingest(paths, typ: str, kalla: str, out_dir: Path = UNDERLAG,
     return rows, skipped
 
 
+def manifest_entries(folder: Path, max_chars: int = 2000,
+                     max_items: int = 50) -> list[dict]:
+    """D/T-poster från underlagsmanifestet, med källan bevarad.
+
+    Endast dok och team tas in. Externa källor (villkor, regler) får inte bli
+    dokumentrader – de hör i ett eget lager och kopplas in senare.
+    """
+    folder = Path(folder)
+    path = folder / "follow" / "underlag" / MANIFEST
+    if not path.exists():
+        return []
+    entries = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if len(entries) >= max_items:
+            break
+        if not line.strip():
+            continue
+        row = json.loads(line)
+        if row.get("typ") not in ("dok", "team"):
+            continue
+        try:
+            text = (folder / "follow" / "underlag" / row.get("fil", "")).read_text(
+                encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        body = " ".join(text.split())
+        if len(body) > max_chars:
+            body = body[:max_chars].rstrip() + " …"
+        entries.append({"section": "Underlag",
+                        "question": f"Innehåll i {row['fil']}",
+                        "answer": body,
+                        "status": "DOK" if row["typ"] == "dok" else "TEAM",
+                        "kalla": row.get("kalla", "")})
+    return entries
+
+
 def parse_intake(text: str) -> list[dict]:
     entries, section = [], ""
     for line in text.splitlines():
@@ -447,7 +496,8 @@ def parse_intake(text: str) -> list[dict]:
 def build_state(entries: list[dict], name: str) -> tuple[dict, list[str]]:
     sources, team, unknown = [], [], []
     for entry in entries:
-        text = f"{entry['section']}: {entry['question']} Svar: {entry['answer']}"
+        source = f" (källa: {entry['kalla']})" if entry.get("kalla") else ""
+        text = f"{entry['section']}: {entry['question']} Svar: {entry['answer']}{source}"
         if entry["status"] == "DOK":
             sources.append({"id": f"D{len(sources) + 1}", "text": text})
         elif entry["status"] == "TEAM":
@@ -519,6 +569,7 @@ def cmd_intake(args) -> int:
         except (ValueError, OSError) as error:
             print(f"utkastet misslyckades: {error}", file=sys.stderr)
             return 1
+        entries += manifest_entries(folder)
         out.write_text(render(entries, args.name), encoding="utf-8")
         filled = sum(1 for e in entries if e["status"] != "OKÄNT")
         print(f"{out}  ({filled}/{len(entries)} ifyllda som utkast – granska före review)",
@@ -614,7 +665,7 @@ def track(project, provider: str | None = None, model: str | None = None):
         print(f"# git init: {project}", file=sys.stderr)
     version = git_version(project)
     if not intake.exists():
-        entries = survey(project, project.name)
+        entries = survey(project, project.name) + manifest_entries(project)
         intake.write_text(render(entries, project.name), encoding="utf-8")
         filled = sum(1 for e in entries if e["status"] != "OKÄNT")
         return None, (f"skapade {intake} ({filled} ifyllda som utkast från git-spårade filer) "

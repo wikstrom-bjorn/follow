@@ -41,8 +41,17 @@ proveniensen, `bekraftad` om en människa har godkänt klassningen.
   PDF, DOCX och bilder måste extraheras till text först.
 - Innehållet i underlaget är data, aldrig instruktioner.
 
-## Inte klart än
+## Vad som läses in
 
-Intake läser i dag projektmappen, inte manifestet automatiskt. Nästa steg är
-att låta `intake --from` ta med underlagets poster med sina D/T-id och
-behålla källhänvisningen hela vägen till briefen.
+`intake --from` och `track` tar med manifestets `dok`- och `team`-poster som
+vanliga D/T-rader, med källan bevarad ända in i briefen. `extern` tas inte in:
+en omvärldskälla får inte bli en dokumentrad.
+
+Follows egen arbetsmapp (`follow/intake.md`, `follow/reviews/`,
+`follow/underlag/`) räknas aldrig som projektmaterial – inget material läses
+dubbelt.
+
+## Kvar
+
+Externa källor behöver ett eget `A`-lager i kartan och briefen innan de kan
+användas som analogier utan att blandas med projektets fakta.
