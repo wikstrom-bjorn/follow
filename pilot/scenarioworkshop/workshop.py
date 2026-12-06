@@ -18,7 +18,7 @@ PREMORTEM_SCHEMA=record_schema("obduktion",{**{k:TEXT for k in ("orsak","drabbad
 def call(prompt,schema):
     if PROVIDER=="subq":
         return call_subq(prompt,schema)
-    body={"model":MODEL,"stream":False,"think":False,"format":schema,"options":{"temperature":0,"seed":42,"num_predict":1350},"messages":[{"role":"user","content":prompt}]}
+    body={"model":MODEL,"stream":False,"think":False,"format":schema,"options":{"temperature":0,"seed":42,"num_predict":1350,"num_ctx":int(os.environ.get("FOLLOW_NUM_CTX","8192"))},"messages":[{"role":"user","content":prompt}]}
     req=urllib.request.Request("http://127.0.0.1:11434/api/chat",data=json.dumps(body).encode(),headers={"Content-Type":"application/json"})
     t=time.monotonic()
     with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req,timeout=140) as r:

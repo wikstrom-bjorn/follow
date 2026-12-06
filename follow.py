@@ -11,9 +11,11 @@ en beslutssida. Scenarier är alltid hypoteser.
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import subprocess
 import sys
+from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
 
@@ -186,6 +188,149 @@ def survey(folder: Path, name: str) -> list[dict]:
     return entries
 
 
+TEXT_SUFFIXES = {".md", ".txt", ".py", ".ts", ".tsx", ".js", ".jsx", ".json", ".toml",
+                 ".yaml", ".yml", ".sql", ".sh", ".css", ".html", ".rs", ".go", ".java",
+                 ".c", ".h", ".cpp", ".csv"}
+SKIP_PARTS = {".git", "node_modules", "_tools", "output", ".venv", "__pycache__",
+              "dist", "build"}
+
+
+def project_text(folder: Path, max_chars: int, max_files: int = 300,
+                 per_file: int = 20_000) -> str:
+    """Git-spårade textfiler som en enda prompt, med tak per fil och totalt."""
+    tracked = git_files(folder)
+    blocks, total = [], 0
+    for path in tracked if tracked is not None else sorted(folder.rglob("*")):
+        if len(blocks) >= max_files or total >= max_chars:
+            break
+        if not path.is_file() or path.suffix.lower() not in TEXT_SUFFIXES:
+            continue
+        parts = path.relative_to(folder).parts
+        if any(part in SKIP_PARTS or part.lower().startswith(("arkiv", "archive", "backup"))
+               for part in parts):
+            continue
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")[:per_file]
+        except OSError:
+            continue
+        text = text[: max_chars - total]
+        if not text:
+            break
+        blocks.append(f"### FIL: {path.relative_to(folder)}\n{text}")
+        total += len(text)
+    return "\n\n".join(blocks)
+
+
+SURVEY_SCHEMA = {
+    "type": "object",
+    "properties": {"answers": {"type": "array", "maxItems": 15, "items": {
+        "type": "object",
+        "properties": {
+            "question": {"type": "string"},
+            "answer": {"type": "string"},
+            "status": {"type": "string", "enum": ["DOK", "TEAM", "OKÄNT"]},
+            "kalla": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+        },
+        "required": ["question", "answer", "status", "kalla"],
+        "additionalProperties": False,
+    }}},
+    "required": ["answers"],
+    "additionalProperties": False,
+}
+
+SURVEY_RULE = """Du läser ett projekt för att fylla i en intake inför en konsekvensgranskning.
+Besvara frågorna enbart med stöd i filerna nedan.
+
+Status per svar:
+- DOK: påståendet står dokumenterat i en fil. kalla = filens relativa sökväg.
+- TEAM: teamets tro, plan eller påstående utan underlag. kalla = sökvägen om det står i en fil, annars null.
+- OKÄNT: inget i filerna svarar. answer = "" och kalla = null.
+
+Regler: hitta inte på. Korta svar (högst 400 tecken). Använd frågans exakta text.
+Fyll högst 15 frågor; resten lämnas OKÄNT. Svara med JSON enligt schemat."""
+
+NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
+
+
+def grounded(answer: str, source: str) -> bool:
+    """Varje tal i svaret måste gå att hitta i den citerade filen."""
+    for number in NUMBER.findall(answer):
+        forms = {number, number.replace(",", "."), number.replace(".", ",")}
+        if not any(form in source for form in forms):
+            return False
+    return True
+
+
+def checked_survey(data: dict, folder: Path, entries: list[dict]) -> list[dict]:
+    """Behåll bara svar som pekar på en verklig fil och inte hittar på tal."""
+    folder = folder.resolve()
+    by_question = {entry["question"]: entry for entry in entries}
+    filled = 0
+    for row in data.get("answers") or []:
+        if filled >= 15 or not isinstance(row, dict):
+            break
+        entry = by_question.get((row.get("question") or "").strip())
+        if entry is None or entry["status"] != "OKÄNT":
+            continue
+        status = row.get("status")
+        answer = (row.get("answer") or "").strip()
+        kalla = (row.get("kalla") or "").strip() or None
+        if status not in {"DOK", "TEAM"} or not answer or len(answer) > 600:
+            continue
+        source = ""
+        if kalla:
+            path = (folder / kalla).resolve()
+            if not path.is_file() or folder not in path.parents:
+                continue
+            source = path.read_text(encoding="utf-8", errors="replace")
+        if status == "DOK" and not kalla:
+            continue
+        if source and not grounded(answer, source):
+            continue
+        entry["answer"] = answer[:400]
+        entry["status"] = status
+        if kalla:
+            entry["kalla"] = f"{kalla} (AI-utkast, ej granskat)"
+        filled += 1
+    return entries
+
+
+@contextmanager
+def provider_scope(provider: str | None = None, model: str | None = None):
+    """Sätt modellval under ett anrop och återställ sedan (MCP-servern lever kvar)."""
+    previous = (workshop.PROVIDER, workshop.MODEL, workshop.SUBQ_MODEL)
+    if provider:
+        workshop.PROVIDER = provider
+    if model:
+        workshop.MODEL = model
+        workshop.SUBQ_MODEL = model
+    try:
+        yield workshop.PROVIDER
+    finally:
+        workshop.PROVIDER, workshop.MODEL, workshop.SUBQ_MODEL = previous
+
+
+def survey_ai(folder: Path, name: str, provider: str | None = None,
+              model: str | None = None) -> list[dict]:
+    """Modellassisterat utkast: läs hela mappen och fyll intake med källa och status.
+
+    Allt som modellen fyller i är ett utkast. En människa granskar före review.
+    """
+    folder = folder.expanduser().resolve()
+    entries = parse_intake(template(name))
+    with provider_scope(provider, model):
+        # Savant klarar 4M; en lokal Ollama-modell kör med FOLLOW_NUM_CTX (8k som standard).
+        limit = 400_000 if workshop.PROVIDER == "subq" else 12_000
+        files = project_text(folder, limit)
+        if not files:
+            raise ValueError(f"inga läsbara textfiler i {folder}")
+        prompt = (SURVEY_RULE
+                  + "\n\nFRÅGOR:\n" + "\n".join(f"- {q}" for _, q in questions())
+                  + "\n\nFILER:\n" + files)
+        data = workshop.call(prompt, SURVEY_SCHEMA)
+    return checked_survey(data, folder, entries)
+
+
 def parse_intake(text: str) -> list[dict]:
     entries, section = [], ""
     for line in text.splitlines():
@@ -264,6 +409,9 @@ def cmd_intake(args) -> int:
     if args.interactive and args.source:
         print("--interactive och --from kan inte kombineras.", file=sys.stderr)
         return 2
+    if args.ai and not args.source:
+        print("--ai kräver --from MAPP.", file=sys.stderr)
+        return 2
     out = Path(args.out)
     if out.exists():
         print(f"{out} finns redan – fyll i den i stället för att skriva över.", file=sys.stderr)
@@ -273,7 +421,12 @@ def cmd_intake(args) -> int:
         if not folder.is_dir():
             print(f"{folder} är ingen mapp", file=sys.stderr)
             return 2
-        entries = survey(folder, args.name)
+        try:
+            entries = (survey_ai(folder, args.name, args.provider, args.model)
+                       if args.ai else survey(folder, args.name))
+        except (ValueError, OSError) as error:
+            print(f"utkastet misslyckades: {error}", file=sys.stderr)
+            return 1
         out.write_text(render(entries, args.name), encoding="utf-8")
         filled = sum(1 for e in entries if e["status"] != "OKÄNT")
         print(f"{out}  ({filled}/{len(entries)} ifyllda som utkast – granska före review)",
@@ -301,29 +454,21 @@ def run_review(intake_path: Path, provider: str | None, model: str | None):
     state, unknown = build_state(entries, name)
     if not state["sources"] and not state["team"]:
         return None, "Inga DOK- eller TEAM-svar – fyll i intake först."
-    # MCP-servern lever hela sessionen: spara inställningarna och nollställ
-    # anropsloggen så att en granskning inte smittar nästa.
-    previous = (workshop.PROVIDER, workshop.MODEL, workshop.SUBQ_MODEL)
-    if provider:
-        workshop.PROVIDER = provider
-    if model:
-        workshop.MODEL = model
-        workshop.SUBQ_MODEL = model
-    workshop.raw.clear()
-    provider_used = workshop.PROVIDER
-    model_used = workshop.SUBQ_MODEL if provider_used == "subq" else workshop.MODEL
-    summary = (f"{len(state['sources'])} dokumenterade, {len(state['team'])} teamuppgifter, "
-               f"{len(unknown)} okända")
-    try:
-        frågor = workshop.questions(state)
-        kort = workshop.cards(state)
-        obduktion = workshop.premortem(state)
-    except ValueError as error:
-        return None, str(error)
-    except OSError as error:
-        return None, f"kunde inte nå modellen: {error}"
-    finally:
-        workshop.PROVIDER, workshop.MODEL, workshop.SUBQ_MODEL = previous
+    # MCP-servern lever hela sessionen: modellvalet gäller bara anropet och
+    # anropsloggen nollställs så att en granskning inte smittar nästa.
+    with provider_scope(provider, model) as provider_used:
+        workshop.raw.clear()
+        model_used = workshop.SUBQ_MODEL if provider_used == "subq" else workshop.MODEL
+        summary = (f"{len(state['sources'])} dokumenterade, {len(state['team'])} teamuppgifter, "
+                   f"{len(unknown)} okända")
+        try:
+            frågor = workshop.questions(state)
+            kort = workshop.cards(state)
+            obduktion = workshop.premortem(state)
+        except ValueError as error:
+            return None, str(error)
+        except OSError as error:
+            return None, f"kunde inte nå modellen: {error}"
     result = {
         "modell": model_used,
         "generator": provider_used,
@@ -417,6 +562,10 @@ def main() -> int:
                           help="Fyll i ett utkast från en projektmapps dokument (kräver granskning).")
     p_intake.add_argument("--interactive", action="store_true",
                           help="Ställ frågorna i terminalen och spara efter varje svar.")
+    p_intake.add_argument("--ai", action="store_true",
+                          help="Låt en modell fylla utkastet från hela mappen (kräver --from).")
+    p_intake.add_argument("--provider", choices=("ollama", "subq"), help="Endast med --ai.")
+    p_intake.add_argument("--model", help="Endast med --ai.")
     p_review = sub.add_parser("review", help="Granska en ifylld intake och skriv en brief.")
     p_review.add_argument("intake")
     p_review.add_argument("--provider", choices=("ollama", "subq"))

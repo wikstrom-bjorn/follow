@@ -30,10 +30,15 @@ PROTOCOL_VERSION = "2024-11-05"
 TOOLS = [
     {
         "name": "follow_intake",
-        "description": "Skapa ett intake-utkast i projektets follow/intake.md (samma fil som follow_track läser). Läser git-spårade filer om det finns ett repo. Returnerar sökväg och antal ifyllda rader.",
+        "description": "Skapa ett intake-utkast i projektets follow/intake.md (samma fil som follow_track läser). Läser git-spårade filer om det finns ett repo. Med ai=true fyller en modell i utkastet från hela mappen. Returnerar sökväg och antal ifyllda rader.",
         "inputSchema": {
             "type": "object",
-            "properties": {"project": {"type": "string", "description": "Projektmappens sökväg"}},
+            "properties": {
+                "project": {"type": "string", "description": "Projektmappens sökväg"},
+                "ai": {"type": "boolean", "description": "Låt en modell fylla utkastet (valfritt)"},
+                "provider": {"type": "string", "description": "ollama eller subq (valfritt, endast med ai)"},
+                "model": {"type": "string", "description": "Modellnamn (valfritt, endast med ai)"},
+            },
             "required": ["project"],
         },
     },
@@ -74,10 +79,14 @@ def call_tool(name: str, args: dict) -> tuple[str, bool]:
             return f"{project} är ingen mapp.", False
         follow_dir = project / "follow"
         follow_dir.mkdir(parents=True, exist_ok=True)
-        entries = f.survey(project, project.name)
         out = follow_dir / "intake.md"
         if out.exists():
             return f"{out} finns redan – redigera den i stället.", False
+        try:
+            entries = (f.survey_ai(project, project.name, args.get("provider"), args.get("model"))
+                       if args.get("ai") else f.survey(project, project.name))
+        except (ValueError, OSError) as error:
+            return f"utkastet misslyckades: {error}", False
         out.write_text(f.render(entries, project.name), encoding="utf-8")
         filled = sum(1 for e in entries if e["status"] != "OKÄNT")
         return f"{out} ({filled}/{len(entries)} ifyllda som utkast – granska före review)", True

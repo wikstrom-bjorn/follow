@@ -1,6 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import mcp_server
 
@@ -72,6 +73,29 @@ class IntakeChecks(unittest.TestCase):
             self.assertFalse(ok)
             self.assertIn("finns redan", text)
             self.assertEqual(intake.read_text(encoding="utf-8"), "befintlig")
+
+    def test_ai_intake_passes_provider_and_model(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "README.md").write_text("text", encoding="utf-8")
+            with mock.patch.object(mcp_server.f, "survey_ai", return_value=[]) as ai:
+                _, ok = mcp_server.call_tool(
+                    "follow_intake",
+                    {"project": str(folder), "ai": True, "provider": "subq", "model": "m"})
+            self.assertTrue(ok)
+            ai.assert_called_once_with(folder.resolve(), folder.name, "subq", "m")
+
+    def test_ai_intake_failure_is_an_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "README.md").write_text("text", encoding="utf-8")
+            with mock.patch.object(mcp_server.f, "survey_ai",
+                                   side_effect=ValueError("ingen modell")):
+                text, ok = mcp_server.call_tool(
+                    "follow_intake", {"project": str(folder), "ai": True})
+            self.assertFalse(ok)
+            self.assertIn("ingen modell", text)
+            self.assertFalse((folder / "follow" / "intake.md").exists())
 
     def test_unknown_tool(self):
         text, ok = mcp_server.call_tool("nope", {})

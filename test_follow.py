@@ -185,5 +185,65 @@ class TrackChecks(unittest.TestCase):
             self.assertIn("Inga DOK- eller TEAM-svar", message)
 
 
+class SurveyAIChecks(unittest.TestCase):
+    def test_answers_are_checked_sourced_and_grounded(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            folder = base / "proj"
+            folder.mkdir()
+            (folder / "README.md").write_text(
+                "# Projekt\n\nLagras lokalt i SQLite. 12 användare i dag.\n", encoding="utf-8")
+            (base / "hemlig.md").write_text("Hemligt.", encoding="utf-8")
+            entries = parse_intake(follow.template("Test"))
+            q = [e["question"] for e in entries]
+            data = {"answers": [
+                {"question": q[0], "answer": "Lagras lokalt i SQLite.",
+                 "status": "DOK", "kalla": "README.md"},
+                {"question": q[1], "answer": "12 användare i dag.",
+                 "status": "DOK", "kalla": "README.md"},
+                {"question": q[2], "answer": "99 användare.",
+                 "status": "DOK", "kalla": "README.md"},
+                {"question": q[3], "answer": "Hemligt.",
+                 "status": "DOK", "kalla": "../hemlig.md"},
+                {"question": "Påhittad fråga?", "answer": "x",
+                 "status": "DOK", "kalla": "README.md"},
+                {"question": q[4], "answer": "Teamet tror lokal drift.",
+                 "status": "TEAM", "kalla": None},
+            ]}
+            result = follow.checked_survey(data, folder, entries)
+            self.assertEqual(result[0]["status"], "DOK")
+            self.assertIn("AI-utkast", result[0]["kalla"])
+            self.assertEqual(result[1]["status"], "DOK")
+            self.assertEqual(result[2]["status"], "OKÄNT")   # påhittat tal
+            self.assertEqual(result[3]["status"], "OKÄNT")   # utanför mappen
+            self.assertEqual(result[4]["status"], "TEAM")
+            self.assertNotIn("kalla", result[4])
+            self.assertEqual(sum(1 for e in result if e["status"] != "OKÄNT"), 3)
+
+    def test_survey_ai_reads_the_folder_and_restores_provider(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "README.md").write_text("# Projekt\n\nKörs lokalt.\n", encoding="utf-8")
+            before = (follow.workshop.PROVIDER, follow.workshop.MODEL, follow.workshop.SUBQ_MODEL)
+            with mock.patch.object(follow.workshop, "call",
+                                   return_value={"answers": []}) as call:
+                entries = follow.survey_ai(folder, "Test", "subq", "modell-x")
+            after = (follow.workshop.PROVIDER, follow.workshop.MODEL, follow.workshop.SUBQ_MODEL)
+            self.assertEqual(before, after)
+            self.assertTrue(all(e["status"] == "OKÄNT" for e in entries))
+            prompt = call.call_args[0][0]
+            self.assertIn("README.md", prompt)
+            self.assertIn("Körs lokalt.", prompt)
+
+    def test_survey_ai_needs_readable_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "bild.png").write_bytes(b"\x89PNG")
+            with mock.patch.object(follow.workshop, "call") as call:
+                with self.assertRaises(ValueError):
+                    follow.survey_ai(folder, "Test")
+                call.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()
