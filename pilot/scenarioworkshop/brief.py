@@ -55,6 +55,11 @@ def build(result: dict) -> str:
         [f"{fore.get('case', '')} Ansvarig beslutsägare: ______________________"],
     )
 
+    ändringar = [
+        f"- **{e['id']}** – {KIND.get(e.get('kind'), e.get('kind'))}: {e.get('text', '')}"
+        + (f" _(motivering: {e['reason']})_" if e.get("reason") else "")
+        for e in efter.get("events", [])
+    ] or ["- Inga ändringar."]
     lines += _section(
         "Underlag",
         ["### Dokumentrader (låsta)", ""]
@@ -62,12 +67,7 @@ def build(result: dict) -> str:
         + ["", "### Teamuppgifter", ""]
         + [f"- **{t['id']}** – {t['text']}" for t in fore.get("team", [])]
         + ["", "### Ändringar under workshopen", ""]
-        + [
-            f"- **{e['id']}** – {KIND.get(e.get('kind'), e.get('kind'))}: {e.get('text', '')}"
-            + (f" _(motivering: {e['reason']})_" if e.get("reason") else "")
-            for e in efter.get("events", [])
-        ]
-        or ["- Inga ändringar."],
+        + ändringar,
     )
 
     scen = []

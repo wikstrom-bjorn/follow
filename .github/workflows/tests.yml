@@ -14,8 +14,8 @@ jobs:
           python-version: "3.12"
       - name: verify data and links
         run: python3 tools/verify_setup.py
-      - name: entry-script tests
-        run: python3 -B -m unittest -q test_follow
+      - name: entry-script and MCP tests
+        run: python3 -B -m unittest -q test_follow test_mcp
       - name: workshop and brief tests
         working-directory: pilot/scenarioworkshop
         run: python3 -B -m unittest -q test_workshop test_brief

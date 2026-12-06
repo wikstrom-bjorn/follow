@@ -72,6 +72,11 @@ class BriefChecks(unittest.TestCase):
     def test_cost_bearer_is_rendered(self):
         self.assertIn("Familjerna bär kostnaden, förvaltningen får nyttan.", self.brief)
 
+    def test_no_events_says_no_changes(self):
+        result = {**RESULT, "karta_efter": {**RESULT["karta_efter"], "events": []}}
+        self.assertIn("- Inga ändringar.", build(result))
+        self.assertNotIn("- Inga ändringar.", self.brief)
+
     def test_premortem_is_rendered_as_hypothesis(self):
         self.assertIn("Obduktion (pre-mortem)", self.brief)
         self.assertIn("Måttet förbättrades medan kvaliteten sjönk.", self.brief)

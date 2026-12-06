@@ -1,5 +1,8 @@
 import copy
 import unittest
+from unittest import mock
+
+import workshop
 from workshop import apply, checked_cards
 
 
@@ -70,6 +73,25 @@ class WorkshopChecks(unittest.TestCase):
         c=copy.deepcopy(self.card)
         c["assumption"]="Körningen görs en gång per ärende."
         self.assertEqual(len(checked_cards({"cards":[c]*3},self.base)),3)
+
+    def test_premortem_requires_three_complete_rows(self):
+        with mock.patch.object(workshop, "call", return_value={"obduktion": [
+            {"orsak": "En orsak", "drabbad": "En grupp", "tidig_signal": "En signal", "test": "Ett test"}
+        ]}):
+            with self.assertRaises(ValueError) as ctx:
+                workshop.premortem(self.base)
+        self.assertIn("tre obduktioner", str(ctx.exception))
+
+    def test_premortem_rejects_ungrounded_numbers(self):
+        rows = [
+            {"orsak": "Orsak", "drabbad": "Drabbad", "tidig_signal": "Fler ärenden",
+             "test": "Pausa efter 5 timmar"}
+            for _ in range(3)
+        ]
+        with mock.patch.object(workshop, "call", return_value={"obduktion": rows}):
+            with self.assertRaises(ValueError) as ctx:
+                workshop.premortem(self.base)
+        self.assertIn("5", str(ctx.exception))
 
 
 if __name__=="__main__":

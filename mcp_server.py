@@ -18,7 +18,6 @@ from __future__ import annotations
 
 import json
 import sys
-from datetime import date
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -31,7 +30,7 @@ PROTOCOL_VERSION = "2024-11-05"
 TOOLS = [
     {
         "name": "follow_intake",
-        "description": "Skapa ett intake-utkast för en projektmapp. Läser git-spårade filer om det finns ett repo. Returnerar sökväg och antal ifyllda rader.",
+        "description": "Skapa ett intake-utkast i projektets follow/intake.md (samma fil som follow_track läser). Läser git-spårade filer om det finns ett repo. Returnerar sökväg och antal ifyllda rader.",
         "inputSchema": {
             "type": "object",
             "properties": {"project": {"type": "string", "description": "Projektmappens sökväg"}},
@@ -53,7 +52,7 @@ TOOLS = [
     },
     {
         "name": "follow_track",
-        "description": "Granska en projektmapp och spara briefen i follow/reviews/ med en rad i follow/ledger.md. Skapar intake om den saknas.",
+        "description": "Granska en projektmapp och spara briefen i follow/reviews/ med en rad i follow/ledger.md. Skapar follow/intake.md om den saknas.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -67,51 +66,34 @@ TOOLS = [
 ]
 
 
-def call_tool(name: str, args: dict) -> str:
+def call_tool(name: str, args: dict) -> tuple[str, bool]:
+    """Kör ett verktyg. Returnerar (text, ok) – ok styr MCP:s isError."""
     if name == "follow_intake":
         project = Path(args["project"]).expanduser().resolve()
-        project.mkdir(parents=True, exist_ok=True)
+        if not project.is_dir():
+            return f"{project} är ingen mapp.", False
+        follow_dir = project / "follow"
+        follow_dir.mkdir(parents=True, exist_ok=True)
         entries = f.survey(project, project.name)
-        out = project / "intake.md"
+        out = follow_dir / "intake.md"
         if out.exists():
-            return f"{out} finns redan – redigera den i stället."
+            return f"{out} finns redan – redigera den i stället.", False
         out.write_text(f.render(entries, project.name), encoding="utf-8")
         filled = sum(1 for e in entries if e["status"] != "OKÄNT")
-        return f"{out} ({filled}/{len(entries)} ifyllda som utkast – granska före review)"
+        return f"{out} ({filled}/{len(entries)} ifyllda som utkast – granska före review)", True
 
     if name == "follow_review":
         text, summary = f.run_review(Path(args["intake"]).expanduser(), args.get("provider"), args.get("model"))
-        return f"# {summary}\n\n{text}" if text else f"# avbruten: {summary}"
+        if text is None:
+            return f"# avbruten: {summary}", False
+        return f"# {summary}\n\n{text}", True
 
     if name == "follow_track":
-        project = Path(args["project"]).expanduser().resolve()
-        follow_dir = project / "follow"
-        reviews = follow_dir / "reviews"
-        reviews.mkdir(parents=True, exist_ok=True)
-        intake = follow_dir / "intake.md"
-        if not intake.exists():
-            entries = f.survey(project, project.name)
-            intake.write_text(f.render(entries, project.name), encoding="utf-8")
-            return f"skapade {intake} – fyll i den och kör follow_track igen."
-        text, summary = f.run_review(intake, args.get("provider"), args.get("model"))
-        if text is None:
-            return f"# avbruten: {summary}"
-        today = date.today().isoformat()
-        n = len(list(reviews.glob(f"{today}-*.md"))) + 1
-        out = reviews / f"{today}-{n:02d}.md"
-        out.write_text(text, encoding="utf-8")
-        ledger = follow_dir / "ledger.md"
-        if not ledger.exists():
-            ledger.write_text(
-                "# Liggare\n\n| datum | version | brief | underlag | scenarier | status |\n"
-                "|---|---|---|---|---|---|\n", encoding="utf-8")
-        scenarios = text.count("- **HYPOTES, ej verifierad**")
-        with ledger.open("a", encoding="utf-8") as handle:
-            handle.write(f"| {today} | {f.git_version(project)} | reviews/{out.name} | "
-                         f"{summary.split(' → ')[0]} | {scenarios} | öppen |\n")
-        return f"{out}\n# {summary}"
+        out, message, code = f.track(args["project"], args.get("provider"), args.get("model"))
+        text = f"{out}\n# {message}" if out else f"# {message}"
+        return text, code != 1
 
-    return f"[okänt verktyg: {name}]"
+    return f"[okänt verktyg: {name}]", False
 
 
 def send(obj: dict) -> None:
@@ -133,11 +115,13 @@ def handle(request: dict) -> dict | None:
     if method == "tools/call":
         params = request.get("params", {})
         try:
-            text = call_tool(params.get("name"), params.get("arguments", {}) or {})
+            text, ok = call_tool(params.get("name"), params.get("arguments", {}) or {})
         except Exception as error:
-            text = f"[fel: {error}]"
-        return {"jsonrpc": "2.0", "id": req_id,
-                "result": {"content": [{"type": "text", "text": text}]}}
+            text, ok = f"[fel: {error}]", False
+        result = {"content": [{"type": "text", "text": text}]}
+        if not ok:
+            result["isError"] = True
+        return {"jsonrpc": "2.0", "id": req_id, "result": result}
     if method == "notifications/initialized":
         return None
     return {"jsonrpc": "2.0", "id": req_id,

@@ -88,9 +88,11 @@ def ungrounded_numbers(card, state):
     haystack = " ".join(texts)
     hay_low = haystack.lower()
     missing = []
-    for key in ("title", "assumption", "effect", "benefit", "test", "decision", "paradox", "kostnadsbarare"):
+    for key, text in card.items():
+        if key in {"refs", "team_link"} or not isinstance(text, str):
+            continue
         # D16/T3/E2 är referenser, inte tal – ta bort dem före kontrollen.
-        value = re.sub(r"\b[DET]\d+\b", " ", card.get(key, ""))
+        value = re.sub(r"\b[DET]\d+\b", " ", text)
         for number in _NUM.findall(value):
             forms = {number, number.replace(",", "."), number.replace(".", ",")}
             if not any(form in haystack for form in forms):
@@ -158,7 +160,20 @@ def questions(s):
 PREMORTEM_RULE="""Anta att projektet redan har misslyckats två år efter införandet. Skriv tre korta obduktioner som olika orsakskedjor: vad som gick fel steg för steg, vilka som drabbades (även indirekt), vilken tidig signal som hade kunnat upptäckas, och ett test som skulle ha fångat det. Utgå från produktkartan; hitta inte på nya produktfakta. Ange inga egna siffror."""
 
 def premortem(s):
-    return call(PREMORTEM_RULE+"\nProduktkarta: "+json.dumps(s,ensure_ascii=False),PREMORTEM_SCHEMA)["obduktion"]
+    data = call(PREMORTEM_RULE+"\nProduktkarta: "+json.dumps(s,ensure_ascii=False),PREMORTEM_SCHEMA)
+    obduktion = data.get("obduktion")
+    fields = {"orsak", "drabbad", "tidig_signal", "test"}
+    if not isinstance(obduktion, list) or len(obduktion) != 3:
+        raise ValueError("Exakt tre obduktioner krävs.")
+    for row in obduktion:
+        if not isinstance(row, dict) or set(row) != fields:
+            raise ValueError("Ofullständig obduktion.")
+        if any(not isinstance(row[field], str) or not row[field].strip() for field in fields):
+            raise ValueError("Ofullständig obduktion.")
+        missing = ungrounded_numbers(row, s)
+        if missing:
+            raise ValueError("Tal som inte går att härleda ur underlaget: "+", ".join(missing)+".")
+    return obduktion
 
 def input_changes(before,q):
     f=sys.stderr

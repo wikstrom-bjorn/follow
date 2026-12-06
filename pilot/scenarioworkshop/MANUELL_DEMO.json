@@ -25,6 +25,8 @@
       "benefit": "Samordnaren kan få färre manuella moment.",
       "test": "Ge jämförbara fiktiva bokningsönskemål med och utan app i V1 och V2; räkna fullföljda bokningar per kanal.",
       "decision": "Begränsa om V2 utestänger en grupp som kunde boka i V1.",
+      "paradox": "Samordnaren får färre manuella uppgifter samtidigt som personer utan app kan missa sin bokning.",
+      "kostnadsbarare": "Boende utan app bär risken för att missa tidslappen, medan samordnarens administration blir enklare.",
       "team_link": "T2"
     },
     {
@@ -38,6 +40,8 @@
       "benefit": "Bolaget kan få jämnare beläggning.",
       "test": "Jämför V1 och V2 på samma fiktiva efterfrågan; mät både fyllnadsgrad och andel bokningsförsök utan tilldelad tid.",
       "decision": "Behåll ett avgränsat prov om fyllnadsgrad stiger samtidigt som avhoppen ökar.",
+      "paradox": "Fyllnadsgraden förbättras samtidigt som bokningsförsök utan tilldelad tid blir osynliga.",
+      "kostnadsbarare": "Boende vars erbjudande förfaller bär kostnaden, medan bolaget får högre beläggning.",
       "team_link": null
     },
     {
@@ -51,6 +55,8 @@
       "benefit": "Receptionen kan hjälpa kunder under ett avbrott om den har rätt funktion.",
       "test": "Jämför en fiktiv störning med respektive utan en föreslagen bemannad reservväg; mät bokningar som fullföljs innan erbjudandet löper ut.",
       "decision": "Pausa automatisk breddning om ingen fungerande reservväg går att visa.",
+      "paradox": "Automatiseringen kan minska manuellt arbete samtidigt som en störning gör att kunder mister bekräftade tider.",
+      "kostnadsbarare": "Boende och receptionen står för konsekvensen av avbrottet, medan bolaget får automatiserade rutinfall.",
       "team_link": null
     }
   ],
@@ -66,6 +72,8 @@
       "benefit": "Bolaget kan spara manuella moment i rutinfallen.",
       "test": "Jämför V1 med V2 för fiktiva hushåll med egen, delad respektive ingen app; mät fullföljda bokningar och manuella kontakter per grupp.",
       "decision": "Begränsa V2 om en grupp förlorar tillgång som den hade i V1.",
+      "paradox": "Rutinboka kan bli effektivare samtidigt som hushåll som delar eller saknar telefon får svagare tillgång.",
+      "kostnadsbarare": "Boende med delad telefon eller ingen app bär ökade manuella kontakter och missade erbjudanden.",
       "team_link": "E1"
     },
     {
@@ -79,6 +87,8 @@
       "benefit": "Bolaget kan få färre tomma tider.",
       "test": "Jämför nuvarande svarsfönster med längre fönster på samma fiktiva scheman och efterfrågan; mät användbara accepterade tider per arbetsschema och fyllnadsgrad.",
       "decision": "Begränsa kort svarsfönster om någon grupp tappar användbara tider utan motsvarande vinst för gruppen.",
+      "paradox": "Fyllnadsgraden kan stiga samtidigt som personer med oregelbundet arbete får färre användbara tider.",
+      "kostnadsbarare": "Boende med oregelbundet arbete betalar med färre användbara tider medan bolaget får färre tomma tider.",
       "team_link": "E4"
     },
     {
@@ -92,6 +102,8 @@
       "benefit": "Receptionen får en reservväg först om samtalet leder till samma bokningsutfall.",
       "test": "Ge identiska fiktiva V2-erbjudanden; prova bekräftelse via app jämfört med samtal och kontrollera om samma tidsreservation syns innan den löper ut.",
       "decision": "Lämna invändningen öppen och bredda inte på basis av telefonalternativet om samtalet inte skapar en bekräftad bokning.",
+      "paradox": "En telefon som används ofta kan få problem att synas i rapporter samtidigt som appoberoende boende inte får en bekräftad bokning.",
+      "kostnadsbarare": "Boende utan fungerande appväg bär risken för ett förlorat erbjudande, även om receptionen tar emot samtalet.",
       "team_link": "E3"
     }
   ]

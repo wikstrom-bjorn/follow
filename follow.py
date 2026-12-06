@@ -222,7 +222,48 @@ def build_state(entries: list[dict], name: str) -> tuple[dict, list[str]]:
     return state, unknown
 
 
+def ask(out: Path, name: str) -> None:
+    """Fråga per fråga i terminalen och spara efter varje svar (Ctrl-D avbryter)."""
+    entries = [{"section": section, "question": question,
+                "answer": "", "status": "OKÄNT"}
+               for section, question in questions()]
+    print("Svara per fråga. Tomt svar räknas som OKÄNT. Ctrl-D avbryter och behåller svaren.",
+          file=sys.stderr)
+    for entry in entries:
+        print(f"\n## {entry['section']}\n{entry['question']}", file=sys.stderr)
+        try:
+            entry["answer"] = input("svar: ").strip()
+            if entry["answer"]:
+                while True:
+                    raw = input("status [DOK/TEAM/OKÄNT] (Enter = OKÄNT): ").strip().lower()
+                    if not raw:
+                        break
+                    if raw in STATUS:
+                        entry["status"] = STATUS[raw]
+                        break
+                    print("Ange DOK, TEAM eller OKÄNT.", file=sys.stderr)
+        except EOFError:
+            out.write_text(render(entries, name), encoding="utf-8")
+            break
+        out.write_text(render(entries, name), encoding="utf-8")
+
+
+def free_path(path: Path) -> Path:
+    """Första lediga namn: brief.md, brief-02.md, brief-03.md …"""
+    if not path.exists():
+        return path
+    n = 2
+    while True:
+        candidate = path.with_name(f"{path.stem}-{n:02d}{path.suffix}")
+        if not candidate.exists():
+            return candidate
+        n += 1
+
+
 def cmd_intake(args) -> int:
+    if args.interactive and args.source:
+        print("--interactive och --from kan inte kombineras.", file=sys.stderr)
+        return 2
     out = Path(args.out)
     if out.exists():
         print(f"{out} finns redan – fyll i den i stället för att skriva över.", file=sys.stderr)
@@ -239,10 +280,12 @@ def cmd_intake(args) -> int:
               file=sys.stderr)
         print(out)
         return 0
+    if args.interactive:
+        ask(out, args.name)
+        print(out)
+        return 0
     out.write_text(template(args.name), encoding="utf-8")
     print(out)
-    if args.interactive:
-        print("Interaktivt läge: fyll i direkt i filen när den öppnats.")
     return 0
 
 
@@ -258,11 +301,17 @@ def run_review(intake_path: Path, provider: str | None, model: str | None):
     state, unknown = build_state(entries, name)
     if not state["sources"] and not state["team"]:
         return None, "Inga DOK- eller TEAM-svar – fyll i intake först."
+    # MCP-servern lever hela sessionen: spara inställningarna och nollställ
+    # anropsloggen så att en granskning inte smittar nästa.
+    previous = (workshop.PROVIDER, workshop.MODEL, workshop.SUBQ_MODEL)
     if provider:
         workshop.PROVIDER = provider
     if model:
         workshop.MODEL = model
         workshop.SUBQ_MODEL = model
+    workshop.raw.clear()
+    provider_used = workshop.PROVIDER
+    model_used = workshop.SUBQ_MODEL if provider_used == "subq" else workshop.MODEL
     summary = (f"{len(state['sources'])} dokumenterade, {len(state['team'])} teamuppgifter, "
                f"{len(unknown)} okända")
     try:
@@ -271,32 +320,53 @@ def run_review(intake_path: Path, provider: str | None, model: str | None):
         obduktion = workshop.premortem(state)
     except ValueError as error:
         return None, str(error)
+    except OSError as error:
+        return None, f"kunde inte nå modellen: {error}"
+    finally:
+        workshop.PROVIDER, workshop.MODEL, workshop.SUBQ_MODEL = previous
     result = {
-        "modell": workshop.SUBQ_MODEL if workshop.PROVIDER == "subq" else workshop.MODEL,
-        "generator": workshop.PROVIDER,
+        "modell": model_used,
+        "generator": provider_used,
         "frågor": frågor + [{"topic": "okänt från intake", "question": q} for q in unknown],
         "karta_före": state, "karta_efter": state,
         "kort_före": kort, "kort_efter": kort,
         "obduktion": obduktion,
-        "råa_anrop": workshop.raw,
+        "råa_anrop": list(workshop.raw),
     }
     return brief_mod.build(result), f"{summary} → {len(kort)} scenarier, {len(obduktion)} obduktioner"
 
 
 def cmd_review(args) -> int:
+    if args.out:
+        out = Path(args.out)
+        if out.exists():
+            print(f"{out} finns redan – välj ett annat namn.", file=sys.stderr)
+            return 2
+    else:
+        out = free_path(Path(f"brief-{date.today().isoformat()}.md"))
     brief_text, summary = run_review(Path(args.intake), args.provider, args.model)
     print(f"# {summary}", file=sys.stderr)
     if brief_text is None:
         return 1
-    out = Path(args.out) if args.out else Path(f"brief-{date.today().isoformat()}.md")
     out.write_text(brief_text, encoding="utf-8")
     print(out)
     return 0
 
 
-def cmd_track(args) -> int:
-    """En mapp som följs över tid: intake + reviews/ + ledger.md."""
-    project = Path(args.project).expanduser().resolve()
+LEDGER_HEADER = (
+    "# Liggare\n\nVarje granskning är en rad. Beslut och status per scenario "
+    "fylls i briefen, inte här.\n\n"
+    "| datum | version | brief | underlag | scenarier | status |\n|---|---|---|---|---|---|\n"
+)
+
+
+def track(project, provider: str | None = None, model: str | None = None):
+    """Följ en mapp över tid: intake, reviews/ och ledger.md.
+
+    Returnerar (brief, meddelande, kod): 0 = granskning klar, 2 = intake
+    skapad (granska och kör igen), 1 = avbruten. CLI och MCP delar denna.
+    """
+    project = Path(project).expanduser().resolve()
     follow_dir = project / "follow"
     reviews = follow_dir / "reviews"
     reviews.mkdir(parents=True, exist_ok=True)
@@ -310,20 +380,13 @@ def cmd_track(args) -> int:
         entries = survey(project, project.name)
         intake.write_text(render(entries, project.name), encoding="utf-8")
         filled = sum(1 for e in entries if e["status"] != "OKÄNT")
-        print(f"skapade {intake} ({filled} ifyllda som utkast från git-spårade filer) "
-              f"– granska och kör igen.", file=sys.stderr)
-        return 2
+        return None, (f"skapade {intake} ({filled} ifyllda som utkast från git-spårade filer) "
+                      "– granska och kör igen."), 2
     if not ledger.exists():
-        ledger.write_text(
-            "# Liggare\n\nVarje granskning är en rad. Beslut och status per scenario "
-            "fylls i briefen, inte här.\n\n"
-            "| datum | version | brief | underlag | scenarier | status |\n|---|---|---|---|---|---|\n",
-            encoding="utf-8",
-        )
-    brief_text, summary = run_review(intake, args.provider, args.model)
+        ledger.write_text(LEDGER_HEADER, encoding="utf-8")
+    brief_text, summary = run_review(intake, provider, model)
     if brief_text is None:
-        print(f"# avbruten: {summary}", file=sys.stderr)
-        return 1
+        return None, f"avbruten: {summary}", 1
     today = date.today().isoformat()
     n = len(list(reviews.glob(f"{today}-*.md"))) + 1
     out = reviews / f"{today}-{n:02d}.md"
@@ -331,9 +394,16 @@ def cmd_track(args) -> int:
     scenarios = brief_text.count("- **HYPOTES, ej verifierad**")
     with ledger.open("a", encoding="utf-8") as handle:
         handle.write(f"| {today} | {version} | reviews/{out.name} | {summary.split(' → ')[0]} | {scenarios} | öppen |\n")
-    print(out)
-    print(f"# {summary}", file=sys.stderr)
-    return 0
+    return out, summary, 0
+
+
+def cmd_track(args) -> int:
+    """En mapp som följs över tid: intake + reviews/ + ledger.md."""
+    out, message, code = track(args.project, args.provider, args.model)
+    if out is not None:
+        print(out)
+    print(f"# {message}", file=sys.stderr)
+    return code
 
 
 def main() -> int:
@@ -345,7 +415,8 @@ def main() -> int:
     p_intake.add_argument("--name", default="Nytt projekt")
     p_intake.add_argument("--from", dest="source", metavar="MAPP",
                           help="Fyll i ett utkast från en projektmapps dokument (kräver granskning).")
-    p_intake.add_argument("--interactive", action="store_true")
+    p_intake.add_argument("--interactive", action="store_true",
+                          help="Ställ frågorna i terminalen och spara efter varje svar.")
     p_review = sub.add_parser("review", help="Granska en ifylld intake och skriv en brief.")
     p_review.add_argument("intake")
     p_review.add_argument("--provider", choices=("ollama", "subq"))

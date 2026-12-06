@@ -1,9 +1,13 @@
+import argparse
+import io
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
-from follow import build_state, git_files, parse_intake, survey
+import follow
+from follow import build_state, free_path, git_files, parse_intake, survey
 
 INTAKE = """# Intake – Testprojekt
 
@@ -81,6 +85,104 @@ class IntakeChecks(unittest.TestCase):
             self.assertIn("README.md", dok["kalla"])
             self.assertEqual(team["status"], "TEAM")
             self.assertGreaterEqual(sum(1 for e in entries if e["status"] == "OKÄNT"), 30)
+
+
+class ReviewChecks(unittest.TestCase):
+    INTAKE = ("# Intake – Test\n\n## Sektion\n\n### Vad gör produkten?\n"
+              "- svar: Fördelar tider.\n- status: DOK\n")
+
+    def run_mocked(self, intake):
+        with mock.patch.object(follow.workshop, "questions", return_value=[]), \
+             mock.patch.object(follow.workshop, "cards", return_value=[]), \
+             mock.patch.object(follow.workshop, "premortem", return_value=[]):
+            return follow.run_review(intake, "subq", "modell-x")
+
+    def test_review_restores_provider_state(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            intake = Path(tmp) / "intake.md"
+            intake.write_text(self.INTAKE, encoding="utf-8")
+            before = (follow.workshop.PROVIDER, follow.workshop.MODEL, follow.workshop.SUBQ_MODEL)
+            text, summary = self.run_mocked(intake)
+            after = (follow.workshop.PROVIDER, follow.workshop.MODEL, follow.workshop.SUBQ_MODEL)
+            self.assertIsNotNone(text)
+            self.assertEqual(before, after)
+            self.assertEqual(summary.split(" → ")[0], "1 dokumenterade, 0 teamuppgifter, 0 okända")
+
+    def test_review_does_not_accumulate_model_calls(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            intake = Path(tmp) / "intake.md"
+            intake.write_text(self.INTAKE, encoding="utf-8")
+            follow.workshop.raw.append({"prompt": "gammalt", "svar": "{}"})
+            text, _ = self.run_mocked(intake)
+            self.assertIsNotNone(text)
+            self.assertEqual(follow.workshop.raw, [])
+
+    def test_review_reports_unreachable_model(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            intake = Path(tmp) / "intake.md"
+            intake.write_text(self.INTAKE, encoding="utf-8")
+            with mock.patch.object(follow.workshop, "questions",
+                                   side_effect=OSError("connection refused")):
+                text, summary = follow.run_review(intake, None, None)
+            self.assertIsNone(text)
+            self.assertIn("kunde inte nå modellen", summary)
+
+
+class OutputChecks(unittest.TestCase):
+    def test_free_path_numbers_existing_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            first = Path(tmp) / "brief.md"
+            first.write_text("a", encoding="utf-8")
+            second = free_path(first)
+            self.assertEqual(second.name, "brief-02.md")
+            second.write_text("b", encoding="utf-8")
+            self.assertEqual(free_path(first).name, "brief-03.md")
+
+    def test_review_refuses_an_existing_explicit_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "brief.md"
+            out.write_text("x", encoding="utf-8")
+            args = argparse.Namespace(intake="saknas.md", out=str(out),
+                                      provider=None, model=None)
+            with mock.patch.object(follow, "run_review") as review:
+                self.assertEqual(follow.cmd_review(args), 2)
+                review.assert_not_called()
+            self.assertEqual(out.read_text(encoding="utf-8"), "x")
+
+    def test_interactive_saves_after_each_answer(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "intake.md"
+            answers = iter(["Lokalt i SQLite.", "dok", ""] + [""] * 200)
+            with mock.patch("builtins.input", lambda prompt="": next(answers)), \
+                 mock.patch("sys.stderr", io.StringIO()):
+                follow.ask(out, "Test")
+            text = out.read_text(encoding="utf-8")
+            self.assertIn("- svar: Lokalt i SQLite.", text)
+            self.assertIn("- status: DOK", text)
+            self.assertGreaterEqual(text.count("- status: OKÄNT"), 30)
+
+
+class TrackChecks(unittest.TestCase):
+    def test_track_creates_intake_before_review(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "README.md").write_text("# Projekt\n\n" + "En längre beskrivning. " * 10,
+                                            encoding="utf-8")
+            out, message, code = follow.track(folder)
+            self.assertIsNone(out)
+            self.assertEqual(code, 2)
+            self.assertIn("intake.md", message)
+            self.assertTrue((folder / "follow" / "intake.md").exists())
+
+    def test_track_aborts_on_empty_intake(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "follow").mkdir()
+            (folder / "follow" / "intake.md").write_text("# Intake – Tom\n", encoding="utf-8")
+            out, message, code = follow.track(folder)
+            self.assertIsNone(out)
+            self.assertEqual(code, 1)
+            self.assertIn("Inga DOK- eller TEAM-svar", message)
 
 
 if __name__ == "__main__":
