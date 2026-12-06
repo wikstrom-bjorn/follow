@@ -36,6 +36,9 @@ INTAKE = """# Intake – Testprojekt
 
 class IntakeChecks(unittest.TestCase):
     def setUp(self):
+        patcher = mock.patch.dict("os.environ", {"FOLLOW_LANG": "sv"})
+        patcher.start()
+        self.addCleanup(patcher.stop)
         self.entries = parse_intake(INTAKE)
         self.state, self.unknown = build_state(self.entries, "Testprojekt")
 

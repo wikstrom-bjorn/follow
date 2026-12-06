@@ -54,6 +54,26 @@ class WorkshopChecks(unittest.TestCase):
                 c=copy.deepcopy(self.card); c[key]=value
                 with self.assertRaises(ValueError): checked_cards({"cards":[c]*3},self.base)
 
+    def test_number_substrings_do_not_count(self):
+        base={"sources":[{"id":"D1","text":"Granskad 2026-12-03 med 1500 användare."}],"team":[]}
+        for text in ("Pausa vid 3 användare.", "Pausa vid 150 användare.",
+                     "Pausa vid 26 procent.", "Pausa vid 0 användare."):
+            with self.subTest(text=text):
+                c=copy.deepcopy(self.card); c["decision"]=text
+                with self.assertRaises(ValueError): checked_cards({"cards":[c]*3},base)
+
+    def test_thousands_separator_and_compound_words(self):
+        base={"sources":[{"id":"D1","text":"1 500 användare och 23 ärenden."}],"team":[]}
+        c=copy.deepcopy(self.card)
+        c["decision"]="Pausa vid 1500 användare eller tjugotre ärenden."
+        self.assertEqual(len(checked_cards({"cards":[c]*3},base)),3)
+
+    def test_numbers_must_come_from_referenced_rows(self):
+        base={"sources":[{"id":"D1","text":"Original."},{"id":"D2","text":"1500 användare."}],"team":[]}
+        c=copy.deepcopy(self.card)
+        c["decision"]="Pausa vid 1500 användare."
+        with self.assertRaises(ValueError): checked_cards({"cards":[c]*3},base)
+
     def test_reject_numbers_that_cannot_be_derived(self):
         c=copy.deepcopy(self.card)
         c["decision"]="Pausa om andelen överstiger 5 %."

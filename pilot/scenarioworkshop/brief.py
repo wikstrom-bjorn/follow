@@ -68,6 +68,10 @@ def build(result: dict) -> str:
           "> Status in this brief: document lines are observed material, the team's "
           "claims are stated, scenarios are hypotheses. Nothing here is tested or "
           "decided."),
+        t("> Maskinkontrollerat: format, källor och tal. Om ett test är meningsfullt "
+          "eller motsägelsefritt avgörs av en människa.",
+          "> Machine-checked: format, sources and numbers. Whether a test is "
+          "meaningful or self-contradictory is for a human to judge."),
         "",
     ]
 

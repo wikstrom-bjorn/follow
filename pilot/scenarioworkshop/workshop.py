@@ -74,39 +74,76 @@ def apply(base,changes):
         if t["id"] in superseded: t["replaced_by"]=superseded[t["id"]]
     return {**prior,"events":events}
 
-_NUM = re.compile(r"\d+(?:[.,]\d+)?")
-_NUM_WORDS = {"noll": "0", "en": "1", "ett": "1", "två": "2", "tre": "3", "fyra": "4",
-              "fem": "5", "sex": "6", "sju": "7", "åtta": "8", "nio": "9", "tio": "10",
-              "elva": "11", "tolv": "12", "tjugo": "20", "trettio": "30",
-              "fyrtio": "40", "femtio": "50", "hundra": "100", "tusen": "1000"}
+_NUM_TOKEN = re.compile(r"\d{1,3}(?:[ \u00a0]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?")
+_TENS = {"tjugo": "20", "trettio": "30", "fyrtio": "40", "femtio": "50",
+         "sextio": "60", "sjuttio": "70", "åttio": "80", "nittio": "90"}
+_UNITS = {"en": "1", "ett": "1", "två": "2", "tre": "3", "fyra": "4",
+          "fem": "5", "sex": "6", "sju": "7", "åtta": "8", "nio": "9"}
+_NUM_WORDS = {"noll": "0", "tio": "10", "elva": "11", "tolv": "12", "tretton": "13",
+              "fjorton": "14", "femton": "15", "sexton": "16", "sjutton": "17",
+              "arton": "18", "nitton": "19", "hundra": "100", "tusen": "1000",
+              **_TENS, **_UNITS}
 _UNIT = (r"(?:%|procent|dag(?:ar)?|dygn|vecka|veckor|timme|timmar|månad(?:er)?|år|"
          r"kronor|kr|person(?:er)?|användare|minut(?:er)?|sekund(?:er)?)")
-_NUM_PHRASE = re.compile(
-    r"\b(" + "|".join(_NUM_WORDS) + r")\s+(" + _UNIT + r")\b", re.IGNORECASE
-)
+_WORD_UNIT = re.compile(r"\b([a-zåäö]+)\s+(" + _UNIT + r")\b", re.IGNORECASE)
+
+
+def _number_tokens(text):
+    """Mängd av tal som de står skrivna, med normaliserade avgränsare.
+
+    "1 500" blir "1500" och "1,5" matchar "1.5". Delsträngar räknas inte:
+    "3" är inte talet i "2026-12-03".
+    """
+    out = set()
+    for token in _NUM_TOKEN.findall(text):
+        token = token.replace(" ", "").replace("\u00a0", "")
+        out.update({token, token.replace(",", "."), token.replace(".", ",")})
+    return out
+
+
+def _word_value(word):
+    if word in _NUM_WORDS:
+        return _NUM_WORDS[word]
+    for tens, value in _TENS.items():
+        if word.startswith(tens) and word[len(tens):] in _UNITS:
+            return str(int(value) + int(_UNITS[word[len(tens):]]))
+    return None
+
+
+def _referenced_texts(card, state):
+    """Underlaget kortet faktiskt hänvisar till, inte hela projektet."""
+    docs = {x["id"]: x["text"] for x in state["sources"]}
+    claims = {t["id"]: t["text"] for t in state["team"]}
+    claims.update({e["id"]: e.get("text", "") for e in state.get("events", [])})
+    texts = [docs[r] for r in card.get("refs") or [] if r in docs]
+    if card.get("team_link") in claims:
+        texts.append(claims[card["team_link"]])
+    return texts or ([x["text"] for x in state["sources"]]
+                     + [t["text"] for t in state["team"]])
 
 
 def ungrounded_numbers(card, state):
-    """Tal i kortets textfält som inte finns någonstans i underlaget."""
-    texts = [x["text"] for x in state["sources"]]
-    texts += [t["text"] for t in state["team"]]
-    texts += [e.get("text", "") for e in state.get("events", [])]
+    """Tal i kortets textfält som inte finns i det underlag kortet hänvisar till."""
+    texts = _referenced_texts(card, state)
     haystack = " ".join(texts)
     hay_low = haystack.lower()
+    tokens = _number_tokens(haystack)
     missing = []
     for key, text in card.items():
         if key in {"refs", "team_link"} or not isinstance(text, str):
             continue
         # D16/T3/E2 är referenser, inte tal – ta bort dem före kontrollen.
         value = re.sub(r"\b[DET]\d+\b", " ", text)
-        for number in _NUM.findall(value):
+        for number in _NUM_TOKEN.findall(value):
             forms = {number, number.replace(",", "."), number.replace(".", ",")}
-            if not any(form in haystack for form in forms):
+            if not forms & tokens:
                 missing.append(f"{key}: {number}")
-        for word, unit in _NUM_PHRASE.findall(value):
+        for word, unit in _WORD_UNIT.findall(value):
+            digit = _word_value(word.lower())
+            if digit is None:
+                continue
             phrase = f"{word} {unit}".lower()
-            digit = f"{_NUM_WORDS[word.lower()]} {unit}".lower()
-            if phrase not in hay_low and digit not in hay_low:
+            if phrase not in hay_low and f"{digit} {unit}".lower() not in hay_low:
                 missing.append(f"{key}: {word} {unit}")
     return missing
 
