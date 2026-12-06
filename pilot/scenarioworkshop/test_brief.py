@@ -29,6 +29,14 @@ RESULT = {
          "benefit": "Frigjord tid.", "test": "A mot B, andel bekräftade.", "decision": "Pausa om A är sämre.",
          "paradox": "Fyllda tider ökar medan familjer återkommer.",
          "kostnadsbarare": "Familjerna bär kostnaden, förvaltningen får nyttan.",
+         "bikosiation": "Avsedd användning mot undantag: appen antas nå alla.",
+         "mekanism": "Erbjudandet kräver en kanal som inte alla har.",
+         "tid_nara": "Missade svar syns direkt.", "tid_lang": "Familjerna slutar lita på erbjudandet.",
+         "direkt": "Boende utan app.", "indirekt": "Anhöriga som ringer.",
+         "tredje_part": "Receptionen.", "samhalle": "Förtroendet för förvaltningen.",
+         "indikator": "Andel erbjudanden som bekräftas per kanal.",
+         "motbevis": "Lika hög andel bekräftade utan app.",
+         "konfidens": "medel", "reversibel": "delvis",
          "refs": ["D1"], "team_link": "E1"},
     ],
     "obduktion": [
@@ -68,6 +76,13 @@ class BriefChecks(unittest.TestCase):
 
     def test_paradox_is_rendered(self):
         self.assertIn("Fyllda tider ökar medan familjer återkommer.", self.brief)
+
+    def test_bisociation_indicator_and_counter_evidence_are_rendered(self):
+        self.assertIn("- Bisociation: Avsedd användning mot undantag", self.brief)
+        self.assertIn("- Indikator: Andel erbjudanden som bekräftas per kanal.", self.brief)
+        self.assertIn("- Motbevis: Lika hög andel bekräftade utan app.", self.brief)
+        self.assertIn("Indikatorer att följa upp", self.brief)
+        self.assertIn("- Konfidens: medel · Reversibel: delvis", self.brief)
 
     def test_cost_bearer_is_rendered(self):
         self.assertIn("Familjerna bär kostnaden, förvaltningen får nyttan.", self.brief)

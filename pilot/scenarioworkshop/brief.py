@@ -83,6 +83,14 @@ def build(result: dict) -> str:
             f"- Beslutströskel: {c.get('decision', '')}",
             f"- Paradox (mått som förbättras medan skadan ökar): {c.get('paradox', '')}",
             f"- Kostnadsbärare: {c.get('kostnadsbarare', '')}",
+            f"- Bisociation: {c.get('bikosiation', '')}",
+            f"- Mekanism: {c.get('mekanism', '')}",
+            f"- Tid: nära – {c.get('tid_nara', '')}; långt – {c.get('tid_lang', '')}",
+            f"- Berörda: direkt – {c.get('direkt', '')}; indirekt – {c.get('indirekt', '')}; "
+            f"tredje part – {c.get('tredje_part', '')}; samhälle – {c.get('samhalle', '')}",
+            f"- Indikator: {c.get('indikator', '')}",
+            f"- Motbevis: {c.get('motbevis', '')}",
+            f"- Konfidens: {c.get('konfidens', '')} · Reversibel: {c.get('reversibel', '')}",
             f"- Referenser: {_refs(c.get('refs'))}"
             + (f" · teamrapport: {c['team_link']}" if c.get("team_link") else ""),
             "",
@@ -115,6 +123,13 @@ def build(result: dict) -> str:
         [f"- {c.get('test', '')}" for c in kort if c.get("test")] or ["–"],
     )
 
+    lines += _section(
+        "Indikatorer att följa upp",
+        [f"- K{n} {c.get('title', '')}: {c.get('indikator', '')} "
+         f"(motbevis: {c.get('motbevis', '')})"
+         for n, c in enumerate(kort, 1) if c.get("indikator")] or ["–"],
+    )
+
     status = ["| id | post | status | underlag |", "|---|---|---|---|"]
     status += [f"| {s['id']} | dokumentrad | observerat | källa |" for s in fore.get("sources", [])]
     status += [f"| {t['id']} | teamuppgift | uppgivet | team |" for t in fore.get("team", [])]
@@ -145,6 +160,7 @@ def build(result: dict) -> str:
             "- [ ] en invändning ska stängas (kräver en människa med skäl)",
             "- [ ] nya eller ändrade dokumentrader tillkommer",
             "- [ ] ett test har ett observerat utfall med bevarat underlag",
+            "- [ ] en indikator är observerad (stödjer eller motbevisar scenariot)",
             "- [ ] förutsättningarna för piloten ändras (version, omfattning, grupp)",
             "",
             "Nästa omprövningsdatum: __________",

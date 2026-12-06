@@ -19,7 +19,12 @@
       "provider": "ollama",
       "model": "qwen3.5",
       "routing": "questions, cards, premortem – alla till samma lokala modell; ingen Snap/Savant-routing",
-      "params": {"temperature": 0, "seed": 42, "num_predict": 1350, "num_ctx": 8192},
+      "params": {
+        "temperature": 0,
+        "seed": 42,
+        "num_predict": 1350,
+        "num_ctx": 8192
+      },
       "outcome": "5/37 ifyllda → 3 scenarier, 3 obduktioner; brief.md"
     },
     {
@@ -48,6 +53,15 @@
       "model": "subq-savant-1.4",
       "routing": "samma modell för alla tre steg; ingen Snap-routing",
       "outcome": "3 scenarier, 3 obduktioner; brief-savant.md"
+    },
+    {
+      "trace_id": "follow-aula-20261206-savant-03",
+      "follow_commit": "1a1c30e (arbetsträd med v2-kort)",
+      "step": "review",
+      "provider": "subq",
+      "model": "subq-savant-1.4",
+      "routing": "samma modell för alla tre steg; ingen Snap-routing",
+      "outcome": "3 scenarier med bikosiation, mekanism, tid, lager, indikator och motbevis; brief-savant-v2.md"
     }
   ],
   "manual_edits": [

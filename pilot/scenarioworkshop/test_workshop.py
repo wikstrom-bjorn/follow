@@ -9,7 +9,15 @@ from workshop import apply, checked_cards
 class WorkshopChecks(unittest.TestCase):
     def setUp(self):
         self.base={"sources":[{"id":"D1","text":"Original."}],"team":[{"id":"T1","text":"Uppgift."}]}
-        self.card={"title":"Test","refs":["D1"],"assumption":"Okänt","effect":"Möjlig följd","benefit":"Möjlig vinst","test":"Jämför A med B","decision":"Begränsa om A är sämre","paradox":"Måttet förbättras medan skadan ökar","kostnadsbarare":"Medborgaren bär kostnaden, teamet får nyttan","team_link":None}
+        self.card={"title":"Test","refs":["D1"],"assumption":"Okänt","effect":"Möjlig följd","benefit":"Möjlig vinst","test":"Jämför A med B","decision":"Begränsa om A är sämre","paradox":"Måttet förbättras medan skadan ökar","kostnadsbarare":"Medborgaren bär kostnaden, teamet får nyttan","team_link":None,
+                   "bikosiation":"Avsedd användning mot undantag: alla antas nås via appen",
+                   "mekanism":"Erbjudandet kräver en kanal som inte alla har",
+                   "tid_nara":"Missade svar syns direkt","tid_lang":"Familjerna slutar lita på erbjudandet",
+                   "direkt":"Boende utan app","indirekt":"Anhöriga som ringer",
+                   "tredje_part":"Receptionen","samhalle":"Förtroendet för förvaltningen",
+                   "indikator":"Andel erbjudanden som bekräftas per kanal",
+                   "motbevis":"Lika hög andel bekräftade utan app",
+                   "konfidens":"medel","reversibel":"delvis"}
 
     def test_correct_team_preserves_history_and_sources(self):
         after=apply(self.base,[{"kind":"correct","target":"T1","text":"Ny uppgift","refs":["D1"]}])
@@ -39,6 +47,12 @@ class WorkshopChecks(unittest.TestCase):
         self.assertEqual(r["quoted_document_lines"],{"D1":"Original."})
         self.assertEqual(r["team_report"],"Uppgift.")
         self.assertEqual(r["status"],"hypotes, ej verifierad")
+
+    def test_reject_bad_enum_values(self):
+        for key, value in (("konfidens", "säker"), ("reversibel", "kanske")):
+            with self.subTest(key=key):
+                c=copy.deepcopy(self.card); c[key]=value
+                with self.assertRaises(ValueError): checked_cards({"cards":[c]*3},self.base)
 
     def test_reject_numbers_that_cannot_be_derived(self):
         c=copy.deepcopy(self.card)

@@ -11,7 +11,10 @@ def record_schema(key, props):
     return {"type":"object","properties":{key:{"type":"array","minItems":3,"maxItems":3,"items":{"type":"object","properties":props,"required":list(props),"additionalProperties":False}}},"required":[key],"additionalProperties":False}
 
 TEXT={"type":"string","minLength":1}
-CARD_SCHEMA=record_schema("cards",{**{k:TEXT for k in ("title","assumption","effect","benefit","test","decision","paradox","kostnadsbarare")},"refs":{"type":"array","minItems":1,"items":TEXT},"team_link":{"anyOf":[TEXT,{"type":"null"}]}})
+CARD_TEXT=("title","assumption","effect","benefit","test","decision","paradox","kostnadsbarare",
+           "bikosiation","mekanism","tid_nara","tid_lang","direkt","indirekt","tredje_part",
+           "samhalle","indikator","motbevis")
+CARD_SCHEMA=record_schema("cards",{**{k:TEXT for k in CARD_TEXT},"refs":{"type":"array","minItems":1,"items":TEXT},"team_link":{"anyOf":[TEXT,{"type":"null"}]},"konfidens":{"type":"string","enum":["låg","medel","hög"]},"reversibel":{"type":"string","enum":["ja","nej","delvis"]}})
 QUESTION_SCHEMA=record_schema("questions",{"topic":TEXT,"question":TEXT})
 PREMORTEM_SCHEMA=record_schema("obduktion",{**{k:TEXT for k in ("orsak","drabbad","tidig_signal","test")}})
 
@@ -20,7 +23,7 @@ def call(prompt,schema):
         raise ValueError(f"okänd leverantör: {PROVIDER!r} (välj ollama eller subq)")
     if PROVIDER=="subq":
         return call_subq(prompt,schema)
-    body={"model":MODEL,"stream":False,"think":False,"format":schema,"options":{"temperature":0,"seed":42,"num_predict":1350,"num_ctx":int(os.environ.get("FOLLOW_NUM_CTX","8192"))},"messages":[{"role":"user","content":prompt}]}
+    body={"model":MODEL,"stream":False,"think":False,"format":schema,"options":{"temperature":0,"seed":42,"num_predict":int(os.environ.get("FOLLOW_NUM_PREDICT","2048")),"num_ctx":int(os.environ.get("FOLLOW_NUM_CTX","8192"))},"messages":[{"role":"user","content":prompt}]}
     req=urllib.request.Request("http://127.0.0.1:11434/api/chat",data=json.dumps(body).encode(),headers={"Content-Type":"application/json"})
     t=time.monotonic()
     with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req,timeout=140) as r:
@@ -109,7 +112,8 @@ def ungrounded_numbers(card, state):
 
 def checked_cards(data,state):
     cards=data.get("cards")
-    fields={"title","refs","assumption","effect","benefit","test","decision","paradox","kostnadsbarare","team_link"}
+    fields=set(CARD_TEXT)|{"refs","team_link","konfidens","reversibel"}
+    choices={"konfidens":{"låg","medel","hög"},"reversibel":{"ja","nej","delvis"}}
     documents={x["id"]:x["text"] for x in state["sources"]}
     reports={t["id"]:t["text"] for t in state["team"]}
     reports.update({x["id"]:x["text"] for x in state.get("events",[])})
@@ -119,6 +123,9 @@ def checked_cards(data,state):
     for c in cards:
         if set(c)!=fields or any(not isinstance(c[k],str) or not c[k].strip() for k in fields-{"refs","team_link"}):
             raise ValueError("Ofullständigt kort.")
+        for key,allowed in choices.items():
+            if c[key] not in allowed:
+                raise ValueError(f"Ogiltigt värde i {key}: {c[key]!r}.")
         refs=c["refs"]
         if not isinstance(refs,list) or not refs or any(not isinstance(r,str) or r not in documents for r in refs):
             raise ValueError("Källfakta måste hämtas från låsta dokumentrader.")
@@ -131,7 +138,15 @@ def checked_cards(data,state):
         out.append({**c,"status":"hypotes, ej verifierad","quoted_document_lines":{r:documents[r] for r in refs},"team_report":reports.get(link)})
     return out
 
-RULE="""Granska produktkartan. Skriv tre korta, olika scenarier som hypoteser. Knyt varje scenario till dokumentrader i refs. T och E är teamuppgifter och får bara stå i team_link. Om events finns: använd minst en konkret teamföreslagen mekanism från propose och gör minst ett motprov av en motsägelse från dispute. Om en reservväg är motstridig, beskriv villkorat att den kanske saknas; hävda inte att den finns. Leta efter indirekt berörda grupper och efter att ett bättre huvudmått döljer skada. test ska ange A jämfört med B och vad som mäts. decision ska säga vilket observerat utfall som skulle få teamet att begränsa eller pausa. paradox ska ange vilket mått som förbättras medan skadan ökar – vilken skada som blir osynlig just för att måttet ser bra ut. kostnadsbarare ska namnge vilka som bär kostnaden och om de får nyttan. Sätt inte egna siffergränser. Hitta inte på resultat eller befintliga funktioner."""
+RULE="""Granska produktkartan. Skriv tre korta, olika scenarier som hypoteser. Knyt varje scenario till dokumentrader i refs. T och E är teamuppgifter och får bara stå i team_link. Om events finns: använd minst en konkret teamföreslagen mekanism från propose och gör minst ett motprov av en motsägelse från dispute. Om en reservväg är motstridig, beskriv villkorat att den kanske saknas; hävda inte att den finns.
+
+Bygg varje scenario som en bisociation: ställ två logiker mot varandra (t.ex. avsedd användning mot undantag, nytta för användaren mot kostnad för tredje part, nu mot skala, eller projektets förklaring mot en motsatt incitamentslogik) och visa var de möts. mekanism ska säga varför kedjan uppstår ur mötet. tid_nara och tid_lang vad som syns först respektive efter lång tid. direkt, indirekt, tredje_part och samhalle vem som drabbas i varje lager.
+
+indikator och motbevis hör ihop: indikator är vad som kan observeras i verkligheten och skiljer logikerna åt; motbevis är vilket observerat utfall som skulle fälla scenariot. Utan den kopplingen är scenariot inte prövbart.
+
+test ska ange A jämfört med B och vad som mäts. decision ska säga vilket observerat utfall som skulle få teamet att begränsa eller pausa. paradox ska ange vilket mått som förbättras medan skadan ökar – vilken skada som blir osynlig just för att måttet ser bra ut. kostnadsbarare ska namnge vilka som bär kostnaden och om de får nyttan. konfidens är låg, medel eller hög utifrån de bärande antagandena. reversibel är ja, nej eller delvis.
+
+Sätt inte egna siffergränser eller sannolikheter. Hitta inte på resultat eller befintliga funktioner."""
 def cards(s):
     schema=copy.deepcopy(CARD_SCHEMA)
     props=schema["properties"]["cards"]["items"]["properties"]
@@ -141,7 +156,7 @@ def cards(s):
     props["team_link"]["anyOf"][0]={**TEXT,"enum":[t["id"] for t in s["team"] if "replaced_by" not in t]+[e["id"] for e in s.get("events",[])]}
     prompt=RULE+"\nProduktkarta: "+json.dumps(s,ensure_ascii=False)
     prompt+="\nTillgängliga dokumentrader (endast dessa får stå i refs): "+"; ".join(f"{d['id']}: {d['text']}" for d in s["sources"])
-    prompt+="\nFältguide: title=scenariots korta namn (text), assumption=vad som antas, effect=vad som händer och vem som drabbas, benefit=vem som får nyttan, test=A jämfört med B och vad som mäts, decision=vilket observerat utfall som får teamet att begränsa eller pausa, paradox=vilket mått som förbättras medan skadan ökar, kostnadsbarare=vilka som bär kostnaden och om de får nyttan, refs=[dokument-id], team_link=T/E-id eller null."
+    prompt+="\nFältguide: title=scenariots korta namn (text), assumption=vad som antas, effect=vad som händer och vem som drabbas, benefit=vem som får nyttan, test=A jämfört med B och vad som mäts, decision=vilket observerat utfall som får teamet att begränsa eller pausa, paradox=vilket mått som förbättras medan skadan ökar, kostnadsbarare=vilka som bär kostnaden och om de får nyttan, bikosiation=vilka två logiker som krockar och var de möts, mekanism=varför effekten uppstår, tid_nara=vad som syns först, tid_lang=vad som syns efter lång tid, direkt/indirekt/tredje_part/samhalle=vem drabbas i varje lager, indikator=vad som kan observeras i verkligheten, motbevis=vilket observerat utfall skulle fälla scenariot, konfidens=låg|medel|hög, reversibel=ja|nej|delvis, refs=[dokument-id], team_link=T/E-id eller null."
     last=None
     for _ in range(2):
         if last:
