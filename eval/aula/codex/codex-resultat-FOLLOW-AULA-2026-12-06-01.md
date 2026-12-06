@@ -101,3 +101,29 @@ När Ollama kan köras i ordinarie lokal miljö: gör en ny Qwen-körning på en
 **Case-ID:** `CODEX-FOLLOW-AULA-2026-12-06-01`  
 **Granskare:** Codex  
 **Status:** lokalt dokumenterat; ingen extern åtgärd utförd.
+
+## Tillägg: Codex som motor på samma intake
+
+Efter att SubQ-körningen fanns lokalt gjordes en separat Codex/GPT-6-körning
+mot exakt samma intake som Qwen och SubQ. Detta är den relevanta jämförelsen
+för modellernas insikter; den ursprungliga 9-DOK-fixturen ovan är fortsatt en
+separat processkontroll.
+
+- Run-ID: `CODEX-FOLLOW-AULA-2026-12-06-02`; Follow-commit `c80abe5`.
+- Intake: `bjorn/intake.md`, SHA-256
+  `362d51660e7d9aca92d68680971862c3bd8907f9597ff70687c819defd4127ee`;
+  5 DOK, 1 TEAM, 31 OKÄNT.
+- Codex skrev tre strukturerade svar. Dessa injicerades i `follow.run_review`
+  för att använda Follows validerings- och briefkedja. Ingen Follow-provider,
+  Ollama, SubQ eller API anropades. Det här är alltså inte en native
+  providerkörning.
+- Resultat: tre scenarier och tre pre-mortem-poster. Teman: förtroendegräns
+  för fjärr-GPU, nätberoende som ersätter delar av hårdvaruhindret, samt att
+  ökad AI-tillgång inte i sig belägger bättre lärande.
+- Körningen är inte blind: Codex hade redan läst Björns Qwen-eftergranskning.
+  Den visar jämförbar output på samma intake men är inte oberoende poängsatt.
+
+Se [Codex brief](codex-same-intake-brief.md), [trace](codex-same-intake-trace.json),
+[strukturerat svar](codex-same-intake-response.json) och
+[jämförelsebaseline](codex-jamforelsebaseline.md). SubQ-artefakterna finns i
+[Björn-mappen](../bjorn/brief-savant.md); de filerna ändrades inte här.

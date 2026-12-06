@@ -36,6 +36,9 @@ eval/aula/
     codex-brief-fixture.md
     codex-kallor.md             källregister
     codex-jamforelsebaseline.md jämförelsegrund för SubQ
+    codex-same-intake-brief.md Codex/GPT-6-svar på samma intake som Qwen/SubQ
+    codex-same-intake-trace.json trace, intake-hash och routing
+    codex-same-intake-response.json strukturerat Codex-svar
     codex-resultat-FOLLOW-AULA-2026-12-06-01.md
 ```
 
@@ -50,7 +53,8 @@ och tvärtom.
 | Björn | `follow-aula-20261206-qwen35-02` | `qwen3.5` (Ollama) | harness-körning |
 | Björn | `follow-aula-20261206-savant-01` | `subq-savant-1.4` | harness-körning, samma modell för alla steg |
 | Björn | `follow-aula-20261206-savant-02` | `subq-savant-1.4` | brief med Savant |
-| Codex | `CODEX-FOLLOW-AULA-2026-12-06-01` | handskriven fixture | ingen modellkörning; Ollama blockerades i Codex miljö |
+| Codex-fixture | `CODEX-FOLLOW-AULA-2026-12-06-01` | handskriven fixture | bredare 9-DOK-intake; ingen model provider |
+| Codex-samma-intake | `CODEX-FOLLOW-AULA-2026-12-06-02` | Codex/GPT-6 direct response | exakt Qwen/SubQ-intake; ingen Follow provider/API |
 
 Kvaliteten skiljer sig trots att strukturen är lika: se
 [bjorn/MODELLJAMFORELSE.md](bjorn/MODELLJAMFORELSE.md).

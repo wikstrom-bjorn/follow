@@ -1,0 +1,94 @@
+{
+  "run_id": "CODEX-FOLLOW-AULA-2026-12-06-02",
+  "engine": "Codex/GPT-6 direct response",
+  "follow_provider_call": false,
+  "response": {
+    "questions": {
+      "questions": [
+        {
+          "topic": "Data och kontrollgräns",
+          "question": "Vilken exakt payload lämnar elevens enhet i cloud-läget, till vilken värd eller tjänst går den, vem kan komma åt den och vad loggas eller sparas?"
+        },
+        {
+          "topic": "Tillgänglighet och reservväg",
+          "question": "Vilka studieflöden fungerar utan nätverk eller när fjärr-GPU:n inte svarar, och kan eleven fortsätta med den lokala/offline-väg som README beskriver?"
+        },
+        {
+          "topic": "Läranderesultat",
+          "question": "Vilket belägg visar att ökad AI-tillgång leder till bättre förståelse jämfört med nuvarande väg, och inte bara fler AI-sessioner?"
+        }
+      ]
+    },
+    "cards": {
+      "cards": [
+        {
+          "title": "Fjärrberäkning ändrar förtroendegränsen",
+          "refs": [
+            "D4",
+            "D5"
+          ],
+          "assumption": "Issueförslaget säger att kursmaterial och frågor kan lämna den lokala datorn. Det framgår inte om fjärr-GPU:n är en instans som eleven själv kontrollerar eller en värdtjänst som tar emot prompts.",
+          "effect": "Eleven kan använda AI utan lokal GPU men samtidigt skicka kursmaterial eller frågor till en ny värd. Åtkomst, loggning och radering kan inte bedömas från intaken.",
+          "benefit": "Studenter utan kraftfull lokal hårdvara kan få tillgång till AI-funktionerna.",
+          "test": "Jämför samma syntetiska kursuppgift lokalt och via fjärr-GPU. Inspektera destination, payload, lagring och loggar; verifiera också att användaren får veta dataflödet före sändning.",
+          "decision": "Vänta med bred användning tills dataflöde, åtkomst och radering är dokumenterade och synliga för eleven.",
+          "paradox": "Fler studenter kan använda AI samtidigt som mindre av deras studiematerial stannar under den lokala kontroll som README beskriver.",
+          "kostnadsbarare": "Eleven bär kostnaden om studiematerial exponeras eller inte går att radera; nyttan av tillgång till modellen går också till eleven.",
+          "team_link": "T1"
+        },
+        {
+          "title": "Hårdvarukravet byts mot nätberoende",
+          "refs": [
+            "D4",
+            "D5"
+          ],
+          "assumption": "En fjärrmodell kräver en fungerande nätverksväg; intaken säger inte om lokal modell finns kvar som reserv efter införandet.",
+          "effect": "Elever med instabil eller begränsad uppkoppling kan förlora tutoråtkomst trots att de saknar kraftfull hårdvara. Ett avbrott kan bryta studieflödet om det inte går att återuppta lokalt.",
+          "benefit": "Kraftfull lokal hårdvara blir inte ett villkor för att prova AI-funktionen.",
+          "test": "Kör ett syntetiskt lektionstillfälle online, koppla sedan bort nätet mitt i flödet och jämför med lokal/offline-väg. Mät slutförande, återupptagning och förlorat arbete.",
+          "decision": "Begränsa utrullning om ett avbrott lämnar eleven utan fungerande reserv eller förstör pågående kursläge.",
+          "paradox": "Andelen användare med teknisk åtkomst kan öka medan tillförlitlig åtkomst blir mer beroende av nät och fjärrleverantör.",
+          "kostnadsbarare": "Elever med svag uppkoppling bär avbrott och omarbete; användare med stabil uppkoppling får den största nyttan.",
+          "team_link": "T1"
+        },
+        {
+          "title": "Ökad AI-tillgång antas betyda bättre lärande",
+          "refs": [
+            "D1",
+            "D2"
+          ],
+          "assumption": "Intaken anger som avsedd nytta att fler studenter kan använda AI-funktionerna. Den innehåller inget belägg för att ökad användning i sig förbättrar lärandet.",
+          "effect": "Om förbättrad svarstid eller fler AI-sessioner blir framgångsmått kan felaktiga eller pedagogiskt svaga förklaringar nå fler elever utan att läranderesultatet prövas.",
+          "benefit": "Studenter utan kraftfull lokal hårdvara kan få tillgång till AI-funktionerna.",
+          "test": "Ge samma syntetiska kursmaterial och uppgifter till lokal och fjärrmodell. Låt en blind bedömare granska korrekthet och pedagogisk användbarhet; pröva även om eleven löser en ny närliggande uppgift efteråt.",
+          "decision": "Gå inte vidare på enbart användning eller svarshastighet om fjärrvägen inte visar tillräcklig korrekthet och lärandenytta mot jämförelsevägen.",
+          "paradox": "AI-användning kan öka samtidigt som förståelse och korrekthet står stilla eller försämras.",
+          "kostnadsbarare": "Elever bär kostnaden av att lära in felaktiga svar; projektet kan få ökad användning, men detta underlag visar inte vem som får ekonomisk nytta.",
+          "team_link": "T1"
+        }
+      ]
+    },
+    "obduktion": {
+      "obduktion": [
+        {
+          "orsak": "Fjärr-GPU lanseras utan att elever förstår skillnaden mellan lokal lagring och material som skickas till modellen.",
+          "drabbad": "Studenter som använder egna anteckningar, slides eller provmaterial.",
+          "tidig_signal": "Elever tror att materialet stannar lokalt trots att en fjärrmodell behandlar prompten.",
+          "test": "Spåra en hel syntetisk studiekörning och jämför faktisk payload med informationen som visas före sändning."
+        },
+        {
+          "orsak": "Funktionen tar bort ett hårdvaruhinder men kräver stabil nätanslutning och saknar återgång till lokalt läge.",
+          "drabbad": "Studenter med begränsad eller instabil uppkoppling.",
+          "tidig_signal": "Avbrutna lektioner kan inte återupptas efter nät- eller leverantörsavbrott.",
+          "test": "Kör avbrottsprov mitt i en syntetisk lektion och verifiera lokal fortsättning eller säker återupptagning."
+        },
+        {
+          "orsak": "Teamet tolkar fler AI-sessioner som bevis för bättre lärande och skalar upp utan att jämföra svarens kvalitet.",
+          "drabbad": "Studenter som använder AI-förklaringar för att lära kursinnehåll.",
+          "tidig_signal": "Användning och svarstid rapporteras men korrekthet och elevens förmåga att lösa nya uppgifter saknas.",
+          "test": "Blindgranska jämförbara lokala och fjärrgenererade förklaringar och pröva elevens förståelse på en ny närliggande uppgift."
+        }
+      ]
+    }
+  }
+}

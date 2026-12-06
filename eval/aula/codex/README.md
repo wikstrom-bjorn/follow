@@ -13,3 +13,5 @@ Konvention:
 Aktuella artefakter använder prefixet `codex-`; rapportens Case-ID är `CODEX-FOLLOW-AULA-2026-12-06-01`.
 
 Jämförelsebaslinje för Qwen/SubQ: [codex-jamforelsebaseline.md](codex-jamforelsebaseline.md).
+
+Jämförbar Codex/GPT-6-körning på exakt Björn-intake: [codex-same-intake-brief.md](codex-same-intake-brief.md), [trace](codex-same-intake-trace.json), [response](codex-same-intake-response.json). Den gick genom Follow-kedjan utan Follow-provider/API-anrop.

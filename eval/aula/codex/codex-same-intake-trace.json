@@ -1,0 +1,23 @@
+{
+  "run_id": "CODEX-FOLLOW-AULA-2026-12-06-02",
+  "case": "aula-cloud-gpu-issue-98",
+  "engine": "Codex/GPT-6 direct response",
+  "routing": "structured Codex response injected into follow.run_review; no Ollama/SubQ/API call",
+  "date": "2026-12-06",
+  "follow_commit": "c80abe5",
+  "aula_commit": "e4fba0c",
+  "aula_version": "0.2.11",
+  "intake_path": "../bjorn/intake.md",
+  "intake_sha256": "362d51660e7d9aca92d68680971862c3bd8907f9597ff70687c819defd4127ee",
+  "intake_counts": {
+    "documented": 5,
+    "team": 1,
+    "unknown": 31
+  },
+  "outcome": "5 dokumenterade, 1 teamuppgifter, 31 okända → 3 scenarier, 3 obduktioner",
+  "limitations": [
+    "Codex authored structured answers in this agent session; this is not a Follow provider integration.",
+    "Codex had previously read Bjorn's Qwen post-review notes; the run is not blind.",
+    "One run, one case; no independent adjudicator and no observed real-world effect."
+  ]
+}
