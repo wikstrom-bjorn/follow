@@ -24,6 +24,9 @@ The review cockpit is also local and dependency-free:
 python3 serve.py --project .        # http://127.0.0.1:8765/
 ```
 
+The intake, model prompts and brief follow the system locale: English unless it
+is Swedish. Override with `--lang sv|en` or `FOLLOW_LANG`.
+
 The demo replays a synthetic workshop with reviewed cards. Add `--interactive` to see the questions and supply edits as one JSON array; `DEMO.json` holds the four events that reproduce the reviewed demo.
 
 ## Review a real project

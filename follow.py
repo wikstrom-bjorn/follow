@@ -26,18 +26,13 @@ sys.path.insert(0, str(HERE / "pilot/scenarioworkshop"))
 
 import brief as brief_mod  # noqa: E402
 import workshop  # noqa: E402
+from lang import lang  # noqa: E402
 
 TEMPLATE = HERE / "pilot/scenarioworkshop/INTAKE.md"
 STATUS = {"dok": "DOK", "d": "DOK", "dokumenterat": "DOK",
           "team": "TEAM", "t": "TEAM", "uppgift": "TEAM",
           "okant": "OKÄNT", "okänt": "OKÄNT", "k": "OKÄNT", "?": "OKÄNT",
           "documented": "DOK", "claim": "TEAM", "unknown": "OKÄNT"}
-
-
-def lang() -> str:
-    """FOLLOW_LANG=sv|en. Statuskoderna DOK/TEAM/OKÄNT är fasta i båda."""
-    value = os.environ.get("FOLLOW_LANG", "sv").strip().lower()
-    return "en" if value.startswith("en") else "sv"
 
 
 def template_path() -> Path:

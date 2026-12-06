@@ -221,17 +221,22 @@ class ProviderChecks(unittest.TestCase):
 
 
 class LanguageChecks(unittest.TestCase):
-    def test_english_template(self):
-        with mock.patch.dict("os.environ", {"FOLLOW_LANG": "en"}):
+    def test_english_is_the_fallback(self):
+        with mock.patch.dict("os.environ", {}, clear=True):
+            self.assertEqual(follow.lang(), "en")
+            self.assertIn("What does the product do", follow.questions()[0][1])
+
+    def test_swedish_system_locale(self):
+        with mock.patch.dict("os.environ", {"LANG": "sv_SE.UTF-8"}, clear=True):
+            self.assertEqual(follow.lang(), "sv")
+
+    def test_explicit_language_wins(self):
+        with mock.patch.dict("os.environ", {"LANG": "sv_SE.UTF-8",
+                                           "FOLLOW_LANG": "en"}):
             self.assertEqual(follow.lang(), "en")
             entries = follow.parse_intake(follow.template("Test"))
             self.assertEqual(len(entries), 37)
             self.assertIn("What does the product do", entries[0]["question"])
-
-    def test_swedish_is_default(self):
-        with mock.patch.dict("os.environ", {}, clear=True):
-            self.assertEqual(follow.lang(), "sv")
-            self.assertIn("Vad gör produkten", follow.questions()[0][1])
 
 
 class IngestChecks(unittest.TestCase):

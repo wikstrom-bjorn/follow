@@ -1,5 +1,6 @@
 """Avgränsat lokalt prov. Ingen webbtrafik, inga riktiga användare."""
 import argparse, copy, json, os, pathlib, re, sys, time, urllib.request
+from lang import lang, tr
 
 ROOT=pathlib.Path(__file__).resolve().parent
 MODEL=os.environ.get("FOLLOW_MODEL","mimo-v2.6:latest")
@@ -7,13 +8,6 @@ SUBQ_MODEL=os.environ.get("FOLLOW_SUBQ_MODEL","subq-savant-1.4")
 SUBQ_URL=os.environ.get("FOLLOW_SUBQ_URL","https://api.subq.ai/v1/responses")
 PROVIDER=os.environ.get("FOLLOW_PROVIDER","ollama")
 raw=[]
-
-def lang():
-    return "en" if os.environ.get("FOLLOW_LANG","sv").lower().startswith("en") else "sv"
-
-def tr(sv,en):
-    """Samma prompt på valt språk. Fältnamnen är oförändrade (de är kontrakt)."""
-    return en if lang()=="en" else sv
 def record_schema(key, props):
     return {"type":"object","properties":{key:{"type":"array","minItems":3,"maxItems":3,"items":{"type":"object","properties":props,"required":list(props),"additionalProperties":False}}},"required":[key],"additionalProperties":False}
 

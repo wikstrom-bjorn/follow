@@ -15,6 +15,8 @@ import sys
 from datetime import date
 from pathlib import Path
 
+from lang import lang, tr
+
 KIND_SV = {
     "add": "tillägg (teamuppgift)",
     "correct": "rättelse (teamuppgift)",
@@ -29,13 +31,8 @@ KIND_EN = {
 }
 
 
-def lang() -> str:
-    value = os.environ.get("FOLLOW_LANG", "sv").strip().lower()
-    return "en" if value.startswith("en") else "sv"
-
-
 def t(sv: str, en: str) -> str:
-    return en if lang() == "en" else sv
+    return tr(sv, en)
 
 
 def kind(value):

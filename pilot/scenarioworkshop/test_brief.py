@@ -50,6 +50,9 @@ RESULT = {
 
 class BriefChecks(unittest.TestCase):
     def setUp(self):
+        patcher = mock.patch.dict("os.environ", {"FOLLOW_LANG": "sv"})
+        patcher.start()
+        self.addCleanup(patcher.stop)
         self.brief = build(RESULT)
 
     def test_sources_and_team_are_present_with_ids(self):
