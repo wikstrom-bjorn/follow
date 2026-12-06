@@ -196,11 +196,23 @@ SKIP_PARTS = {".git", "node_modules", "_tools", "output", ".venv", "__pycache__"
 
 
 def project_text(folder: Path, max_chars: int, max_files: int = 300,
-                 per_file: int = 20_000) -> str:
-    """Git-spårade textfiler som en enda prompt, med tak per fil och totalt."""
+                 per_file: int = 4_000) -> str:
+    """Git-spårade textfiler som en enda prompt, med tak per fil och totalt.
+
+    README först, sedan dokumentation, sedan resten – annars kan en stor
+    CHANGELOG äta hela budgeten innan projektet har beskrivit sig själv.
+    """
     tracked = git_files(folder)
+    paths = tracked if tracked is not None else sorted(folder.rglob("*"))
+
+    def priority(path: Path) -> int:
+        rel = str(path.relative_to(folder)).lower()
+        if Path(rel).name.startswith("readme"):
+            return 0
+        return 1 if rel.startswith("docs/") or rel.endswith(".md") else 2
+
     blocks, total = [], 0
-    for path in tracked if tracked is not None else sorted(folder.rglob("*")):
+    for path in sorted(paths, key=priority):
         if len(blocks) >= max_files or total >= max_chars:
             break
         if not path.is_file() or path.suffix.lower() not in TEXT_SUFFIXES:

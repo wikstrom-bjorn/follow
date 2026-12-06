@@ -235,6 +235,15 @@ class SurveyAIChecks(unittest.TestCase):
             self.assertIn("README.md", prompt)
             self.assertIn("Körs lokalt.", prompt)
 
+    def test_readme_comes_before_a_large_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "CHANGELOG.md").write_text("x" * 50_000, encoding="utf-8")
+            (folder / "README.md").write_text("Viktigt innehåll.", encoding="utf-8")
+            text = follow.project_text(folder, 1_000)
+            self.assertIn("Viktigt innehåll.", text)
+            self.assertLess(text.index("README.md"), text.index("CHANGELOG.md"))
+
     def test_survey_ai_needs_readable_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
