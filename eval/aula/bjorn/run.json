@@ -1,58 +1,63 @@
 {
-  "trace_id": "follow-aula-20261206-qwen35-01",
-  "trace_note": "Manuellt satt korrelationsnyckel. Follow skriver ingen egen trace; id:t härleds ur case, datum, modell och körningsnummer.",
-  "opencode_session": "ses_db5804a78ffeTKmWhSNkzhexzE",
   "case": "aula",
   "actor": "bjorn",
   "tool": "follow",
-  "follow_commit": "97eaf66",
   "date": "2026-12-06",
+  "opencode_session": "ses_db5804a78ffeTKmWhSNkzhexzE",
   "target": {
     "repo": "https://github.com/luumlabs/aula",
     "commit": "e4fba0c",
     "version": "0.2.11",
     "issue": 98
   },
-  "runs": [
+  "trace_note": "Trace-id är manuellt satta korrelationsnycklar. Follow skriver ingen egen trace; id:t härleds ur case, datum, modell och körningsnummer.",
+  "traces": [
     {
-      "step": "intake",
-      "mode": "heuristisk",
-      "provider": null,
-      "model": null,
-      "routing": "ingen modell",
-      "outcome": "0/37 ifyllda"
-    },
-    {
-      "step": "intake",
-      "mode": "ai",
+      "trace_id": "follow-aula-20261206-qwen35-01",
+      "follow_commit": "97eaf66",
+      "step": "intake + review",
       "provider": "ollama",
       "model": "qwen3.5",
-      "routing": "ett lokalt anrop; hela uppgiften till samma modell",
+      "routing": "questions, cards, premortem – alla till samma lokala modell; ingen Snap/Savant-routing",
       "params": {"temperature": 0, "seed": 42, "num_predict": 1350, "num_ctx": 8192},
-      "outcome": "5/37 ifyllda, alla från README.md"
+      "outcome": "5/37 ifyllda → 3 scenarier, 3 obduktioner; brief.md"
     },
     {
+      "trace_id": "follow-aula-20261206-qwen35-02",
+      "follow_commit": "c80abe5",
+      "step": "eval",
+      "provider": "ollama",
+      "model": "qwen3.5",
+      "routing": "samma modell för alla tre steg",
+      "outcome": "3/3 steg OK, 52.3 s, 0 USD; eval-ollama-qwen35.md"
+    },
+    {
+      "trace_id": "follow-aula-20261206-savant-01",
+      "follow_commit": "c80abe5",
+      "step": "eval",
+      "provider": "subq",
+      "model": "subq-savant-1.4",
+      "routing": "samma modell för alla tre steg; ingen Snap-routing",
+      "outcome": "3/3 steg OK, 204.6 s, 3220 in / 23965 ut tokens, 0.0123 USD; eval-subq-savant.md"
+    },
+    {
+      "trace_id": "follow-aula-20261206-savant-02",
+      "follow_commit": "c80abe5",
       "step": "review",
-      "mode": "ai",
-      "provider": "ollama",
-      "model": "qwen3.5",
-      "routing": "questions, cards och premortem – tre anrop, alla till samma lokala modell. Ingen Snap- eller Savant-routing.",
-      "params": {"temperature": 0, "seed": 42, "num_predict": 1350, "num_ctx": 8192},
-      "outcome": "3 scenarier, 3 obduktioner"
+      "provider": "subq",
+      "model": "subq-savant-1.4",
+      "routing": "samma modell för alla tre steg; ingen Snap-routing",
+      "outcome": "3 scenarier, 3 obduktioner; brief-savant.md"
     }
   ],
-  "subq": {
-    "used": false,
-    "reason": "SUBQ_API_KEY saknas i sessionen"
-  },
   "manual_edits": [
     "T1: issue #98 inlagd som teamuppgift (förslag, ingen kod)",
     "D4: rättad till README:s dataflöde – endast det varje uppgift behöver skickas till vald AI-leverantör; lokal modell lämnar inget",
     "Källor från modellen märkta (AI-utkast, ej granskat)"
   ],
   "limitations": [
-    "Lokal 8B-modell, inte SubQ Savant – scenariernas precision är modellberoende.",
-    "Inga anropstider eller tokenräkningar sparades i briefen.",
+    "En körning per modell och steg – ingen upprepning, ingen spridning mätt.",
+    "Kvaliteten är bedömd av en människa, inte av en kalibrerad domare.",
     "Kursmaterialets faktiska innehåll har inte granskats, bara Aulas dokumentation och issue #98.",
     "En människa har redigerat intake före review; det är en del av metoden, men det gör körningen mindre automatisk."
   ]

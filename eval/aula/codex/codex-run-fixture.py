@@ -32,12 +32,12 @@ def fixture_scope(provider=None, model=None):
 
 workshop.call = fixture_call
 follow.provider_scope = fixture_scope
-text, summary = follow.run_review(Path(__file__).resolve().parent / 'intake.md', None, None)
+text, summary = follow.run_review(Path(__file__).resolve().parent / 'codex-intake.md', None, None)
 if text is None:
     raise SystemExit(summary)
 text = text.replace(f'**Modell:** {workshop.MODEL}', '**Modell:** handskriven svar-fixture (ingen modellkörning)')
 text = text.replace('**Fall:** Aula: proposed cloud GPU support (issue #98)', '**Case-ID:** `CODEX-FOLLOW-AULA-2026-12-06-01` · **Granskare:** Codex\n\n**Fall:** Aula: proposed cloud GPU support (issue #98)')
-out = Path(__file__).resolve().parent / 'brief-fixture.md'
+out = Path(__file__).resolve().parent / 'codex-brief-fixture.md'
 out.write_text(text, encoding='utf-8')
 print(summary)
 print(out)

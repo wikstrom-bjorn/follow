@@ -74,6 +74,12 @@ class WorkshopChecks(unittest.TestCase):
         c["assumption"]="Körningen görs en gång per ärende."
         self.assertEqual(len(checked_cards({"cards":[c]*3},self.base)),3)
 
+    def test_unknown_provider_is_rejected(self):
+        with mock.patch.object(workshop, "PROVIDER", "moln"):
+            with self.assertRaises(ValueError) as ctx:
+                workshop.call("x", {})
+        self.assertIn("okänd leverantör", str(ctx.exception))
+
     def test_premortem_requires_three_complete_rows(self):
         with mock.patch.object(workshop, "call", return_value={"obduktion": [
             {"orsak": "En orsak", "drabbad": "En grupp", "tidig_signal": "En signal", "test": "Ett test"}

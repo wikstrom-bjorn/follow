@@ -16,6 +16,8 @@ QUESTION_SCHEMA=record_schema("questions",{"topic":TEXT,"question":TEXT})
 PREMORTEM_SCHEMA=record_schema("obduktion",{**{k:TEXT for k in ("orsak","drabbad","tidig_signal","test")}})
 
 def call(prompt,schema):
+    if PROVIDER not in {"ollama","subq"}:
+        raise ValueError(f"okänd leverantör: {PROVIDER!r} (välj ollama eller subq)")
     if PROVIDER=="subq":
         return call_subq(prompt,schema)
     body={"model":MODEL,"stream":False,"think":False,"format":schema,"options":{"temperature":0,"seed":42,"num_predict":1350,"num_ctx":int(os.environ.get("FOLLOW_NUM_CTX","8192"))},"messages":[{"role":"user","content":prompt}]}

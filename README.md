@@ -70,7 +70,7 @@ The proposed test gives two residents equivalent offers, one confirmed through t
 | Intake question battery with a status per answer (documented / team claim / unknown). | Repository or code inspection, and controlled execution of the project under review. |
 | Model-assisted intake draft from a whole folder (`intake --from MAPP --ai`), with source and number checks. | Reliable draft quality – strict validation rejects more than it keeps. |
 | Local review cockpit (`serve.py`): intake, runs, briefs, ledger and diff between reviews. | Multi-user or hosted deployment. |
-| OpenCode profile with the Follow agent, commands and MCP server ([docs/OPENCODE.md](docs/OPENCODE.md)). | |
+| OpenCode profile with the Follow agent, commands and MCP server ([docs/OPENCODE.md](docs/OPENCODE.md)); Codex MCP setup ([docs/CODEX.md](docs/CODEX.md)). | |
 | End-to-end scenario workshop with a local Ollama model or SubQ via API, logged with measured times in `data/matprotokoll.csv`. | Reliable scenario quality across models – output is model-dependent and reviewed by a human. |
 | Validation that separates sources from claims, rejects invented numbers and keeps objections open. | Automated monitoring and retest scheduling. |
 | One-page decision brief with an explicit risk decision per scenario. | Customer validation or evidence of real-world impact. |

@@ -185,6 +185,40 @@ class TrackChecks(unittest.TestCase):
             self.assertIn("Inga DOK- eller TEAM-svar", message)
 
 
+class ProviderChecks(unittest.TestCase):
+    def test_auto_picks_subq_with_a_key(self):
+        with mock.patch.dict("os.environ", {"SUBQ_API_KEY": "x"}):
+            self.assertEqual(follow.resolve_provider("auto"), "subq")
+
+    def test_auto_picks_ollama_without_a_key(self):
+        with mock.patch.dict("os.environ", {}, clear=True):
+            self.assertEqual(follow.resolve_provider("auto"), "ollama")
+
+    def test_auto_scope_sets_and_restores(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            intake = Path(tmp) / "intake.md"
+            intake.write_text(ReviewChecks.INTAKE, encoding="utf-8")
+            before = (follow.workshop.PROVIDER, follow.workshop.MODEL,
+                      follow.workshop.SUBQ_MODEL)
+            with mock.patch.dict("os.environ", {"SUBQ_API_KEY": "x"}):
+                with follow.provider_scope("auto", "modell-x") as used:
+                    self.assertEqual(used, "subq")
+                    self.assertEqual(follow.workshop.PROVIDER, "subq")
+            after = (follow.workshop.PROVIDER, follow.workshop.MODEL,
+                     follow.workshop.SUBQ_MODEL)
+            self.assertEqual(before, after)
+
+    def test_unknown_provider_is_rejected(self):
+        with self.assertRaises(ValueError):
+            follow.resolve_provider("moln")
+        with tempfile.TemporaryDirectory() as tmp:
+            intake = Path(tmp) / "intake.md"
+            intake.write_text(ReviewChecks.INTAKE, encoding="utf-8")
+            text, summary = follow.run_review(intake, "moln", None)
+            self.assertIsNone(text)
+            self.assertIn("okänd leverantör", summary)
+
+
 class SurveyAIChecks(unittest.TestCase):
     def test_answers_are_checked_sourced_and_grounded(self):
         with tempfile.TemporaryDirectory() as tmp:

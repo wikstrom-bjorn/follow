@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -307,9 +308,21 @@ def checked_survey(data: dict, folder: Path, entries: list[dict]) -> list[dict]:
     return entries
 
 
+def resolve_provider(provider: str | None) -> str | None:
+    """'auto' = SubQ om SUBQ_API_KEY finns, annars Ollama. Okänt läge avvisas."""
+    if provider in (None, ""):
+        return None
+    if provider == "auto":
+        return "subq" if os.environ.get("SUBQ_API_KEY") else "ollama"
+    if provider not in ("ollama", "subq"):
+        raise ValueError(f"okänd leverantör: {provider} (välj auto, ollama eller subq)")
+    return provider
+
+
 @contextmanager
 def provider_scope(provider: str | None = None, model: str | None = None):
     """Sätt modellval under ett anrop och återställ sedan (MCP-servern lever kvar)."""
+    provider = resolve_provider(provider)
     previous = (workshop.PROVIDER, workshop.MODEL, workshop.SUBQ_MODEL)
     if provider:
         workshop.PROVIDER = provider
@@ -466,21 +479,21 @@ def run_review(intake_path: Path, provider: str | None, model: str | None):
     state, unknown = build_state(entries, name)
     if not state["sources"] and not state["team"]:
         return None, "Inga DOK- eller TEAM-svar – fyll i intake först."
+    summary = (f"{len(state['sources'])} dokumenterade, {len(state['team'])} teamuppgifter, "
+               f"{len(unknown)} okända")
     # MCP-servern lever hela sessionen: modellvalet gäller bara anropet och
     # anropsloggen nollställs så att en granskning inte smittar nästa.
-    with provider_scope(provider, model) as provider_used:
-        workshop.raw.clear()
-        model_used = workshop.SUBQ_MODEL if provider_used == "subq" else workshop.MODEL
-        summary = (f"{len(state['sources'])} dokumenterade, {len(state['team'])} teamuppgifter, "
-                   f"{len(unknown)} okända")
-        try:
+    try:
+        with provider_scope(provider, model) as provider_used:
+            workshop.raw.clear()
+            model_used = workshop.SUBQ_MODEL if provider_used == "subq" else workshop.MODEL
             frågor = workshop.questions(state)
             kort = workshop.cards(state)
             obduktion = workshop.premortem(state)
-        except ValueError as error:
-            return None, str(error)
-        except OSError as error:
-            return None, f"kunde inte nå modellen: {error}"
+    except ValueError as error:
+        return None, str(error)
+    except OSError as error:
+        return None, f"kunde inte nå modellen: {error}"
     result = {
         "modell": model_used,
         "generator": provider_used,
@@ -576,16 +589,16 @@ def main() -> int:
                           help="Ställ frågorna i terminalen och spara efter varje svar.")
     p_intake.add_argument("--ai", action="store_true",
                           help="Låt en modell fylla utkastet från hela mappen (kräver --from).")
-    p_intake.add_argument("--provider", choices=("ollama", "subq"), help="Endast med --ai.")
+    p_intake.add_argument("--provider", choices=("auto", "ollama", "subq"), help="Endast med --ai.")
     p_intake.add_argument("--model", help="Endast med --ai.")
     p_review = sub.add_parser("review", help="Granska en ifylld intake och skriv en brief.")
     p_review.add_argument("intake")
-    p_review.add_argument("--provider", choices=("ollama", "subq"))
+    p_review.add_argument("--provider", choices=("auto", "ollama", "subq"))
     p_review.add_argument("--model")
     p_review.add_argument("--out")
     p_track = sub.add_parser("track", help="Följ en projektmapp över tid: intake, reviews, liggare.")
     p_track.add_argument("project")
-    p_track.add_argument("--provider", choices=("ollama", "subq"))
+    p_track.add_argument("--provider", choices=("auto", "ollama", "subq"))
     p_track.add_argument("--model")
     args = parser.parse_args()
     if args.cmd == "intake":

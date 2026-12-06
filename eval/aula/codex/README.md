@@ -9,3 +9,7 @@ Konvention:
   för vilka steg), vad som är observerat och vad som är antaget.
 - Skriv inte i `../bjorn/`. Varje körare äger sin undermapp.
 - Inga kopior av Aulas kod eller känsliga data. Publikt repo, men håll det kort.
+
+Aktuella artefakter använder prefixet `codex-`; rapportens Case-ID är `CODEX-FOLLOW-AULA-2026-12-06-01`.
+
+Jämförelsebaslinje för Qwen/SubQ: [codex-jamforelsebaseline.md](codex-jamforelsebaseline.md).

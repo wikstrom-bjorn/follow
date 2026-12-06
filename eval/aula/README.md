@@ -22,17 +22,21 @@ README.
 ```
 eval/aula/
   README.md
-  bjorn/                        Follow-körning
+  bjorn/                        Follow-körningar
     intake.md                   AI-utkast + mänskliga rättelser
-    brief.md                    beslutssida
+    brief.md                    beslutssida, qwen3.5
+    brief-savant.md             beslutssida, subq-savant-1.4
+    eval-*.md                   harnessens råa jämförelsetabeller
+    MODELLJAMFORELSE.md         struktur + mänsklig kvalitetsbedömning
     run.json                    trace-id, modell, routing, begränsningar
     ANTECKNINGAR.md             mänsklig syntes (INFERENCE)
   codex/                        Codex tester och utvärdering
-    intake.md
-    run_fixture.py              kör kedjan med handskrivna svar (ingen modell)
-    brief-fixture.md
-    KALLOR.md                   källregister
-    RESULTAT-CODEX-FOLLOW-AULA-2026-12-06-01.md
+    codex-intake.md             källgranskad intake
+    codex-run-fixture.py        kör kedjan med handskrivna svar (ingen modell)
+    codex-brief-fixture.md
+    codex-kallor.md             källregister
+    codex-jamforelsebaseline.md jämförelsegrund för SubQ
+    codex-resultat-FOLLOW-AULA-2026-12-06-01.md
 ```
 
 Varje körare äger sin undermapp. Ändra inte `bjorn/` från en Codex-körning,
@@ -43,10 +47,17 @@ och tvärtom.
 | Körare | Id | Modell | Routing |
 |---|---|---|---|
 | Björn | `follow-aula-20261206-qwen35-01` | `qwen3.5` (Ollama) | questions, cards, premortem – alla till samma lokala modell; ingen Snap/Savant |
+| Björn | `follow-aula-20261206-qwen35-02` | `qwen3.5` (Ollama) | harness-körning |
+| Björn | `follow-aula-20261206-savant-01` | `subq-savant-1.4` | harness-körning, samma modell för alla steg |
+| Björn | `follow-aula-20261206-savant-02` | `subq-savant-1.4` | brief med Savant |
 | Codex | `CODEX-FOLLOW-AULA-2026-12-06-01` | handskriven fixture | ingen modellkörning; Ollama blockerades i Codex miljö |
 
+Kvaliteten skiljer sig trots att strukturen är lika: se
+[bjorn/MODELLJAMFORELSE.md](bjorn/MODELLJAMFORELSE.md).
+
 Mer detalj: [bjorn/run.json](bjorn/run.json) och
-[codex/RESULTAT-CODEX-FOLLOW-AULA-2026-12-06-01.md](codex/RESULTAT-CODEX-FOLLOW-AULA-2026-12-06-01.md).
+[codex/codex-resultat-FOLLOW-AULA-2026-12-06-01.md](codex/codex-resultat-FOLLOW-AULA-2026-12-06-01.md) och
+[codex/codex-jamforelsebaseline.md](codex/codex-jamforelsebaseline.md).
 
 Märkning: modellgenererat är märkt i filen (`AI-utkast, ej granskat`,
 `HYPOTES, ej verifierad`), mänskliga slutsatser som `INFERENCE`, och Codex

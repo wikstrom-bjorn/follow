@@ -49,8 +49,14 @@ cp .opencode/commands/follow-*.md ~/.config/opencode/commands/
 Provider och modell skickas som argument till verktygen, inte som ett inbyggt
 antagande:
 
+- `provider = "auto"` (rekommenderat): `subq` om `SUBQ_API_KEY` finns, annars
+  `ollama`.
 - lokalt: `provider = ollama`, `model = qwen3.5`
-- SubQ: `provider = subq`, `model = subq-savant-1.4` (kräver `SUBQ_API_KEY`)
+- SubQ: `provider = subq`, `model = subq-savant-1.4`
+
+Starta OpenCode från ett skal där miljön är laddad
+(`set -a; source ~/Work/.env; set +a`), annars ser MCP-servern ingen nyckel och
+`auto` väljer lokal modell. Briefens huvud visar vilken modell som användes.
 
 Modellen skrivs in i briefen. Samma Follow-version, intake och modell ska ge
 samma granskning – därför pinnas modellen per version i stället för att bytas

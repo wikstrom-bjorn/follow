@@ -6,7 +6,7 @@ Tomt svar räknas alltid som OKÄNT.
 ## 1. Produkt och syfte
 
 ### Vad gör produkten, i en mening?
-- svar: Aula är en lokal studieapp som använder elevens kursmaterial för AI-stödda lektioner, övningar och tentamensprov. Källa: https://github.com/luumlabs/aula/blob/main/README.md
+- svar: Aula är en lokal studieapp som använder elevens kursmaterial för AI-stödda lektioner, övningar och tentamensprov. Källa: https://github.com/luumlabs/aula/blob/e4fba0c/README.md
 - status: DOK
 
 ## 1. Produkt och syfte
@@ -30,7 +30,7 @@ Tomt svar räknas alltid som OKÄNT.
 ## 2. Användare och berörda
 
 ### Vem använder produkten dagligen?
-- svar: README beskriver studenter som målgrupp och studieanvändare; faktiska användningsmönster är inte belagda här. Källa: https://github.com/luumlabs/aula/blob/main/README.md
+- svar: README beskriver studenter som målgrupp och studieanvändare; faktiska användningsmönster är inte belagda här. Källa: https://github.com/luumlabs/aula/blob/e4fba0c/README.md
 - status: DOK
 
 ## 2. Användare och berörda
@@ -60,7 +60,7 @@ Tomt svar räknas alltid som OKÄNT.
 ## 3. Data
 
 ### Vilka uppgifter behandlas? Vilka är personuppgifter, känsliga eller hemliga?
-- svar: Aulas integritetspolicy säger att kurser, framsteg, chattar, dokument, anteckningar och minne lagras lokalt; den AI-uppgift som behövs skickas till användarens valda AI-leverantör. Vad en framtida cloud GPU-integration skulle skicka är okänt. Källa: https://github.com/luumlabs/aula/blob/main/docs/PRIVACY.md
+- svar: Aulas integritetspolicy säger att kurser, framsteg, chattar, dokument, anteckningar och minne lagras lokalt; den AI-uppgift som behövs skickas till användarens valda AI-leverantör. Vad en framtida cloud GPU-integration skulle skicka är okänt. Källa: https://github.com/luumlabs/aula/blob/e4fba0c/docs/PRIVACY.md
 - status: DOK
 
 ## 3. Data
@@ -84,7 +84,7 @@ Tomt svar räknas alltid som OKÄNT.
 ## 4. Driftsättning
 
 ### Lokalt, egen server, AWS eller annan molntjänst? Varför just det?
-- svar: Nuvarande policy beskriver lokal datalagring och valfri AI-leverantör. Issue #98 föreslår VRAMfarm cloud GPU, men implementerings- och driftarkitektur är inte beslutad. Källor: https://github.com/luumlabs/aula/blob/main/docs/PRIVACY.md ; https://github.com/luumlabs/aula/issues/98
+- svar: Nuvarande policy beskriver lokal datalagring och valfri AI-leverantör. Issue #98 föreslår VRAMfarm cloud GPU, men implementerings- och driftarkitektur är inte beslutad. Källor: https://github.com/luumlabs/aula/blob/e4fba0c/docs/PRIVACY.md ; https://github.com/luumlabs/aula/issues/98
 - status: DOK
 
 ## 4. Driftsättning
@@ -108,7 +108,7 @@ Tomt svar räknas alltid som OKÄNT.
 ## 5. Beroenden
 
 ### Vilka modeller, API:er och leverantörer krävs?
-- svar: README beskriver användarvalda AI-leverantörer och lokala modeller. Issue #98 föreslår en remote GPU-tjänst men inte ett bekräftat stöd. Issue #96 föreslår även minskad lokal belastning och sekventiella anrop för mindre GPU:er; inte heller detta är dokumenterat som beslutad ändring. Källor: https://github.com/luumlabs/aula/blob/main/README.md ; https://github.com/luumlabs/aula/issues/98 ; https://github.com/luumlabs/aula/issues/96
+- svar: README beskriver användarvalda AI-leverantörer och lokala modeller. Issue #98 föreslår en remote GPU-tjänst men inte ett bekräftat stöd. Issue #96 föreslår även minskad lokal belastning och sekventiella anrop för mindre GPU:er; inte heller detta är dokumenterat som beslutad ändring. Källor: https://github.com/luumlabs/aula/blob/e4fba0c/README.md ; https://github.com/luumlabs/aula/issues/98 ; https://github.com/luumlabs/aula/issues/96
 - status: DOK
 
 ## 5. Beroenden
@@ -120,7 +120,7 @@ Tomt svar räknas alltid som OKÄNT.
 ## 5. Beroenden
 
 ### Finns en reservväg, och är den dokumenterad – eller bara antagen?
-- svar: README beskriver stöd för lokala modeller och alternativa AI-leverantörer i nuvarande app. Om de skulle finnas kvar som reservvägar vid en cloud GPU-integration är okänt. Källa: https://github.com/luumlabs/aula/blob/main/README.md
+- svar: README beskriver stöd för lokala modeller och alternativa AI-leverantörer i nuvarande app. Om de skulle finnas kvar som reservvägar vid en cloud GPU-integration är okänt. Källa: https://github.com/luumlabs/aula/blob/e4fba0c/README.md
 - status: DOK
 
 ## 6. Människa i loopen
