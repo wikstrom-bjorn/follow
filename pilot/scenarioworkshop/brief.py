@@ -1,8 +1,8 @@
-"""En sida från en workshop-körning: beslut, underlag, osäkerhet, tester, ansvarig.
+"""One page from a workshop run: decision, material, uncertainty, tests, owner.
 
-Kort från modellen är hypoteser. Briefen får aldrig märka dem som testade
-eller beslutade – bara ett observerat utfall med bevarat underlag kan bli
-"testat", och bara en människa kan fatta beslut.
+Cards from the model are hypotheses. The brief may never mark them as tested
+or decided – only an observed outcome with preserved material can become
+"tested", and only a human can decide.
 
     python3 brief.py KORNING.json [-o brief.md]
 """
@@ -10,16 +10,36 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from datetime import date
 from pathlib import Path
 
-KIND = {
+KIND_SV = {
     "add": "tillägg (teamuppgift)",
     "correct": "rättelse (teamuppgift)",
     "dispute": "invändning (öppen)",
     "propose": "föreslagen mekanism",
 }
+KIND_EN = {
+    "add": "addition (team claim)",
+    "correct": "correction (team claim)",
+    "dispute": "objection (open)",
+    "propose": "proposed mechanism",
+}
+
+
+def lang() -> str:
+    value = os.environ.get("FOLLOW_LANG", "sv").strip().lower()
+    return "en" if value.startswith("en") else "sv"
+
+
+def t(sv: str, en: str) -> str:
+    return en if lang() == "en" else sv
+
+
+def kind(value):
+    return (KIND_EN if lang() == "en" else KIND_SV).get(value, value)
 
 
 def _refs(ids: list[str] | None) -> str:
@@ -35,38 +55,42 @@ def build(result: dict) -> str:
     efter = result.get("karta_efter") or {}
     kort = result.get("kort_efter") or []
     frågor = result.get("frågor") or []
-    modell = result.get("modell") or "manuell"
+    modell = result.get("modell") or t("manuell", "manual")
 
     lines = [
-        f"# Granskningsbrief – {fore.get('version', 'okänd version')}",
+        f"# {t('Granskningsbrief', 'Review brief')} – {fore.get('version', t('okänd version', 'unknown version'))}",
         "",
-        f"**Fall:** {fore.get('case', '')}",
-        f"**Datum:** {date.today().isoformat()} · **Modell:** {modell} · "
-        f"**Generator:** {result.get('generator', '')}",
+        f"**{t('Fall', 'Case')}:** {fore.get('case', '')}",
+        f"**{t('Datum', 'Date')}:** {date.today().isoformat()} · "
+        f"**{t('Modell', 'Model')}:** {modell} · "
+        f"**{t('Generator', 'Generator')}:** {result.get('generator', '')}",
         "",
-        "> Status i denna brief: dokumentrader är observerat material, teamets "
-        "påståenden är uppgivna, scenarier är hypoteser. Inget här är testat "
-        "eller beslutat.",
+        t("> Status i denna brief: dokumentrader är observerat material, teamets "
+          "påståenden är uppgivna, scenarier är hypoteser. Inget här är testat "
+          "eller beslutat.",
+          "> Status in this brief: document lines are observed material, the team's "
+          "claims are stated, scenarios are hypotheses. Nothing here is tested or "
+          "decided."),
         "",
     ]
 
     lines += _section(
-        "Beslut som briefen underbygger",
-        [f"{fore.get('case', '')} Ansvarig beslutsägare: ______________________"],
+        t("Beslut som briefen underbygger", "Decision this brief supports"),
+        [f"{fore.get('case', '')} {t('Ansvarig beslutsägare', 'Accountable decision owner')}: ______________________"],
     )
 
     ändringar = [
-        f"- **{e['id']}** – {KIND.get(e.get('kind'), e.get('kind'))}: {e.get('text', '')}"
+        f"- **{e['id']}** – {kind(e.get('kind'))}: {e.get('text', '')}"
         + (f" _(motivering: {e['reason']})_" if e.get("reason") else "")
         for e in efter.get("events", [])
-    ] or ["- Inga ändringar."]
+    ] or [t("- Inga ändringar.", "- No changes.")]
     lines += _section(
-        "Underlag",
-        ["### Dokumentrader (låsta)", ""]
+        t("Underlag", "Material"),
+        [t("### Dokumentrader (låsta)", "### Document lines (locked)"), ""]
         + [f"- **{s['id']}** – {s['text']}" for s in fore.get("sources", [])]
-        + ["", "### Teamuppgifter", ""]
-        + [f"- **{t['id']}** – {t['text']}" for t in fore.get("team", [])]
-        + ["", "### Ändringar under workshopen", ""]
+        + ["", t("### Teamuppgifter", "### Team claims"), ""]
+        + [f"- **{t_['id']}** – {t_['text']}" for t_ in fore.get("team", [])]
+        + ["", t("### Ändringar under workshopen", "### Changes during the workshop"), ""]
         + ändringar,
     )
 
@@ -75,95 +99,123 @@ def build(result: dict) -> str:
         scen += [
             f"### {n}. {c.get('title', '')}",
             "",
-            f"- **HYPOTES, ej verifierad**",
-            f"- Antagande: {c.get('assumption', '')}",
-            f"- Möjlig effekt: {c.get('effect', '')}",
-            f"- Möjlig nytta: {c.get('benefit', '')}",
-            f"- Test: {c.get('test', '')}",
-            f"- Beslutströskel: {c.get('decision', '')}",
-            f"- Paradox (mått som förbättras medan skadan ökar): {c.get('paradox', '')}",
-            f"- Kostnadsbärare: {c.get('kostnadsbarare', '')}",
-            f"- Bisociation: {c.get('bikosiation', '')}",
-            f"- Mekanism: {c.get('mekanism', '')}",
-            f"- Tid: nära – {c.get('tid_nara', '')}; långt – {c.get('tid_lang', '')}",
-            f"- Berörda: direkt – {c.get('direkt', '')}; indirekt – {c.get('indirekt', '')}; "
-            f"tredje part – {c.get('tredje_part', '')}; samhälle – {c.get('samhalle', '')}",
-            f"- Indikator: {c.get('indikator', '')}",
-            f"- Motbevis: {c.get('motbevis', '')}",
-            f"- Konfidens: {c.get('konfidens', '')} · Reversibel: {c.get('reversibel', '')}",
-            f"- Referenser: {_refs(c.get('refs'))}"
-            + (f" · teamrapport: {c['team_link']}" if c.get("team_link") else ""),
+            t("- **HYPOTES, ej verifierad**", "- **HYPOTHESIS, not verified**"),
+            f"- {t('Antagande', 'Assumption')}: {c.get('assumption', '')}",
+            f"- {t('Möjlig effekt', 'Possible effect')}: {c.get('effect', '')}",
+            f"- {t('Möjlig nytta', 'Possible benefit')}: {c.get('benefit', '')}",
+            f"- {t('Test', 'Test')}: {c.get('test', '')}",
+            f"- {t('Beslutströskel', 'Decision threshold')}: {c.get('decision', '')}",
+            f"- {t('Paradox (mått som förbättras medan skadan ökar)', 'Paradox (a measure that improves while harm grows)')}: {c.get('paradox', '')}",
+            f"- {t('Kostnadsbärare', 'Cost bearer')}: {c.get('kostnadsbarare', '')}",
+            f"- {t('Bisociation', 'Bisociation')}: {c.get('bikosiation', '')}",
+            f"- {t('Mekanism', 'Mechanism')}: {c.get('mekanism', '')}",
+            f"- {t('Tid', 'Time')}: {t('nära', 'near')} – {c.get('tid_nara', '')}; "
+            f"{t('långt', 'long')} – {c.get('tid_lang', '')}",
+            f"- {t('Berörda', 'Affected')}: {t('direkt', 'direct')} – {c.get('direkt', '')}; "
+            f"{t('indirekt', 'indirect')} – {c.get('indirekt', '')}; "
+            f"{t('tredje part', 'third party')} – {c.get('tredje_part', '')}; "
+            f"{t('samhälle', 'society')} – {c.get('samhalle', '')}",
+            f"- {t('Indikator', 'Indicator')}: {c.get('indikator', '')}",
+            f"- {t('Motbevis', 'Counter-evidence')}: {c.get('motbevis', '')}",
+            f"- {t('Konfidens', 'Confidence')}: {c.get('konfidens', '')} · "
+            f"{t('Reversibel', 'Reversible')}: {c.get('reversibel', '')}",
+            f"- {t('Referenser', 'References')}: {_refs(c.get('refs'))}"
+            + (f" · {t('teamrapport', 'team report')}: {c['team_link']}" if c.get("team_link") else ""),
             "",
         ]
-    lines += _section("Scenarier", scen or ["Inga scenarier."])
+    lines += _section(t("Scenarier", "Scenarios"),
+                      scen or [t("Inga scenarier.", "No scenarios.")])
 
     obd = result.get("obduktion") or []
     obd_rows = []
     for n, o in enumerate(obd, 1):
         obd_rows += [
-            f"### {n}. Antagen orsakskedja",
+            f"### {n}. {t('Antagen orsakskedja', 'Assumed causal chain')}",
             "",
-            f"- Orsak: {o.get('orsak', '')}",
-            f"- Drabbade: {o.get('drabbad', '')}",
-            f"- Tidig signal: {o.get('tidig_signal', '')}",
-            f"- Test som hade fångat det: {o.get('test', '')}",
+            f"- {t('Orsak', 'Cause')}: {o.get('orsak', '')}",
+            f"- {t('Drabbade', 'Affected')}: {o.get('drabbad', '')}",
+            f"- {t('Tidig signal', 'Early signal')}: {o.get('tidig_signal', '')}",
+            f"- {t('Test som hade fångat det', 'Test that would have caught it')}: {o.get('test', '')}",
             "",
         ]
-    lines += _section("Obduktion (pre-mortem) – antaget misslyckande",
-                      obd_rows or ["Ingen obduktion i denna körning."])
+    lines += _section(
+        t("Obduktion (pre-mortem) – antaget misslyckande",
+          "Post-mortem (pre-mortem) – assumed failure"),
+        obd_rows or [t("Ingen obduktion i denna körning.", "No post-mortem in this run.")])
 
     lines += _section(
-        "Viktigaste osäkerhet",
+        t("Viktigaste osäkerhet", "Most important uncertainty"),
         [f"- {q.get('topic', '')}: {q.get('question', '')}" for q in frågor]
-        or ["- Inga följdfrågor genererades."],
+        or [t("- Inga följdfrågor genererades.", "- No follow-up questions were generated.")],
     )
 
     lines += _section(
-        "Föreslagna tester",
+        t("Föreslagna tester", "Proposed tests"),
         [f"- {c.get('test', '')}" for c in kort if c.get("test")] or ["–"],
     )
 
     lines += _section(
-        "Indikatorer att följa upp",
+        t("Indikatorer att följa upp", "Indicators to follow up"),
         [f"- K{n} {c.get('title', '')}: {c.get('indikator', '')} "
-         f"(motbevis: {c.get('motbevis', '')})"
+         f"({t('motbevis', 'counter-evidence')}: {c.get('motbevis', '')})"
          for n, c in enumerate(kort, 1) if c.get("indikator")] or ["–"],
     )
 
-    status = ["| id | post | status | underlag |", "|---|---|---|---|"]
-    status += [f"| {s['id']} | dokumentrad | observerat | källa |" for s in fore.get("sources", [])]
-    status += [f"| {t['id']} | teamuppgift | uppgivet | team |" for t in fore.get("team", [])]
+    status = [f"| id | {t('post', 'item')} | {t('status', 'status')} | {t('underlag', 'material')} |",
+              "|---|---|---|---|"]
+    status += [f"| {s['id']} | {t('dokumentrad', 'document line')} | "
+               f"{t('observerat', 'observed')} | {t('källa', 'source')} |"
+               for s in fore.get("sources", [])]
+    status += [f"| {t_['id']} | {t('teamuppgift', 'team claim')} | "
+               f"{t('uppgivet', 'stated')} | team |"
+               for t_ in fore.get("team", [])]
     for e in efter.get("events", []):
-        st = "öppen invändning" if e.get("kind") == "dispute" else "uppgivet"
-        status.append(f"| {e['id']} | {KIND.get(e.get('kind'), e.get('kind'))} | {st} | {_refs(e.get('refs'))} |")
-    status += [f"| K{n} | {c.get('title', '')} | hypotes, ej verifierad | {_refs(c.get('refs'))} |" for n, c in enumerate(kort, 1)]
-    lines += _section("Status per post", status)
+        st = (t("öppen invändning", "open objection")
+              if e.get("kind") == "dispute" else t("uppgivet", "stated"))
+        status.append(f"| {e['id']} | {kind(e.get('kind'))} | {st} | {_refs(e.get('refs'))} |")
+    status += [f"| K{n} | {c.get('title', '')} | "
+               f"{t('hypotes, ej verifierad', 'hypothesis, not verified')} | "
+               f"{_refs(c.get('refs'))} |" for n, c in enumerate(kort, 1)]
+    lines += _section(t("Status per post", "Status per item"), status)
 
-    rows = ["| scenario | allvarlighet | sannolikhet | beslut | ägare | skäl | omprövas |",
+    rows = [f"| {t('scenario', 'scenario')} | {t('allvarlighet', 'severity')} | "
+            f"{t('sannolikhet', 'likelihood')} | {t('beslut', 'decision')} | "
+            f"{t('ägare', 'owner')} | {t('skäl', 'reason')} | "
+            f"{t('omprövas', 'revisited')} |",
             "|---|---|---|---|---|---|---|"]
-    rows += [f"| K{n} {c.get('title', '')} |  |  |  |  |  |  |" for n, c in enumerate(kort, 1)]
+    rows += [f"| K{n} {c.get('title', '')} |  |  |  |  |  |  |"
+             for n, c in enumerate(kort, 1)]
     rows += [
         "",
-        "Tillåtna beslut: **åtgärda**, **acceptera medvetet**, **väntar**.",
+        t("Tillåtna beslut: **åtgärda**, **acceptera medvetet**, **väntar**.",
+          "Allowed decisions: **fix**, **accept knowingly**, **wait**."),
         "",
-        "Låg sannolikhet är inte skäl att acceptera. En irreversibel eller "
-        "samhällspåverkande risk kräver ett skäl som namnger vilka som drabbas "
-        "och om det går att återställa. Allvarlighet väger tyngre än sannolikhet.",
+        t("Låg sannolikhet är inte skäl att acceptera. En irreversibel eller "
+          "samhällspåverkande risk kräver ett skäl som namnger vilka som drabbas "
+          "och om det går att återställa. Allvarlighet väger tyngre än sannolikhet.",
+          "Low likelihood is not a reason to accept. An irreversible or "
+          "society-affecting risk needs a reason that names who is affected and "
+          "whether it can be undone. Severity weighs heavier than likelihood."),
     ]
-    lines += _section("Riskbeslut", rows)
+    lines += _section(t("Riskbeslut", "Risk decisions"), rows)
 
     lines += _section(
-        "Återprövning",
+        t("Återprövning", "Re-review"),
         [
-            "Öppna granskningen igen när:",
+            t("Öppna granskningen igen när:", "Open the review again when:"),
             "",
-            "- [ ] en invändning ska stängas (kräver en människa med skäl)",
-            "- [ ] nya eller ändrade dokumentrader tillkommer",
-            "- [ ] ett test har ett observerat utfall med bevarat underlag",
-            "- [ ] en indikator är observerad (stödjer eller motbevisar scenariot)",
-            "- [ ] förutsättningarna för piloten ändras (version, omfattning, grupp)",
+            t("- [ ] en invändning ska stängas (kräver en människa med skäl)",
+              "- [ ] an objection is to be closed (requires a human with a reason)"),
+            t("- [ ] nya eller ändrade dokumentrader tillkommer",
+              "- [ ] new or changed document lines appear"),
+            t("- [ ] ett test har ett observerat utfall med bevarat underlag",
+              "- [ ] a test has an observed outcome with preserved material"),
+            t("- [ ] en indikator är observerad (stödjer eller motbevisar scenariot)",
+              "- [ ] an indicator is observed (supports or refutes the scenario)"),
+            t("- [ ] förutsättningarna för piloten ändras (version, omfattning, grupp)",
+              "- [ ] the pilot's conditions change (version, scope, group)"),
             "",
-            "Nästa omprövningsdatum: __________",
+            t("Nästa omprövningsdatum: __________", "Next review date: __________"),
         ],
     )
     return "\n".join(lines)
@@ -174,7 +226,10 @@ def main() -> int:
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("result", type=Path, help="JSON från workshop.py")
     parser.add_argument("-o", "--out", type=Path, help="Skriv till fil i stället för stdout")
+    parser.add_argument("--lang", choices=("sv", "en"), help="Språk (annars FOLLOW_LANG)")
     args = parser.parse_args()
+    if args.lang:
+        os.environ["FOLLOW_LANG"] = args.lang
     try:
         result = json.loads(args.result.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:

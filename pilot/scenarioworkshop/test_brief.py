@@ -1,4 +1,5 @@
 import unittest
+from unittest import mock
 
 from brief import build
 
@@ -83,6 +84,16 @@ class BriefChecks(unittest.TestCase):
         self.assertIn("- Motbevis: Lika hög andel bekräftade utan app.", self.brief)
         self.assertIn("Indikatorer att följa upp", self.brief)
         self.assertIn("- Konfidens: medel · Reversibel: delvis", self.brief)
+
+    def test_english_brief_keeps_the_same_guarantees(self):
+        with mock.patch.dict("os.environ", {"FOLLOW_LANG": "en"}):
+            brief = build(RESULT)
+        self.assertIn("# Review brief", brief)
+        self.assertIn("HYPOTHESIS, not verified", brief)
+        self.assertIn("Counter-evidence:", brief)
+        self.assertIn("Risk decisions", brief)
+        self.assertIn("Accountable decision owner", brief)
+        self.assertNotIn("| tested |", brief)
 
     def test_cost_bearer_is_rendered(self):
         self.assertIn("Familjerna bär kostnaden, förvaltningen får nyttan.", self.brief)

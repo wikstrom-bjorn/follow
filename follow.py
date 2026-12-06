@@ -30,13 +30,24 @@ import workshop  # noqa: E402
 TEMPLATE = HERE / "pilot/scenarioworkshop/INTAKE.md"
 STATUS = {"dok": "DOK", "d": "DOK", "dokumenterat": "DOK",
           "team": "TEAM", "t": "TEAM", "uppgift": "TEAM",
-          "okant": "OKÄNT", "okänt": "OKÄNT", "k": "OKÄNT", "?": "OKÄNT"}
+          "okant": "OKÄNT", "okänt": "OKÄNT", "k": "OKÄNT", "?": "OKÄNT",
+          "documented": "DOK", "claim": "TEAM", "unknown": "OKÄNT"}
+
+
+def lang() -> str:
+    """FOLLOW_LANG=sv|en. Statuskoderna DOK/TEAM/OKÄNT är fasta i båda."""
+    value = os.environ.get("FOLLOW_LANG", "sv").strip().lower()
+    return "en" if value.startswith("en") else "sv"
+
+
+def template_path() -> Path:
+    return TEMPLATE.with_name("INTAKE.en.md") if lang() == "en" else TEMPLATE
 
 
 def questions() -> list[tuple[str, str]]:
     """(sektion, fråga) från INTAKE.md – frågorna bor i dokumentet, inte i koden."""
     rows, section = [], ""
-    for line in TEMPLATE.read_text(encoding="utf-8").splitlines():
+    for line in template_path().read_text(encoding="utf-8").splitlines():
         if line.startswith("## "):
             section = line[3:].strip()
         elif line.startswith("- ") and "?" in line:
@@ -679,7 +690,8 @@ def track(project, provider: str | None = None, model: str | None = None):
     n = len(list(reviews.glob(f"{today}-*.md"))) + 1
     out = reviews / f"{today}-{n:02d}.md"
     out.write_text(brief_text, encoding="utf-8")
-    scenarios = brief_text.count("- **HYPOTES, ej verifierad**")
+    scenarios = sum(brief_text.count(marker) for marker in
+                    ("- **HYPOTES, ej verifierad**", "- **HYPOTHESIS, not verified**"))
     with ledger.open("a", encoding="utf-8") as handle:
         handle.write(f"| {today} | {version} | reviews/{out.name} | {summary.split(' → ')[0]} | {scenarios} | öppen |\n")
     return out, summary, 0
@@ -712,6 +724,8 @@ def cmd_ingest(args) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(prog="follow", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--lang", choices=("sv", "en"),
+                        help="språk för intake, prompts och brief (annars FOLLOW_LANG)")
     sub = parser.add_subparsers(dest="cmd", required=True)
     p_intake = sub.add_parser("intake", help="Skapa ett ifyllbart frågebatteri.")
     p_intake.add_argument("--out", default="intake.md")
@@ -744,6 +758,8 @@ def main() -> int:
                           help="markera klassificeringen som mänskligt bekräftad")
     p_ingest.add_argument("--max-bytes", type=int, default=5_000_000)
     args = parser.parse_args()
+    if args.lang:
+        os.environ["FOLLOW_LANG"] = args.lang
     if args.cmd == "intake":
         return cmd_intake(args)
     if args.cmd == "ingest":

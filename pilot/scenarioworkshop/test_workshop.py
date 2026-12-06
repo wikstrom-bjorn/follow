@@ -88,6 +88,15 @@ class WorkshopChecks(unittest.TestCase):
         c["assumption"]="Körningen görs en gång per ärende."
         self.assertEqual(len(checked_cards({"cards":[c]*3},self.base)),3)
 
+    def test_english_prompt_when_language_is_en(self):
+        with mock.patch.dict("os.environ", {"FOLLOW_LANG": "en"}):
+            with mock.patch.object(workshop, "call",
+                                   return_value={"cards": [self.card] * 3}) as call:
+                workshop.cards(self.base)
+        prompt = call.call_args[0][0]
+        self.assertIn("Review the product map", prompt)
+        self.assertIn("bisociation", prompt)
+
     def test_unknown_provider_is_rejected(self):
         with mock.patch.object(workshop, "PROVIDER", "moln"):
             with self.assertRaises(ValueError) as ctx:

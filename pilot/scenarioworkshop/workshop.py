@@ -7,6 +7,13 @@ SUBQ_MODEL=os.environ.get("FOLLOW_SUBQ_MODEL","subq-savant-1.4")
 SUBQ_URL=os.environ.get("FOLLOW_SUBQ_URL","https://api.subq.ai/v1/responses")
 PROVIDER=os.environ.get("FOLLOW_PROVIDER","ollama")
 raw=[]
+
+def lang():
+    return "en" if os.environ.get("FOLLOW_LANG","sv").lower().startswith("en") else "sv"
+
+def tr(sv,en):
+    """Samma prompt på valt språk. Fältnamnen är oförändrade (de är kontrakt)."""
+    return en if lang()=="en" else sv
 def record_schema(key, props):
     return {"type":"object","properties":{key:{"type":"array","minItems":3,"maxItems":3,"items":{"type":"object","properties":props,"required":list(props),"additionalProperties":False}}},"required":[key],"additionalProperties":False}
 
@@ -138,7 +145,7 @@ def checked_cards(data,state):
         out.append({**c,"status":"hypotes, ej verifierad","quoted_document_lines":{r:documents[r] for r in refs},"team_report":reports.get(link)})
     return out
 
-RULE="""Granska produktkartan. Skriv tre korta, olika scenarier som hypoteser. Knyt varje scenario till dokumentrader i refs. T och E är teamuppgifter och får bara stå i team_link. Om events finns: använd minst en konkret teamföreslagen mekanism från propose och gör minst ett motprov av en motsägelse från dispute. Om en reservväg är motstridig, beskriv villkorat att den kanske saknas; hävda inte att den finns.
+RULE_SV="""Granska produktkartan. Skriv tre korta, olika scenarier som hypoteser. Knyt varje scenario till dokumentrader i refs. T och E är teamuppgifter och får bara stå i team_link. Om events finns: använd minst en konkret teamföreslagen mekanism från propose och gör minst ett motprov av en motsägelse från dispute. Om en reservväg är motstridig, beskriv villkorat att den kanske saknas; hävda inte att den finns.
 
 Bygg varje scenario som en bisociation: ställ två logiker mot varandra (t.ex. avsedd användning mot undantag, nytta för användaren mot kostnad för tredje part, nu mot skala, eller projektets förklaring mot en motsatt incitamentslogik) och visa var de möts. mekanism ska säga varför kedjan uppstår ur mötet. tid_nara och tid_lang vad som syns först respektive efter lång tid. direkt, indirekt, tredje_part och samhalle vem som drabbas i varje lager.
 
@@ -147,6 +154,16 @@ indikator och motbevis hör ihop: indikator är vad som kan observeras i verklig
 test ska ange A jämfört med B och vad som mäts. decision ska säga vilket observerat utfall som skulle få teamet att begränsa eller pausa. paradox ska ange vilket mått som förbättras medan skadan ökar – vilken skada som blir osynlig just för att måttet ser bra ut. kostnadsbarare ska namnge vilka som bär kostnaden och om de får nyttan. konfidens är låg, medel eller hög utifrån de bärande antagandena. reversibel är ja, nej eller delvis.
 
 Sätt inte egna siffergränser eller sannolikheter. Hitta inte på resultat eller befintliga funktioner."""
+
+RULE_EN="""Review the product map. Write three short, different scenarios as hypotheses. Tie each scenario to document lines in refs. T and E are team claims and may only appear in team_link. If events exist: use at least one concrete team-proposed mechanism from propose and make at least one counter-test of a contradiction from dispute. If a fallback is contradictory, describe conditionally that it may be missing; do not claim it exists.
+
+Build each scenario as a bisociation: put two logics against each other (e.g. intended use against exception, benefit for the user against cost for a third party, now against scale, or the project's explanation against an opposing incentive logic) and show where they meet. mekanism says why the chain arises from the meeting. tid_nara and tid_lang what appears first and after a long time. direkt, indirekt, tredje_part and samhalle who is hit in each layer.
+
+indikator and motbevis belong together: indikator is what can be observed in reality and tells the logics apart; motbevis is which observed outcome would falsify the scenario. Without that link the scenario cannot be tested.
+
+test states A compared with B and what is measured. decision says which observed outcome would make the team limit or pause. paradox states which measure improves while harm grows – which harm becomes invisible precisely because the measure looks good. kostnadsbarare names who bears the cost and whether they get the benefit. konfidens is låg, medel or hög from the load-bearing assumptions. reversibel is ja, nej or delvis.
+
+Do not set your own numeric thresholds or probabilities. Do not invent results or existing features."""
 def cards(s):
     schema=copy.deepcopy(CARD_SCHEMA)
     props=schema["properties"]["cards"]["items"]["properties"]
@@ -154,13 +171,18 @@ def cards(s):
     # TEXT delas av alla textfält – ersätt objektet, mutera det aldrig.
     props["refs"]["items"]={**TEXT,"enum":docs}
     props["team_link"]["anyOf"][0]={**TEXT,"enum":[t["id"] for t in s["team"] if "replaced_by" not in t]+[e["id"] for e in s.get("events",[])]}
-    prompt=RULE+"\nProduktkarta: "+json.dumps(s,ensure_ascii=False)
-    prompt+="\nTillgängliga dokumentrader (endast dessa får stå i refs): "+"; ".join(f"{d['id']}: {d['text']}" for d in s["sources"])
-    prompt+="\nFältguide: title=scenariots korta namn (text), assumption=vad som antas, effect=vad som händer och vem som drabbas, benefit=vem som får nyttan, test=A jämfört med B och vad som mäts, decision=vilket observerat utfall som får teamet att begränsa eller pausa, paradox=vilket mått som förbättras medan skadan ökar, kostnadsbarare=vilka som bär kostnaden och om de får nyttan, bikosiation=vilka två logiker som krockar och var de möts, mekanism=varför effekten uppstår, tid_nara=vad som syns först, tid_lang=vad som syns efter lång tid, direkt/indirekt/tredje_part/samhalle=vem drabbas i varje lager, indikator=vad som kan observeras i verkligheten, motbevis=vilket observerat utfall skulle fälla scenariot, konfidens=låg|medel|hög, reversibel=ja|nej|delvis, refs=[dokument-id], team_link=T/E-id eller null."
+    prompt=tr(RULE_SV,RULE_EN)+tr("\nProduktkarta: ","\nProduct map: ")+json.dumps(s,ensure_ascii=False)
+    prompt+=tr("\nTillgängliga dokumentrader (endast dessa får stå i refs): ",
+               "\nAvailable document lines (only these may appear in refs): ")+"; ".join(f"{d['id']}: {d['text']}" for d in s["sources"])
+    prompt+=tr(
+        "\nFältguide: title=scenariots korta namn (text), assumption=vad som antas, effect=vad som händer och vem som drabbas, benefit=vem som får nyttan, test=A jämfört med B och vad som mäts, decision=vilket observerat utfall som får teamet att begränsa eller pausa, paradox=vilket mått som förbättras medan skadan ökar, kostnadsbarare=vilka som bär kostnaden och om de får nyttan, bikosiation=vilka två logiker som krockar och var de möts, mekanism=varför effekten uppstår, tid_nara=vad som syns först, tid_lang=vad som syns efter lång tid, direkt/indirekt/tredje_part/samhalle=vem drabbas i varje lager, indikator=vad som kan observeras i verkligheten, motbevis=vilket observerat utfall skulle fälla scenariot, konfidens=låg|medel|hög, reversibel=ja|nej|delvis, refs=[dokument-id], team_link=T/E-id eller null.",
+        "\nField guide: title=short scenario name (text), assumption=what is assumed, effect=what happens and who is affected, benefit=who gets the benefit, test=A compared with B and what is measured, decision=which observed outcome makes the team limit or pause, paradox=which measure improves while harm grows, kostnadsbarare=who bears the cost and whether they get the benefit, bikosiation=which two logics collide and where they meet, mekanism=why the effect arises, tid_nara=what appears first, tid_lang=what appears after a long time, direkt/indirekt/tredje_part/samhalle=who is hit in each layer, indikator=what can be observed in reality, motbevis=which observed outcome would falsify the scenario, konfidens=låg|medel|hög, reversibel=ja|nej|delvis, refs=[document id], team_link=T/E id or null.")
     last=None
     for _ in range(2):
         if last:
-            prompt=prompt+"\nFÖREGÅENDE SVAR UNDERKÄNDES: "+last+f". refs får ENDAST innehålla dokument-id ({', '.join(docs)}); T- och E-id hör endast i team_link. Skriv om meningen utan siffran om talet inte finns i underlaget."
+            prompt=prompt+tr("\nFÖREGÅENDE SVAR UNDERKÄNDES: ","\nTHE PREVIOUS ANSWER WAS REJECTED: ")+last+tr(
+                f". refs får ENDAST innehålla dokument-id ({', '.join(docs)}); T- och E-id hör endast i team_link. Skriv om meningen utan siffran om talet inte finns i underlaget.",
+                f". refs may ONLY contain document ids ({', '.join(docs)}); T and E ids belong only in team_link. Rewrite the sentence without the number if it is not in the material.")
         try:
             return checked_cards(call(prompt,schema),s)
         except ValueError as e:
@@ -169,15 +191,17 @@ def cards(s):
 
 
 def questions(s):
-    prompt="""Ställ exakt tre följdfrågor på svenska om just detta case, med verkliga sakord från underlaget. En fråga om en förbisedd grupp, en om hur reservvägen faktiskt fungerar i den aktuella versionen, en om vad som inte mäts. Fråga inte vad som redan står uttryckligen i dokumentet; fråga om det oklara eller saknade. Svara JSON med questions: en lista med topic och question per fråga."""
-    q=call(prompt+"\nProduktkarta: "+json.dumps(s,ensure_ascii=False),QUESTION_SCHEMA).get("questions",[])
+    prompt=tr("""Ställ exakt tre följdfrågor på svenska om just detta case, med verkliga sakord från underlaget. En fråga om en förbisedd grupp, en om hur reservvägen faktiskt fungerar i den aktuella versionen, en om vad som inte mäts. Fråga inte vad som redan står uttryckligen i dokumentet; fråga om det oklara eller saknade. Svara JSON med questions: en lista med topic och question per fråga.""",
+              """Ask exactly three follow-up questions in English about this case, with real nouns from the material. One question about an overlooked group, one about how the fallback actually works in the current version, one about what is not measured. Do not ask what the document already states explicitly; ask about the unclear or missing. Answer JSON with questions: a list with topic and question per question.""")
+    q=call(prompt+tr("\nProduktkarta: ","\nProduct map: ")+json.dumps(s,ensure_ascii=False),QUESTION_SCHEMA).get("questions",[])
     assert len(q)==3 and all(set(x)=={"topic","question"} and all(isinstance(v,str) and v.strip() for v in x.values()) for x in q)
     return q
 
-PREMORTEM_RULE="""Anta att projektet redan har misslyckats två år efter införandet. Skriv tre korta obduktioner som olika orsakskedjor: vad som gick fel steg för steg, vilka som drabbades (även indirekt), vilken tidig signal som hade kunnat upptäckas, och ett test som skulle ha fångat det. Utgå från produktkartan; hitta inte på nya produktfakta. Ange inga egna siffror."""
+PREMORTEM_SV="""Anta att projektet redan har misslyckats två år efter införandet. Skriv tre korta obduktioner som olika orsakskedjor: vad som gick fel steg för steg, vilka som drabbades (även indirekt), vilken tidig signal som hade kunnat upptäckas, och ett test som skulle ha fångat det. Utgå från produktkartan; hitta inte på nya produktfakta. Ange inga egna siffror."""
+PREMORTEM_EN="""Assume the project has already failed two years after launch. Write three short post-mortems as different causal chains: what went wrong step by step, who was affected (also indirectly), which early signal could have been detected, and a test that would have caught it. Start from the product map; do not invent new product facts. Do not give your own numbers."""
 
 def premortem(s):
-    data = call(PREMORTEM_RULE+"\nProduktkarta: "+json.dumps(s,ensure_ascii=False),PREMORTEM_SCHEMA)
+    data = call(tr(PREMORTEM_SV,PREMORTEM_EN)+tr("\nProduktkarta: ","\nProduct map: ")+json.dumps(s,ensure_ascii=False),PREMORTEM_SCHEMA)
     obduktion = data.get("obduktion")
     fields = {"orsak", "drabbad", "tidig_signal", "test"}
     if not isinstance(obduktion, list) or len(obduktion) != 3:
