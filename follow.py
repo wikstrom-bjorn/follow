@@ -11,6 +11,7 @@ en beslutssida. Scenarier är alltid hypoteser.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -356,6 +357,72 @@ def survey_ai(folder: Path, name: str, provider: str | None = None,
     return checked_survey(data, folder, entries)
 
 
+UNDERLAG = Path("follow/underlag")
+MANIFEST = "manifest.jsonl"
+TYPES = ("dok", "team", "extern")
+
+
+def ingest(paths, typ: str, kalla: str, out_dir: Path = UNDERLAG,
+           bekrafta: bool = False, max_bytes: int = 5_000_000) -> tuple[list[dict], list]:
+    """Kopiera textfiler in i underlaget och bokför proveniens i manifestet.
+
+    Innehållet lagras en gång per hash. En post är en *föreslagen*
+    klassificering (dok/team/extern) tills en människa bekräftar den.
+    Returnerar (nya rader, överhoppade filer).
+    """
+    if typ not in TYPES:
+        raise ValueError(f"okänd typ: {typ} (välj {', '.join(TYPES)})")
+    if not kalla.strip():
+        raise ValueError("källa krävs: URL, commit eller annan proveniens")
+    out = Path(out_dir)
+    manifest = out / MANIFEST
+    known = set()
+    if manifest.exists():
+        for line in manifest.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                row = json.loads(line)
+                known.add((row["sha256"], row["typ"], row["kalla"]))
+    files = []
+    for item in paths:
+        path = Path(item).expanduser()
+        if path.is_dir():
+            files += sorted(p for p in path.rglob("*")
+                            if p.is_file()
+                            and not any(part in SKIP_PARTS or part.startswith(".")
+                                        for part in p.relative_to(path).parts))
+        elif path.is_file():
+            files.append(path)
+        else:
+            raise FileNotFoundError(f"{path} finns inte")
+    rows, skipped = [], []
+    for path in files:
+        data = path.read_bytes()
+        if len(data) > max_bytes:
+            skipped.append((str(path), "för stor"))
+            continue
+        if b"\0" in data[:4096]:
+            skipped.append((str(path), "binär"))
+            continue
+        digest = hashlib.sha256(data).hexdigest()
+        if (digest, typ, kalla) in known:
+            continue
+        stored = out / digest[:16] / path.name
+        stored.parent.mkdir(parents=True, exist_ok=True)
+        if not stored.exists():
+            stored.write_bytes(data)
+        rows.append({"fil": str(stored.relative_to(out)), "original": str(path.resolve()),
+                     "typ": typ, "kalla": kalla, "bekraftad": bekrafta,
+                     "sha256": digest, "bytes": len(data),
+                     "tagen": date.today().isoformat()})
+        known.add((digest, typ, kalla))
+    if rows:
+        manifest.parent.mkdir(parents=True, exist_ok=True)
+        with manifest.open("a", encoding="utf-8") as handle:
+            for row in rows:
+                handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+    return rows, skipped
+
+
 def parse_intake(text: str) -> list[dict]:
     entries, section = [], ""
     for line in text.splitlines():
@@ -576,6 +643,21 @@ def cmd_track(args) -> int:
     return code
 
 
+def cmd_ingest(args) -> int:
+    try:
+        rows, skipped = ingest(args.paths, args.typ, args.kalla, Path(args.till),
+                               args.bekrafta, args.max_bytes)
+    except (ValueError, OSError) as error:
+        print(f"ingest misslyckades: {error}", file=sys.stderr)
+        return 1
+    for row in rows:
+        print(f"{row['typ']:5} {row['fil']}  ({row['bytes']} byte)")
+    for path, reason in skipped:
+        print(f"hoppade över {path}: {reason}", file=sys.stderr)
+    print(f"# {len(rows)} nya, {len(skipped)} överhoppade", file=sys.stderr)
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="follow", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -600,9 +682,21 @@ def main() -> int:
     p_track.add_argument("project")
     p_track.add_argument("--provider", choices=("auto", "ollama", "subq"))
     p_track.add_argument("--model")
+    p_ingest = sub.add_parser("ingest", help="Lägg källor i underlaget med manifest.")
+    p_ingest.add_argument("paths", nargs="+", metavar="FIL|MAPP")
+    p_ingest.add_argument("--typ", required=True, choices=TYPES,
+                          help="föreslagen klass: dok, team eller extern")
+    p_ingest.add_argument("--kalla", required=True,
+                          help="URL, commit eller annan proveniens för materialet")
+    p_ingest.add_argument("--till", default=str(UNDERLAG), help="underlagsmapp")
+    p_ingest.add_argument("--bekrafta", action="store_true",
+                          help="markera klassificeringen som mänskligt bekräftad")
+    p_ingest.add_argument("--max-bytes", type=int, default=5_000_000)
     args = parser.parse_args()
     if args.cmd == "intake":
         return cmd_intake(args)
+    if args.cmd == "ingest":
+        return cmd_ingest(args)
     if args.cmd == "track":
         return cmd_track(args)
     return cmd_review(args)

@@ -219,6 +219,62 @@ class ProviderChecks(unittest.TestCase):
             self.assertIn("okänd leverantör", summary)
 
 
+class IngestChecks(unittest.TestCase):
+    def test_text_files_are_stored_and_manifested(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            src = base / "src"
+            (src / "docs").mkdir(parents=True)
+            (src / "README.md").write_text("# Projekt\n", encoding="utf-8")
+            (src / "docs" / "policy.md").write_text("Policy.", encoding="utf-8")
+            (src / "bild.bin").write_bytes(b"\x00\x01")
+            (src / ".git").mkdir()
+            (src / ".git" / "config").write_text("hemlig", encoding="utf-8")
+            out = base / "underlag"
+            rows, skipped = follow.ingest([src], "dok", "https://exempel.test/x", out)
+            self.assertEqual(len(rows), 2)
+            self.assertEqual({r["typ"] for r in rows}, {"dok"})
+            self.assertEqual({r["kalla"] for r in rows}, {"https://exempel.test/x"})
+            self.assertFalse(any(r["bekraftad"] for r in rows))
+            self.assertEqual(len((out / follow.MANIFEST).read_text(encoding="utf-8").splitlines()), 2)
+            for row in rows:
+                self.assertTrue((out / row["fil"]).is_file())
+            self.assertEqual([reason for _, reason in skipped], ["binär"])
+
+    def test_same_content_and_provenance_is_not_duplicated(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            src = base / "a.md"
+            src.write_text("samma", encoding="utf-8")
+            out = base / "underlag"
+            first, _ = follow.ingest([src], "dok", "k1", out)
+            second, _ = follow.ingest([src], "dok", "k1", out)
+            third, _ = follow.ingest([src], "team", "k1", out)
+            self.assertEqual((len(first), len(second), len(third)), (1, 0, 1))
+            self.assertEqual(len((out / follow.MANIFEST).read_text(encoding="utf-8").splitlines()), 2)
+
+    def test_confirmation_is_recorded_only_when_given(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            src = base / "a.md"
+            src.write_text("x", encoding="utf-8")
+            out = base / "underlag"
+            rows, _ = follow.ingest([src], "extern", "k2", out, bekrafta=True)
+            self.assertTrue(rows[0]["bekraftad"])
+
+    def test_bad_type_missing_source_and_missing_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            src = base / "a.md"
+            src.write_text("x", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                follow.ingest([src], "okand", "k", base / "underlag")
+            with self.assertRaises(ValueError):
+                follow.ingest([src], "dok", "  ", base / "underlag")
+            with self.assertRaises(FileNotFoundError):
+                follow.ingest([base / "saknas"], "dok", "k", base / "underlag")
+
+
 class SurveyAIChecks(unittest.TestCase):
     def test_answers_are_checked_sourced_and_grounded(self):
         with tempfile.TemporaryDirectory() as tmp:
