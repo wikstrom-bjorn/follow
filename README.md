@@ -38,6 +38,8 @@ python3 follow.py intake --from ~/some/project --out intake.md --name "My projec
 python3 follow.py review intake.md --model qwen3.5 --out brief.md
 ```
 
+For a full review, the recommended long-context model is SubQ Savant (`--provider subq`, or `auto` when `SUBQ_API_KEY` is set): [subq.ai](https://subq.ai/) · [model policy](docs/MODELLER.md).
+
 A brief is one page: the decision it supports, the underlying material, scenario hypotheses, the most important uncertainty, proposed tests, and an explicit risk decision per scenario – **fix**, **accept knowingly**, or **wait**. Low probability is never a reason to accept: severity outweighs likelihood, and a reason must name who is affected and whether it can be undone.
 
 ## Why it is different
