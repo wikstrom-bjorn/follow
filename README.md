@@ -18,6 +18,12 @@ python3 -B pilot/scenarioworkshop/workshop.py --manual-demo
 (cd pilot/scenarioworkshop && python3 -B -m unittest -v test_workshop)
 ```
 
+The review cockpit is also local and dependency-free:
+
+```sh
+python3 serve.py --project .        # http://127.0.0.1:8765/
+```
+
 The demo replays a synthetic workshop with reviewed cards. Add `--interactive` to see the questions and supply edits as one JSON array; `DEMO.json` holds the four events that reproduce the reviewed demo.
 
 ## Review a real project
@@ -62,6 +68,9 @@ The proposed test gives two residents equivalent offers, one confirmed through t
 | Available now | Not yet available |
 |---|---|
 | Intake question battery with a status per answer (documented / team claim / unknown). | Repository or code inspection, and controlled execution of the project under review. |
+| Model-assisted intake draft from a whole folder (`intake --from MAPP --ai`), with source and number checks. | Reliable draft quality – strict validation rejects more than it keeps. |
+| Local review cockpit (`serve.py`): intake, runs, briefs, ledger and diff between reviews. | Multi-user or hosted deployment. |
+| OpenCode profile with the Follow agent, commands and MCP server ([docs/OPENCODE.md](docs/OPENCODE.md)). | |
 | End-to-end scenario workshop with a local Ollama model or SubQ via API, logged with measured times in `data/matprotokoll.csv`. | Reliable scenario quality across models – output is model-dependent and reviewed by a human. |
 | Validation that separates sources from claims, rejects invented numbers and keeps objections open. | Automated monitoring and retest scheduling. |
 | One-page decision brief with an explicit risk decision per scenario. | Customer validation or evidence of real-world impact. |

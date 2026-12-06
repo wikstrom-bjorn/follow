@@ -15,7 +15,7 @@ jobs:
       - name: verify data and links
         run: python3 tools/verify_setup.py
       - name: entry-script and MCP tests
-        run: python3 -B -m unittest -q test_follow test_mcp test_eval_models
+        run: python3 -B -m unittest -q test_follow test_mcp test_eval_models test_serve
       - name: workshop and brief tests
         working-directory: pilot/scenarioworkshop
         run: python3 -B -m unittest -q test_workshop test_brief
