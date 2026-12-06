@@ -4,9 +4,9 @@
 
 **What can go wrong when AI works exactly as intended?**
 
-Follow challenges a project's proposed features, workflows and code before they are locked in or scaled. It builds scenarios about how the project could affect individuals, groups, organisations and society – now and over time – and turns them into concrete tests or design changes.
+Follow challenges a project's proposed features and workflows before they are locked in or scaled. It builds scenarios about how the project could affect individuals, groups, organisations and society – now and over time – and turns them into concrete tests or design changes.
 
-Code can be run in a controlled environment to check technical behaviour. Follow asks the next question: what could that behaviour mean for people? It does not predict real-world outcomes, and it never proves impact by itself.
+Technical behaviour can be checked separately by running code in a controlled environment. Follow asks the next question: what could that behaviour mean for people? It does not predict real-world outcomes, and it never proves impact by itself.
 
 ## Try it in a minute
 
