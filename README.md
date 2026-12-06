@@ -46,7 +46,7 @@ python3 follow.py ingest docs/PRIVACY.md --typ dok --kalla "https://github.com/l
 
 See [docs/UNDERLAG.md](docs/UNDERLAG.md).
 
-All projects, analyses and decisions stay on your computer: [docs/DATA.md](docs/DATA.md). The only thing that leaves is what the model needs for the task, sent to the provider you choose – or nothing, with a local model.
+All projects, analyses and decisions stay on your computer: [docs/DATA.md](docs/DATA.md). The only thing that leaves is what the model needs for the task, sent to the provider you choose – or nothing, with your own local model (that is what fully local means).
 
 For a full review, the recommended long-context model is SubQ Savant (`--provider subq`, or `auto` when `SUBQ_API_KEY` is set): [subq.ai](https://subq.ai/) · [model policy](docs/MODELLER.md).
 
